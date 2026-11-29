@@ -1,5 +1,6 @@
 <?php
 
+use App\Search\ProductOptionIndexer;
 use Lunar\Models\Brand;
 use Lunar\Models\Collection;
 use Lunar\Models\Customer;
@@ -11,7 +12,6 @@ use Lunar\Search\CollectionIndexer;
 use Lunar\Search\CustomerIndexer;
 use Lunar\Search\OrderIndexer;
 use Lunar\Search\ProductIndexer;
-use Lunar\Search\ProductOptionIndexer;
 
 return [
 
