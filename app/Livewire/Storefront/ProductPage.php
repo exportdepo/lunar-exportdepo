@@ -61,7 +61,7 @@ class ProductPage extends Component
      * Kombinasyon matrisi: her varyantın sahip olduğu seçenek değerleri.
      * Stokta olmayan/var olmayan kombinasyonların elenmesi için kullanılır.
      *
-     * @var array<int, array{id: int, stock: ?int, values: array<string, int>}>
+     * @var array<int, array{id: int, stock: ?int, values: array<string, int}>}
      */
     public array $variantMatrix = [];
 
@@ -274,7 +274,7 @@ class ProductPage extends Component
     /**
      * Her varyantın hangi seçenek değerlerine sahip olduğunu çıkarır.
      *
-     * @return array<int, array{id: int, stock: ?int, values: array<string, int>}>
+     * @return array<int, array{id: int, stock: ?int, values: array<string, int}>}
      */
     protected function buildVariantMatrix(Product $product): array
     {
@@ -359,12 +359,31 @@ class ProductPage extends Component
     }
 
     /**
-     * Verilen seçenek değerini içeren ilk stokta varyantı bulur.
-     *
-     * @return array{id: int, stock: ?int, values: array<string, int>}|null
+     * Seçenek değerinin seçili olup olmadığı (vitrin görünümü için).
      */
-    protected function firstMatrixEntryWithValue(int $optionId, int $valueId): ?array
+    public function isValueSelected(int $optionId, int $valueId): bool
     {
+        return (int) ($this->selectedOptionValues[(string) $optionId] ?? 0) === $valueId;
+    }
+
+    /**
+     * Seçenek değerinin, diğer mevcut seçimlerle birlikte stokta olup olmadığı.
+     *
+     * Vitrinde stokta olmayan kombinasyonlar soluk/çizili gösterilir ve
+     * tıklanamaz (disabled).
+     */
+    public function isValueAvailable(int $optionId, int $valueId): bool
+    {
+        $otherSelections = [];
+
+        foreach ($this->selectedOptionValues as $selectedOptionId => $selectedValueId) {
+            if ((int) $selectedOptionId === $optionId) {
+                continue;
+            }
+
+            $otherSelections[(string) $selectedOptionId] = (int) $selectedValueId;
+        }
+
         foreach ($this->variantMatrix as $entry) {
             if (! $this->entryHasValue($entry, $optionId, $valueId)) {
                 continue;
@@ -374,28 +393,12 @@ class ProductPage extends Component
                 continue;
             }
 
-            return $entry;
-        }
-
-        foreach ($this->variantMatrix as $entry) {
-            if ($this->entryHasValue($entry, $optionId, $valueId)) {
-                return $entry;
+            if ($this->entryMatchesSelection($entry, $otherSelections)) {
+                return true;
             }
         }
 
-        return null;
-    }
-
-    /**
-     * Varyant kaydındaki seçenek değerlerini mevcut seçime yazar.
-     *
-     * @param  array{id: int, stock: ?int, values: array<string, int>}  $entry
-     */
-    protected function applyMatrixEntryToSelection(array $entry): void
-    {
-        foreach ($entry['values'] as $optionId => $valueId) {
-            $this->selectedOptionValues[(string) $optionId] = (int) $valueId;
-        }
+        return false;
     }
 
     /**
@@ -447,6 +450,44 @@ class ProductPage extends Component
     }
 
     /**
+     * Seçenek değerinin seçili olup olmadığı (vitrin görünümü için).
+     */
+    protected function firstMatrixEntryWithValue(int $optionId, int $valueId): ?array
+    {
+        foreach ($this->variantMatrix as $entry) {
+            if (! $this->entryHasValue($entry, $optionId, $valueId)) {
+                continue;
+            }
+
+            if ($entry['stock'] !== null && $entry['stock'] <= 0) {
+                continue;
+            }
+
+            return $entry;
+        }
+
+        foreach ($this->variantMatrix as $entry) {
+            if ($this->entryHasValue($entry, $optionId, $valueId)) {
+                return $entry;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Varyant kaydındaki seçenek değerlerini mevcut seçime yazar.
+     *
+     * @param  array{id: int, stock: ?int, values: array<string, int>}  $entry
+     */
+    protected function applyMatrixEntryToSelection(array $entry): void
+    {
+        foreach ($entry['values'] as $optionId => $valueId) {
+            $this->selectedOptionValues[(string) $optionId] = (int) $valueId;
+        }
+    }
+
+    /**
      * Mevcut seçimi varyanta bağlar; kombinasyon yoksa ürünü satın alınamaz yapar.
      */
     protected function syncSelectedVariant(): void
@@ -464,49 +505,6 @@ class ProductPage extends Component
 
         $this->selectedVariantId = $entry['id'];
         $this->updateSelectedVariant(ProductVariant::find($entry['id']));
-    }
-
-    /**
-     * Seçenek değerinin seçili olup olmadığı (vitrin görünümü için).
-     */
-    public function isValueSelected(int $optionId, int $valueId): bool
-    {
-        return (int) ($this->selectedOptionValues[(string) $optionId] ?? 0) === $valueId;
-    }
-
-    /**
-     * Seçenek değerinin, diğer mevcut seçimlerle birlikte stokta olup olmadığı.
-     *
-     * Vitrinde stokta olmayan kombinasyonlar soluk/çizili gösterilir ve
-     * tıklanamaz (disabled).
-     */
-    public function isValueAvailable(int $optionId, int $valueId): bool
-    {
-        $otherSelections = [];
-
-        foreach ($this->selectedOptionValues as $selectedOptionId => $selectedValueId) {
-            if ((int) $selectedOptionId === $optionId) {
-                continue;
-            }
-
-            $otherSelections[(string) $selectedOptionId] = (int) $selectedValueId;
-        }
-
-        foreach ($this->variantMatrix as $entry) {
-            if (! $this->entryHasValue($entry, $optionId, $valueId)) {
-                continue;
-            }
-
-            if ($entry['stock'] !== null && $entry['stock'] <= 0) {
-                continue;
-            }
-
-            if ($this->entryMatchesSelection($entry, $otherSelections)) {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     public function updatedSelectedVariantId(?int $variantId): void
@@ -623,6 +621,7 @@ class ProductPage extends Component
     /**
      * Arama motorları için Product şeması (JSON-LD). Fiyat, kullanıcıya
      * gösterilen KDV dahil tutar ile tutarlıdır.
+     * Onaylı yorumlar varsa AggregateRating dahil edilir.
      */
     public function getProductSchema(): array
     {
@@ -638,6 +637,14 @@ class ProductPage extends Component
             'url' => url()->current(),
         ];
 
+        // SKU - varyant varsa varyant SKU'su, yoksa ürün ID
+        if ($this->product['variant_id']) {
+            $variant = ProductVariant::find($this->product['variant_id']);
+            if ($variant && $variant->sku) {
+                $schema['sku'] = (string) $variant->sku;
+            }
+        }
+
         if (filled($price)) {
             $schema['offers'] = [
                 '@type' => 'Offer',
@@ -647,6 +654,17 @@ class ProductPage extends Component
                     ? 'https://schema.org/OutOfStock'
                     : 'https://schema.org/InStock',
                 'url' => url()->current(),
+            ];
+        }
+
+        // AggregateRating - sadece onaylı yorum varsa
+        if ($this->reviewsCount > 0 && $this->ratingAverage !== null) {
+            $schema['aggregateRating'] = [
+                '@type' => 'AggregateRating',
+                'ratingValue' => (float) $this->ratingAverage,
+                'reviewCount' => (int) $this->reviewsCount,
+                'bestRating' => 5,
+                'worstRating' => 1,
             ];
         }
 

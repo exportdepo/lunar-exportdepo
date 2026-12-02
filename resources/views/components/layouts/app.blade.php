@@ -35,10 +35,6 @@
                 '@type' => 'Organization',
                 'name' => $appName,
                 'url' => url('/'),
-                'logo' => [
-                    '@type' => 'ImageObject',
-                    'url' => asset('images/logo.png'),
-                ],
                 'sameAs' => [],
             ],
         ],
@@ -51,6 +47,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="description" content="{{ $description }}">
+
+    {{-- Favicon --}}
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
 
     {{-- Canonical & Open Graph / Twitter --}}
     <link rel="canonical" href="{{ $canonicalUrl }}">
