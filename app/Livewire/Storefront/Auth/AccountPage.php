@@ -62,6 +62,9 @@ class AccountPage extends Component
 
     public function render()
     {
-        return view('livewire.storefront.auth.account-page');
+        return view('livewire.storefront.auth.account-page')->layoutData([
+            'noindex' => true,
+            'title' => 'Hesabım',
+        ]);
     }
 }

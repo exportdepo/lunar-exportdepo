@@ -197,6 +197,7 @@ class CheckoutPage extends Component
     public function render()
     {
         return view('livewire.storefront.checkout-page')->layoutData([
+            'noindex' => true,
             'title' => 'Siparişi Tamamla',
         ]);
     }

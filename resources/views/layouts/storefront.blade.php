@@ -8,7 +8,7 @@
     bileşeni üzerinden yönetilir. Footer (güven bandı, bülten, link grid'i ve
     sipariş takibi) `components/footer.blade.php` bileşenindedir.
 --}}
-<x-layouts.app :title="$title ?? null" :description="$description ?? null" :ogImage="$ogImage ?? null">
+<x-layouts.app :title="$title ?? null" :description="$description ?? null" :ogImage="$ogImage ?? null" :noindex="$noindex ?? false">
     <x-header />
 
     {{-- Skip to main content link (WCAG 2.4.1) --}}
