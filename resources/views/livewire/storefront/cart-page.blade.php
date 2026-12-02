@@ -13,7 +13,7 @@
         <div class="mb-8 flex flex-wrap items-end justify-between gap-3">
             <div>
                 <p class="text-sm font-semibold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">ExportDepo</p>
-                <h1 class="mt-2 text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-4xl">Sepetim</h1>
+                <h1 class="mt-2 text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-4xl text-balance">Sepetim</h1>
             </div>
             <a href="{{ url('/') }}" class="text-sm font-semibold text-indigo-600 transition-colors hover:text-indigo-800 dark:text-indigo-400 dark:hover:text-indigo-300">Alışverişe devam et</a>
         </div>
@@ -23,7 +23,7 @@
         @enderror
 
         {{-- Quantity rejection announcement (WCAG 2.1 AA 4.1.3) --}}
-        <div id="cart-qty-announcement" role="status" aria-live="polite" aria-atomic="true" class="sr-only" aria-hidden="true"></div>
+        <div id="cart-qty-announcement" role="status" aria-live="polite" aria-atomic="true" class="sr-only"></div>
 
         @if (empty($lines))
             <x-empty-state icon="🛒"
@@ -52,11 +52,11 @@
                             </div>
 
                             <div class="min-w-0 flex-1">
-                                <h2 class="truncate font-semibold text-slate-900 dark:text-white">{{ $line['name'] }}</h2>
+                                <h2 class="truncate font-semibold text-slate-900 dark:text-white text-balance">{{ $line['name'] }}</h2>
                                 @if (! empty($line['options']))
                                     <p class="mt-0.5 text-xs font-medium text-slate-500 dark:text-slate-400">{{ $line['options'] }}</p>
                                 @endif
-                                <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                                <p class="mt-1 text-sm text-slate-500 dark:text-slate-400 tabular-nums">
                                     {{ number_format($line['unit_price'] / 100, 2, ',', '.') }} ₺ / adet
                                     <span class="text-xs text-slate-400">(KDV dahil)</span>
                                 </p>
@@ -94,7 +94,7 @@
                                                @if ($errors->has('cart') && $rejectedLineId === (int) $line['id']) aria-describedby="cart-error" aria-invalid="true" @endif
                                                @change="$wire.updateQuantity({{ $line['id'] }}, $event.target.value)"
                                                aria-label="{{ $line['name'] }} adet"
-                                               class="qty-input w-14 py-1.5 text-center text-sm font-semibold text-slate-900 dark:bg-slate-800 dark:text-slate-100" />
+                                               class="qty-input w-14 py-1.5 text-center text-sm font-semibold text-slate-900 dark:bg-slate-800 dark:text-slate-100 tabular-nums" />
                                         <button type="button"
                                                 @click="increase()"
                                                 @keydown.up.prevent="increase()"
@@ -114,7 +114,7 @@
                                 </div>
                             </div>
 
-                            <div class="shrink-0 text-right font-bold text-slate-900 dark:text-white">
+                            <div class="shrink-0 text-right font-bold text-slate-900 dark:text-white tabular-nums">
                                 {{ number_format($line['total'] / 100, 2, ',', '.') }} ₺
                             </div>
                         </li>
@@ -128,19 +128,19 @@
                     <div class="mt-5 space-y-2 px-1 py-3 text-sm">
                         <div class="flex items-center justify-between">
                             <span class="text-slate-600 dark:text-slate-400">Ürünler (KDV hariç)</span>
-                            <span class="font-semibold text-slate-900 dark:text-white">{{ number_format($subTotal / 100, 2, ',', '.') }} ₺</span>
+                            <span class="font-semibold text-slate-900 dark:text-white tabular-nums">{{ number_format($subTotal / 100, 2, ',', '.') }} ₺</span>
                         </div>
                         <div class="flex items-center justify-between">
                             <span class="text-slate-600 dark:text-slate-400">KDV</span>
-                            <span class="font-semibold text-slate-900 dark:text-white">{{ number_format($taxTotal / 100, 2, ',', '.') }} ₺</span>
+                            <span class="font-semibold text-slate-900 dark:text-white tabular-nums">{{ number_format($taxTotal / 100, 2, ',', '.') }} ₺</span>
                         </div>
                         <div class="flex items-center justify-between">
                             <span class="text-slate-600 dark:text-slate-400">Kargo</span>
-                            <span class="font-semibold text-slate-900 dark:text-white">{{ $shippingTotal > 0 ? number_format($shippingTotal / 100, 2, ',', '.') . ' ₺' : 'Ücretsiz' }}</span>
+                            <span class="font-semibold text-slate-900 dark:text-white tabular-nums">{{ $shippingTotal > 0 ? number_format($shippingTotal / 100, 2, ',', '.') . ' ₺' : 'Ücretsiz' }}</span>
                         </div>
                         <div class="mt-3 flex items-center justify-between border-t border-slate-200 pt-3 dark:border-slate-700">
                             <span class="font-semibold text-slate-700 dark:text-slate-200">Toplam</span>
-                            <span class="text-2xl font-extrabold text-slate-900 dark:text-white">{{ number_format($total / 100, 2, ',', '.') }} ₺</span>
+                            <span class="text-2xl font-extrabold text-slate-900 dark:text-white tabular-nums">{{ number_format($total / 100, 2, ',', '.') }} ₺</span>
                         </div>
                     </div>
 

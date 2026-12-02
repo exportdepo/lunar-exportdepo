@@ -21,7 +21,7 @@
 
             {{-- Logo --}}
             <a href="{{ url('/') }}" aria-label="ExportDepo ana sayfa" class="group flex shrink-0 items-center gap-2">
-                <span class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-linear-to-br from-indigo-500 to-purple-600 text-lg font-bold text-white shadow-sm transition-transform group-hover:scale-105">🌙</span>
+                <span class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-linear-to-br from-indigo-500 to-purple-600 text-lg font-bold text-white shadow-sm transition-transform group-hover:scale-105" aria-hidden="true">🌙</span>
                 <span class="text-lg font-semibold text-slate-900 dark:text-white">ExportDepo</span>
             </a>
 
