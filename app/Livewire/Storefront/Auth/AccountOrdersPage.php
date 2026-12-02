@@ -65,6 +65,9 @@ class AccountOrdersPage extends Component
 
     public function render()
     {
-        return view('livewire.storefront.auth.account-orders-page');
+        return view('livewire.storefront.auth.account-orders-page')->layoutData([
+            'noindex' => true,
+            'title' => 'Siparişlerim',
+        ]);
     }
 }
