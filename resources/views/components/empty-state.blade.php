@@ -15,7 +15,7 @@
 
 <div class="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center dark:border-slate-700 dark:bg-slate-900">
     <div class="text-5xl" aria-hidden="true">{{ $icon }}</div>
-    <h3 class="mt-4 text-xl font-semibold text-slate-800 dark:text-slate-100 text-balance">{{ $title }}</h3>
+    <h2 class="mt-4 text-xl font-semibold text-slate-800 dark:text-slate-100 text-balance">{{ $title }}</h2>
 
     @if (filled($description))
         <p class="mt-1 text-slate-500 dark:text-slate-400">{{ $description }}</p>

@@ -146,13 +146,13 @@
                            class="block h-10 w-full min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-800 px-3 text-sm text-white placeholder:text-slate-500 transition-colors focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-400/30">
                     <x-button type="submit" size="sm" class="h-10 shrink-0">Sorgula</x-button>
                 </form>
-                <p class="mt-2 text-xs text-slate-500">Referans kodunuz sipariş onay e-postanızda bulunur.</p>
+                <p class="mt-2 text-xs text-slate-400">Referans kodunuz sipariş onay e-postanızda bulunur.</p>
             </div>
         </div>
 
         {{-- Alt bant: telif + ödeme yöntemleri --}}
         <div class="mt-8 flex flex-col justify-between gap-3 border-t border-slate-800 pt-6 sm:flex-row sm:items-center">
-            <span class="text-xs text-slate-500">© {{ date('Y') }} ExportDepo. Tüm hakları saklıdır.</span>
+            <span class="text-xs text-slate-400">© {{ date('Y') }} ExportDepo. Tüm hakları saklıdır.</span>
             <div class="flex flex-wrap items-center gap-2 text-xs text-slate-400">
                 @php
                     // Checkout ile aynı anahtarlar: Stripe tam yapılandırılmadıysa

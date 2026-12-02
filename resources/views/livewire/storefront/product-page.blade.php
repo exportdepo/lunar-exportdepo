@@ -366,7 +366,7 @@
                         wire:click="selectTab('reviews')"
                         role="tab"
                         class="whitespace-nowrap px-5 py-3 text-sm font-semibold transition-colors {{ $activeTab === 'reviews' ? 'border-b-2 border-indigo-600 text-indigo-600 dark:text-indigo-400' : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200' }}">
-                    Yorumlar <span class="text-slate-400">({{ $reviewsCount }})</span>
+                    Yorumlar <span class="text-slate-600 dark:text-slate-400">({{ $reviewsCount }})</span>
                 </button>
                 <button type="button"
                         wire:click="selectTab('returns')"
