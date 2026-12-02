@@ -171,4 +171,17 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 - Rerun a test after each change to it.
 - Run `vendor/bin/phpunit` to call the test runner directly. It accepts the same file path and `--filter=testName` arguments.
 
+# UI & Web Quality Skill Çakışma Önleme Kuralları
+
+1. **Tek Görevde En Fazla 3 Skill:** Bağlam şişmesini ve çelişkili yönergeleri önlemek için bir görevde en fazla 3 skill aktif edilir.
+2. **Yığın Sınırı:** Proje Laravel 12 + LunarPHP + Livewire + Blade + Alpine.js + Tailwind CSS kullanır. UI skill'lerindeki React, Next.js, shadcn/ui veya 3D/WebGPU önerileri uygulanmaz.
+3. **Üretim / Denetim Ayrımı:**
+   - Blade/Livewire bileşeni yazarken birincil kaynak `tailwindcss-development` skill'idir; `baseline-ui` ve `adapt` yalnızca boşluk, tipografi ve mobil kırılım noktalarını cilalamak için kullanılır.
+   - PHP/Pest testleri yalnızca `testing-best-practices` ve `test-driven-development` ile yazılır.
+4. **Sıralı Kalite Kapısı (Her Önemli Ön Yüz Değişikliğinde):**
+   - Adım 1 (Kod): `tailwindcss-development` + `baseline-ui`
+   - Adım 2 (Erişilebilirlik & SEO): `fixing-accessibility` + `fixing-metadata`
+   - Adım 3 (Doğrulama): `testing-best-practices` (Pest) -> ardından `web-quality-audit` (Playwright üzerinden LCP/CLS/WCAG kontrolü)
+5. **Altyapı Kısıtı (e2-micro & Cloudflare):** Yeni UI veya animasyon eklerken `fixing-motion-performance` kurallarına uyulur; harici ağır JS/font/medya varlıkları eklenmez.
+
 </laravel-boost-guidelines>
