@@ -65,3 +65,4 @@ yarn-error.log
 
 # Docker (if local only)
 /docker
+.mcp.json
