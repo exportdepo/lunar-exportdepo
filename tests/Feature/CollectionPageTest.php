@@ -240,6 +240,7 @@ class CollectionPageTest extends TestCase
                 'min_quantity' => 1,
             ]);
 
+            $product->load('variants');
             $products[$productSlug] = $product;
         }
 
