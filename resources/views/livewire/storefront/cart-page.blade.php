@@ -13,7 +13,7 @@
         <div class="mb-8 flex flex-wrap items-end justify-between gap-3">
             <div>
                 <p class="text-sm font-semibold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">ExportDepo</p>
-                <h1 class="mt-2 text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-4xl text-balance">Sepetim</h1>
+                <h1 class="mt-2 text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-4xl text-balance text-optical-lg">Sepetim</h1>
             </div>
             <a href="{{ url('/') }}" class="text-sm font-semibold text-indigo-600 transition-colors hover:text-indigo-800 dark:text-indigo-400 dark:hover:text-indigo-300">Alışverişe devam et</a>
         </div>
@@ -78,7 +78,7 @@
                                                 @keydown.down.prevent="decrease()"
                                                 :disabled="(parseInt(qty) || 1) <= 1"
                                                 aria-label="{{ $line['name'] }} adet azalt"
-                                                class="px-2.5 text-slate-600 transition-colors hover:bg-slate-100 disabled:opacity-40 dark:text-slate-300 dark:hover:bg-slate-800">−</button>
+                                                class="motion-fast active:scale-95 px-2.5 text-slate-600 transition-colors hover:bg-slate-100 disabled:opacity-40 dark:text-slate-300 dark:hover:bg-slate-800">−</button>
                                         <input type="number"
                                                wire:key="cart-qty-{{ $line['id'] }}"
                                                data-line-id="{{ $line['id'] }}"
@@ -99,14 +99,14 @@
                                                 @click="increase()"
                                                 @keydown.up.prevent="increase()"
                                                 aria-label="{{ $line['name'] }} adet artır"
-                                                class="px-2.5 text-slate-600 transition-colors hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800">+</button>
+                                                class="motion-fast active:scale-95 px-2.5 text-slate-600 transition-colors hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800">+</button>
                                     </div>
 
                                     <button type="button"
                                             wire:click="removeLine({{ $line['id'] }})"
                                             title="Ürünü kaldır"
                                             aria-label="{{ $line['name'] }} ürününü kaldır"
-                                            class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600 dark:text-slate-500 dark:hover:bg-rose-500/10 dark:hover:text-rose-400">
+                                            class="motion-fast active:scale-95 inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600 dark:text-slate-500 dark:hover:bg-rose-500/10 dark:hover:text-rose-400">
                                         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3m-4 0h14" />
                                         </svg>
@@ -123,7 +123,7 @@
 
                 {{-- Sticky özet --}}
                 <aside class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 lg:sticky lg:top-24">
-                    <h2 class="text-lg font-bold text-slate-900 dark:text-white">Sipariş özeti</h2>
+                    <h2 class="text-lg font-bold text-slate-900 dark:text-white text-optical-base">Sipariş özeti</h2>
 
                     <div class="mt-5 space-y-2 px-1 py-3 text-sm">
                         <div class="flex items-center justify-between">
@@ -144,7 +144,7 @@
                         </div>
                     </div>
 
-                    <x-button block href="{{ url('/checkout') }}" class="mt-6">Ödemeye geç</x-button>
+                    <x-button block href="{{ url('/checkout') }}" class="mt-6 motion-fast active:scale-95">Ödemeye geç</x-button>
                 </aside>
             </div>
         @endif
