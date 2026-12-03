@@ -47,7 +47,10 @@
 /* Masaüstünde tek yüzen cam uygulama penceresi (.fi-layout) + standart geniş sidebar gizli (yerine v25 sol ikon rayı) */
 @media (min-width: 1024px) {
     .fi-sidebar,
-    .fi-layout-sidebar-toggle-btn {
+    .fi-layout-sidebar-toggle-btn,
+    .fi-topbar-collapse-sidebar-btn-ctn,
+    .fi-topbar-open-sidebar-btn,
+    .fi-topbar-close-sidebar-btn {
         display: none !important;
     }
 
