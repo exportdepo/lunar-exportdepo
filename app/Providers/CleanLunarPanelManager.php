@@ -38,7 +38,11 @@ class CleanLunarPanelManager extends BaseLunarPanelManager
     {
         return parent::defaultPanel()
             ->path('exportdepo')
-            ->brandName('ExportDepo');
+            ->brandName('ExportDepo')
+            ->topbar(true)
+            ->globalSearch(true)
+            ->globalSearchKeyBindings(['command+k', 'ctrl+k'])
+            ->viteTheme('resources/css/filament/exportdepo/theme.css', 'build_2');
     }
 
     public static function getWidgets(): array

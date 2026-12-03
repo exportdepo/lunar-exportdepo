@@ -5,6 +5,8 @@ namespace App\Providers;
 use App\PaymentTypes\StripePayment;
 use App\Support\RelationManagers\MediaRelationManager;
 use App\Support\WishlistManager;
+use Filament\Support\Facades\FilamentView;
+use Filament\View\PanelsRenderHook;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
 use Illuminate\Support\Facades\Event;
@@ -68,6 +70,13 @@ class AppServiceProvider extends ServiceProvider
         $this->registerMediaRelationManagerComponent();
 
         Payments::extend('stripe', fn ($app) => $app->make(StripePayment::class));
+
+        // Filament paneli için BODY_END üzerinden uzamsal (spatial) docku render eder.
+        // Yalnızca yetkilendirilmiş personel (auth('staff')) tarafından görünür.
+        FilamentView::registerRenderHook(
+            PanelsRenderHook::BODY_END,
+            fn () => view('filament.components.spatial-dock'),
+        );
 
         // Misafirken oturumda oluşturulan istek listesini, kullanıcı giriş
         // yaptığında hesabına taşı; çıkışta oturum listesini temizle.
