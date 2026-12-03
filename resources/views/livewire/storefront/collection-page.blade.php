@@ -13,16 +13,16 @@
         <div class="anim-fade-up mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
             {{-- Breadcrumb (WCAG 2.4.8) --}}
             <nav aria-label="Yol Haritası" class="mb-6">
-                <ol class="flex items-center gap-2 text-sm" role="list">
-                    <li>
+                <ol class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm" role="list">
+                    <li class="inline-flex items-center gap-2">
                         <a href="{{ url('/') }}" class="text-slate-300 transition-colors hover:text-white">Ana Sayfa</a>
-                        <svg xmlns="http://www.w3.org/2000/svg" class="mx-2 h-4 w-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
                     </li>
-                    <li>
+                    <li class="inline-flex items-center gap-2">
                         <a href="{{ url('/koleksiyonlar') }}" class="text-slate-300 transition-colors hover:text-white">Koleksiyonlar</a>
-                        <svg xmlns="http://www.w3.org/2000/svg" class="mx-2 h-4 w-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
                     </li>
-                    <li aria-current="page" class="text-white font-medium">{{ $collection['name'] }}</li>
+                    <li aria-current="page" class="min-w-0 truncate font-medium text-white">{{ $collection['name'] }}</li>
                 </ol>
             </nav>
 
