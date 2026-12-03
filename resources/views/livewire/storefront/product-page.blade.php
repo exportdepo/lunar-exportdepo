@@ -38,6 +38,7 @@
                              decoding="async"
                              width="1200"
                              height="1200"
+                             sizes="(min-width: 1024px) 50vw, 100vw"
                              x-cloak
                              x-show="activeIndex === {{ $index }}"
                              x-transition.opacity.duration.300ms
@@ -71,6 +72,7 @@
                                          decoding="async"
                                          width="200"
                                          height="200"
+                                         sizes="(min-width: 1024px) 10vw, 100vw"
                                          class="h-full w-full object-cover">
                                 </button>
                             @endif

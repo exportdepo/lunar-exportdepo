@@ -14,6 +14,10 @@
     $parsedUrl = parse_url($canonicalUrl);
     $canonicalUrl = ($parsedUrl['scheme'] ?? 'https') . '://' . ($parsedUrl['host'] ?? '') . ($parsedUrl['path'] ?? '/');
 
+    // Varsayılan sosyal kart görseli: og:image / twitter:image için fallback.
+    // public/ içinde gerçekte var olan bir dosya; boş bir ogImage prop'una düşer.
+    $defaultOgImage = asset('images/demo/photos/koleksiyon-elektronik.jpg');
+
     // JSON-LD: WebSite + Organization
     $jsonLd = [
         '@context' => 'https://schema.org',
@@ -59,10 +63,9 @@
     <meta property="og:type" content="website">
     <meta property="og:url" content="{{ $canonicalUrl }}">
     <meta property="og:locale" content="tr_TR">
-    @if (filled($ogImage))
-        <meta property="og:image" content="{{ $ogImage }}">
-    @endif
-    <meta name="twitter:card" content="{{ filled($ogImage) ? 'summary_large_image' : 'summary' }}">
+    <meta property="og:image" content="{{ filled($ogImage) ? $ogImage : $defaultOgImage }}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="{{ filled($ogImage) ? $ogImage : $defaultOgImage }}">
 
     {{-- Robots: sepet/ödemе/hesabim sayfaları için noindex (opsiyonel prop ile) --}}
     @if ($noindex)
@@ -89,10 +92,11 @@
         })();
     </script>
 
-    {{-- Tipografi: preconnect + dns-prefetch (harici ağır bağımlılık yok) --}}
+    {{-- Tipografi: render-blocking olmayan font yükleme (preload + onload + noscript fallback) --}}
     <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
     <link rel="dns-prefetch" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=inter:400,500,600,700,800" rel="stylesheet" />
+    <link rel="preload" href="https://fonts.bunny.net/css?family=inter:400,500,600,700,800" as="style" onload="this.onload=null;this.rel='stylesheet'" crossorigin>
+    <noscript><link rel="stylesheet" href="https://fonts.bunny.net/css?family=inter:400,500,600,700,800" crossorigin></noscript>
 
     {{-- Tailwind CSS v4 + Alpine.js (Vite derlemesi) --}}
     @vite(['resources/css/app.css', 'resources/js/app.js'])

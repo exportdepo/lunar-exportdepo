@@ -60,6 +60,7 @@
                  decoding="async"
                  width="800"
                  height="800"
+                 sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                  class="h-full w-full object-cover motion-fast group-hover:scale-105">
             @else
             <span class="flex h-full w-full items-center justify-center text-5xl text-slate-300 dark:text-slate-600" aria-hidden="true">📦</span>
@@ -92,7 +93,8 @@
 
     {{-- Kart içeriği — yanal boşluk istek listesi kartıyla aynı ölçüde (p-4) tutulur --}}
     <div class="flex flex-1 flex-col p-3">
-        <a href="{{ $href }}" class="mb-1">
+        {{-- Başlık bağlantısı: line-clamp-2 korunur, tıklanabilir alan en az 24px (min-h-6) olur. --}}
+        <a href="{{ $href }}" class="mb-1 inline-block min-h-6">
             <h3 class="line-clamp-2 text-sm font-semibold text-slate-900 group-hover:text-indigo-600 dark:text-slate-100 dark:group-hover:text-indigo-400 text-balance text-optical-sm">
                 {{ $name }}
             </h3>
