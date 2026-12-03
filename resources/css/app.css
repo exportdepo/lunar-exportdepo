@@ -317,3 +317,40 @@
         }
     }
 }
+
+/* Spatial Storefront: atmosferik arka plan ve liquid-glass-card */
+@layer components {
+    .storefront-backdrop {
+        background:
+            radial-gradient(circle at 12% 14%, rgb(99 102 241 / 0.28), transparent 38%),
+            radial-gradient(circle at 88% 12%, rgb(14 165 233 / 0.26), transparent 38%),
+            radial-gradient(circle at 50% 90%, rgb(16 185 129 / 0.18), transparent 42%),
+            #e2e8f0;
+        background-attachment: fixed;
+    }
+
+    .dark .storefront-backdrop {
+        background:
+            radial-gradient(circle at 16% 18%, rgb(245 158 11 / 0.12), transparent 40%),
+            radial-gradient(circle at 84% 16%, rgb(59 130 246 / 0.18), transparent 42%),
+            radial-gradient(circle at 52% 88%, rgb(16 185 129 / 0.12), transparent 44%),
+            linear-gradient(160deg, #090d18 0%, #0f172a 55%, #060912 100%);
+        background-attachment: fixed;
+    }
+
+    .liquid-glass-card {
+        position: relative;
+        border-radius: 1rem;
+        background: linear-gradient(145deg, rgb(255 255 255 / 0.68), rgb(255 255 255 / 0.34));
+        backdrop-filter: blur(16px) saturate(170%);
+        -webkit-backdrop-filter: blur(16px) saturate(170%);
+        border: 1px solid rgb(255 255 255 / 0.72);
+        box-shadow: 0 12px 32px -14px rgb(15 23 42 / 0.14), inset 0 1px 0 0 rgb(255 255 255 / 0.8);
+    }
+
+    .dark .liquid-glass-card {
+        background: linear-gradient(145deg, rgb(30 41 59 / 0.62), rgb(15 23 42 / 0.36));
+        border: 1px solid rgb(255 255 255 / 0.12);
+        box-shadow: 0 16px 36px -14px rgb(0 0 0 / 0.5), inset 0 1px 0 0 rgb(255 255 255 / 0.14);
+    }
+}

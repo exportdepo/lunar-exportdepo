@@ -36,7 +36,7 @@
         @endif
     </div>
 
-    <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-8">
+    <div class="liquid-glass-card rounded-2xl p-6 sm:p-8">
         {{ $slot }}
     </div>
 

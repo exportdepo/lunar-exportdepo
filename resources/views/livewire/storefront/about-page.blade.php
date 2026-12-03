@@ -19,7 +19,7 @@
                 <p>Müşterilerimizin zamanını önemsiyoruz: hızlı yüklenen sayfalar, kolay ürün keşfi ve sorunsuz ödeme akışıyla alışverişi bir güce değil, birkaç tıklamaya indiriyoruz.</p>
                 <p>Satın aldığınız her ürün özenle paketlenir; her siparişin arkasında gerçek bir ekip, her sorunuzda gerçek bir destek bulunur.</p>
             </div>
-            <div class="flex flex-col justify-center gap-4 rounded-2xl border border-slate-200 bg-white p-8 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <div class="flex flex-col justify-center gap-4 liquid-glass-card rounded-2xl p-8">
                 <span class="text-5xl" aria-hidden="true">🌙</span>
                 <p class="text-lg font-bold text-slate-900 dark:text-white">"İyi alışveriş, iyi hizmetle başlar."</p>
                 <p class="text-sm text-slate-500 dark:text-slate-400">— ExportDepo ekibi</p>
@@ -28,12 +28,12 @@
 
         {{-- Misyon / Vizyon --}}
         <div class="mb-12 grid grid-cols-1 gap-6 md:grid-cols-2">
-            <div class="anim-fade-up rounded-2xl border border-slate-200 bg-white p-8 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <div class="anim-fade-up liquid-glass-card rounded-2xl p-8">
                 <span class="inline-flex h-11 w-11 items-center justify-center rounded-lg bg-indigo-100 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-400" aria-hidden="true">🎯</span>
                 <h2 class="mt-4 text-lg font-bold text-slate-900 dark:text-white">Misyonumuz</h2>
                 <p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">Herkes için erişilebilir, şeffaf ve güvenilir bir online alışveriş deneyimi sunmak; doğru ürünü, doğru fiyata, en kısa sürede kapınıza ulaştırmak.</p>
             </div>
-            <div class="anim-fade-up rounded-2xl border border-slate-200 bg-white p-8 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <div class="anim-fade-up liquid-glass-card rounded-2xl p-8">
                 <span class="inline-flex h-11 w-11 items-center justify-center rounded-lg bg-purple-100 text-purple-600 dark:bg-purple-500/10 dark:text-purple-400" aria-hidden="true">🔭</span>
                 <h2 class="mt-4 text-lg font-bold text-slate-900 dark:text-white">Vizyonumuz</h2>
                 <p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">Türkiye'nin en çok güvenilen e-ticaret platformlarından biri olmak; ürün çeşitliliği ve müşteri memnuniyetinde sektör standardını belirlemek.</p>
@@ -43,22 +43,22 @@
         {{-- Değerler --}}
         <h2 class="mb-6 text-2xl font-bold text-slate-900 dark:text-white">Değerlerimiz</h2>
         <div class="stagger-in mb-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <div class="liquid-glass-card rounded-2xl p-6">
                 <span class="text-2xl" aria-hidden="true">🤝</span>
                 <h3 class="mt-3 text-sm font-bold text-slate-900 dark:text-white">Güven</h3>
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Söz verdiğimizde tutarız; verileriniz ve ödemeleriniz güvendedir.</p>
             </div>
-            <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <div class="liquid-glass-card rounded-2xl p-6">
                 <span class="text-2xl" aria-hidden="true">✨</span>
                 <h3 class="mt-3 text-sm font-bold text-slate-900 dark:text-white">Kalite</h3>
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Vitrine çıkardığımız her ürünü titizlikle seçeriz.</p>
             </div>
-            <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <div class="liquid-glass-card rounded-2xl p-6">
                 <span class="text-2xl" aria-hidden="true">⚡</span>
                 <h3 class="mt-3 text-sm font-bold text-slate-900 dark:text-white">Hız</h3>
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Siparişiniz en kısa sürede yola çıkar, sorularınız ertelenmez.</p>
             </div>
-            <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <div class="liquid-glass-card rounded-2xl p-6">
                 <span class="text-2xl" aria-hidden="true">🔍</span>
                 <h3 class="mt-3 text-sm font-bold text-slate-900 dark:text-white">Şeffaflık</h3>
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Fiyatta ve iade koşullarında sürpriz yok; her şey açık yazılıdır.</p>

@@ -87,10 +87,11 @@
                     <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">İlgilendiğiniz alana göz atın</p>
                 </div>
 
-                <div class="stagger-in grid grid-cols-1 gap-4 sm:grid-cols-3">
-                    @foreach ($collections as $collection)
+                <div class="stagger-in grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:grid-rows-2">
+                    @foreach ($collections as $index => $collection)
                         <a href="{{ url('/koleksiyon/' . ($collection['url'] ?? $collection['id'])) }}"
-                           class="group relative aspect-4/3 overflow-hidden rounded-2xl border border-slate-200 shadow-sm transition-all hover:-translate-y-1 hover:shadow-xl dark:border-slate-800 motion-fast active:scale-95">
+                           wire:navigate
+                           class="group relative overflow-hidden rounded-2xl liquid-glass-card min-h-[220px] motion-normal hover:-translate-y-1 hover:shadow-xl active:scale-95 {{ $index === 0 ? 'sm:col-span-2 lg:col-span-2 lg:row-span-2 lg:min-h-[456px]' : '' }}">
                             @if ($collection['image_url'])
                                 <img src="{{ $collection['image_url'] }}"
                                      alt="{{ $collection['name'] }}"
@@ -105,7 +106,7 @@
 
                             <div class="absolute inset-0 bg-linear-to-t from-slate-950/80 via-slate-900/20 to-transparent" aria-hidden="true"></div>
 
-                            <div class="absolute inset-x-0 bottom-0 p-5 text-white">
+                            <div class="absolute inset-x-3 bottom-3 rounded-xl border border-white/20 bg-slate-950/45 p-4 text-white backdrop-blur-md">
                                 <h3 class="text-xl font-bold">{{ $collection['name'] }}</h3>
                                 <p class="mt-1 line-clamp-1 text-sm text-white/80">{{ $collection['description'] }}</p>
                             </div>
@@ -143,6 +144,7 @@
                     <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">{{ count($products) }} sonuç bulundu</p>
                 </div>
                 <a href="{{ url('/') }}"
+                   wire:navigate
                    class="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 transition-colors hover:border-slate-300 hover:text-indigo-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:text-indigo-400">
                     ✕ Aramayı temizle
                 </a>
@@ -154,7 +156,7 @@
                 <x-empty-state icon="🔍"
                                title="Aramanızla eşleşen ürün bulunamadı"
                                description="Farklı anahtar kelimelerle tekrar deneyin.">
-                    <x-button href="{{ url('/') }}" size="sm">Tüm ürünlere dön</x-button>
+                    <x-button href="{{ url('/') }}" size="sm" wire:navigate>Tüm ürünlere dön</x-button>
                 </x-empty-state>
             @else
                 @include('livewire.storefront.partials.product-grid', [

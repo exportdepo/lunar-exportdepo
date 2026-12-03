@@ -21,7 +21,7 @@
             {{-- SOL: Sipariş özeti + ürünler --}}
             <div class="lg:col-span-2 space-y-6">
                 {{-- Özet kartı --}}
-                <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <div class="liquid-glass-card rounded-2xl p-6">
                     <h2 class="text-lg font-bold text-slate-900 dark:text-white">Sipariş Özeti</h2>
                     <dl class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                         <div>
@@ -44,7 +44,7 @@
                 </div>
 
                 {{-- Ürünler --}}
-                <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <div class="liquid-glass-card rounded-2xl p-6">
                     <h2 class="text-lg font-bold text-slate-900 dark:text-white">Ürünler</h2>
                     @php
                         $lines = $this->lines();
@@ -76,7 +76,7 @@
                 $shipping = $order->shippingAddress ?? $billing;
             @endphp
             <aside class="space-y-6">
-                <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <div class="liquid-glass-card rounded-2xl p-6">
                     <h2 class="text-lg font-bold text-slate-900 dark:text-white">Teslimat Adresi</h2>
                     @if ($shipping)
                         <address class="mt-4 not-italic text-sm leading-6 text-slate-700 dark:text-slate-300">
@@ -92,7 +92,7 @@
                     @endif
                 </div>
 
-                <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <div class="liquid-glass-card rounded-2xl p-6">
                     <h2 class="text-lg font-bold text-slate-900 dark:text-white">Fatura Adresi</h2>
                     @if ($billing)
                         <address class="mt-4 not-italic text-sm leading-6 text-slate-700 dark:text-slate-300">

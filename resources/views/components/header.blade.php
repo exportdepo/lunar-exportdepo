@@ -1,5 +1,5 @@
 {{--
-    ExportDepo yapışkan (sticky) üst navigasyon bileşeni.
+    ExportDepo üst navigasyon bileşeni — masaüstünde yuvarlatılmış yüzen cam kapsül.
 
     - Logo, tema düğmesi, üyelik alanı, istek listesi ve sepet rozetini içerir;
       arama ikonla açılır ve ekran ortasında modal (popup) olarak belirir.
@@ -15,21 +15,23 @@
     - Not: panelde `backdrop-blur` KULLANILMAZ; aksi halde backdrop-filter,
       içindeki `fixed` çekmeceyi viewport yerine header'a göre konumlandırır.
 --}}
-<header class="sticky top-0 z-40 border-b border-slate-200 liquid-glass dark:border-slate-800">
-    <div x-data="header" @keydown.escape.window="mobileOpen = false; searchOpen = false" class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+<header class="sticky top-3 z-40 mx-auto mb-4 w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="relative rounded-2xl">
+    <div aria-hidden="true" class="liquid-glass pointer-events-none absolute inset-0 -z-10 rounded-2xl"></div>
+    <div x-data="header" @keydown.escape.window="mobileOpen = false; searchOpen = false" class="px-4 sm:px-6 lg:px-8">
         <div class="relative flex h-16 items-center gap-4">
 
             {{-- Logo --}}
-            <a href="{{ url('/') }}" aria-label="ExportDepo ana sayfa" class="group flex shrink-0 items-center gap-2">
+            <a href="{{ url('/') }}" wire:navigate aria-label="ExportDepo ana sayfa" class="group flex shrink-0 items-center gap-2">
                 <span class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-linear-to-br from-indigo-500 to-purple-600 text-lg font-bold text-white shadow-sm transition-transform group-hover:scale-105" aria-hidden="true">🌙</span>
                 <span class="text-lg font-semibold text-slate-900 dark:text-white">ExportDepo</span>
             </a>
 
             {{-- Masaüstü navigasyon --}}
             <nav aria-label="Ana menü" class="absolute top-1/2 left-1/2 hidden -translate-x-1/2 -translate-y-1/2 items-center gap-5 whitespace-nowrap text-sm font-medium text-slate-600 dark:text-slate-300 lg:flex">
-                <a href="{{ url('/koleksiyon/elektronik') }}" class="nav-underline transition-colors hover:text-indigo-600 dark:hover:text-indigo-400">Elektronik</a>
-                <a href="{{ url('/koleksiyon/giyim') }}" class="nav-underline transition-colors hover:text-indigo-600 dark:hover:text-indigo-400">Giyim</a>
-                <a href="{{ url('/koleksiyon/ev-yasam') }}" class="nav-underline transition-colors hover:text-indigo-600 dark:hover:text-indigo-400">Ev &amp; Yaşam</a>
+                <a href="{{ url('/koleksiyon/elektronik') }}" wire:navigate class="nav-underline transition-colors hover:text-indigo-600 dark:hover:text-indigo-400">Elektronik</a>
+                <a href="{{ url('/koleksiyon/giyim') }}" wire:navigate class="nav-underline transition-colors hover:text-indigo-600 dark:hover:text-indigo-400">Giyim</a>
+                <a href="{{ url('/koleksiyon/ev-yasam') }}" wire:navigate class="nav-underline transition-colors hover:text-indigo-600 dark:hover:text-indigo-400">Ev &amp; Yaşam</a>
             </nav>
 
             {{-- Aksiyonlar --}}
@@ -96,10 +98,10 @@
                              x-transition.opacity
                              @click.outside="open = false"
                              x-cloak
-                             class="motion-fast absolute right-0 mt-3 w-56 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl dark:border-slate-700 dark:bg-slate-800">
-                            <a href="{{ url('/hesabim') }}" class="block rounded-lg px-3 py-2 text-sm text-slate-700 transition-colors hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-700">👤 Hesabım</a>
-                            <a href="{{ url('/hesabim/siparislerim') }}" class="block rounded-lg px-3 py-2 text-sm text-slate-700 transition-colors hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-700">📦 Siparişlerim</a>
-                            <a href="{{ url('/istek-listesi') }}" class="block rounded-lg px-3 py-2 text-sm text-slate-700 transition-colors hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-700">❤️ İstek Listem</a>
+                             class="motion-fast absolute right-0 mt-3 w-56 liquid-glass-card rounded-2xl p-2 shadow-xl">
+                            <a href="{{ url('/hesabim') }}" wire:navigate class="block rounded-lg px-3 py-2 text-sm text-slate-700 transition-colors hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-700">👤 Hesabım</a>
+                            <a href="{{ url('/hesabim/siparislerim') }}" wire:navigate class="block rounded-lg px-3 py-2 text-sm text-slate-700 transition-colors hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-700">📦 Siparişlerim</a>
+                            <a href="{{ url('/istek-listesi') }}" wire:navigate class="block rounded-lg px-3 py-2 text-sm text-slate-700 transition-colors hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-700">❤️ İstek Listem</a>
                             <div class="my-1 border-t border-slate-100 dark:border-slate-700"></div>
                             <form method="POST" action="{{ route('logout') }}">
                                 @csrf
@@ -134,12 +136,12 @@
                              x-transition.opacity
                              @click.outside="open = false"
                              x-cloak
-                             class="motion-fast absolute right-0 mt-3 w-64 rounded-2xl border border-slate-200 bg-white p-3 shadow-xl dark:border-slate-700 dark:bg-slate-800">
+                             class="motion-fast absolute right-0 mt-3 w-64 liquid-glass-card rounded-2xl p-3 shadow-xl">
                             <p class="text-sm font-semibold text-slate-900 dark:text-white">Kayıt ol</p>
                             <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Üyelik ol, siparişlerinizi ve favorilerinizi takip edin.</p>
                             <div class="mt-3 flex flex-col gap-2">
-                                <x-button block href="{{ url('/kayit') }}">Üye Ol</x-button>
-                                <x-button block variant="outline" href="{{ url('/giris') }}">Giriş Yap</x-button>
+                                <x-button block href="{{ url('/kayit') }}" wire:navigate>Üye Ol</x-button>
+                                <x-button block variant="outline" href="{{ url('/giris') }}" wire:navigate>Giriş Yap</x-button>
                             </div>
                         </div>
                     </div>
@@ -209,9 +211,9 @@
 
             {{-- Mobil navigasyon --}}
             <nav aria-label="Mobil menü" class="flex flex-col gap-1 text-sm font-medium text-slate-700 dark:text-slate-300">
-                <a href="{{ url('/koleksiyon/elektronik') }}" class="rounded-lg px-3 py-2 transition-colors hover:bg-slate-100 dark:hover:bg-slate-800">🎧 Elektronik</a>
-                <a href="{{ url('/koleksiyon/giyim') }}" class="rounded-lg px-3 py-2 transition-colors hover:bg-slate-100 dark:hover:bg-slate-800">👕 Giyim</a>
-                <a href="{{ url('/koleksiyon/ev-yasam') }}" class="rounded-lg px-3 py-2 transition-colors hover:bg-slate-100 dark:hover:bg-slate-800">🏡 Ev &amp; Yaşam</a>
+                <a href="{{ url('/koleksiyon/elektronik') }}" wire:navigate class="rounded-lg px-3 py-2 transition-colors hover:bg-slate-100 dark:hover:bg-slate-800">🎧 Elektronik</a>
+                <a href="{{ url('/koleksiyon/giyim') }}" wire:navigate class="rounded-lg px-3 py-2 transition-colors hover:bg-slate-100 dark:hover:bg-slate-800">👕 Giyim</a>
+                <a href="{{ url('/koleksiyon/ev-yasam') }}" wire:navigate class="rounded-lg px-3 py-2 transition-colors hover:bg-slate-100 dark:hover:bg-slate-800">🏡 Ev &amp; Yaşam</a>
             </nav>
 
             {{-- Mobil tema düğmesi --}}
@@ -235,9 +237,9 @@
             {{-- Mobil üyelik --}}
             <div class="mt-4 flex flex-col gap-1 border-t border-slate-100 pt-4 text-sm dark:border-slate-800">
                 @auth
-                    <a href="{{ url('/hesabim') }}" class="rounded-lg px-3 py-2 text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800">👤 Hesabım</a>
-                    <a href="{{ url('/hesabim/siparislerim') }}" class="rounded-lg px-3 py-2 text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800">📦 Siparişlerim</a>
-                    <a href="{{ url('/istek-listesi') }}" class="rounded-lg px-3 py-2 text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800">❤️ İstek Listem</a>
+                    <a href="{{ url('/hesabim') }}" wire:navigate class="rounded-lg px-3 py-2 text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800">👤 Hesabım</a>
+                    <a href="{{ url('/hesabim/siparislerim') }}" wire:navigate class="rounded-lg px-3 py-2 text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800">📦 Siparişlerim</a>
+                    <a href="{{ url('/istek-listesi') }}" wire:navigate class="rounded-lg px-3 py-2 text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800">❤️ İstek Listem</a>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
                         <button type="submit" class="w-full rounded-lg px-3 py-2 text-left text-rose-600 transition-colors hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-500/10">🚪 Çıkış Yap</button>
@@ -246,8 +248,8 @@
                     <p class="px-3 pt-1 text-sm font-semibold text-slate-900 dark:text-white">Kayıt ol</p>
                     <p class="px-3 pb-1 text-xs text-slate-500 dark:text-slate-400">Üyelik ol, siparişlerinizi ve favorilerinizi takip edin.</p>
                     <div class="mt-1 flex flex-col gap-2">
-                        <x-button block href="{{ url('/kayit') }}">Üye Ol</x-button>
-                        <x-button block variant="outline" href="{{ url('/giris') }}">Giriş Yap</x-button>
+                        <x-button block href="{{ url('/kayit') }}" wire:navigate>Üye Ol</x-button>
+                        <x-button block variant="outline" href="{{ url('/giris') }}" wire:navigate>Giriş Yap</x-button>
                     </div>
                 @endauth
             </div>
@@ -258,5 +260,6 @@
                 Kapatmak için <span class="font-semibold">Esc</span>'e basın
             </p>
         </div>
+    </div>
     </div>
 </header>

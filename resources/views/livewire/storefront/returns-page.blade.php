@@ -14,17 +14,17 @@
 
         {{-- Özet rozetleri --}}
         <div class="anim-fade-up mb-12 grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <div class="rounded-2xl border border-slate-200 bg-white p-5 text-center shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <div class="liquid-glass-card rounded-2xl p-5 text-center">
                 <span class="text-2xl" aria-hidden="true">🗓️</span>
                 <p class="mt-2 text-sm font-bold text-slate-900 dark:text-white">14 gün</p>
                 <p class="text-xs text-slate-500 dark:text-slate-400">teslimat tarihinden itibaren</p>
             </div>
-            <div class="rounded-2xl border border-slate-200 bg-white p-5 text-center shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <div class="liquid-glass-card rounded-2xl p-5 text-center">
                 <span class="text-2xl" aria-hidden="true">🚚</span>
                 <p class="mt-2 text-sm font-bold text-slate-900 dark:text-white">Ücretsiz kargo</p>
                 <p class="text-xs text-slate-500 dark:text-slate-400">iade sürecinde</p>
             </div>
-            <div class="rounded-2xl border border-slate-200 bg-white p-5 text-center shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <div class="liquid-glass-card rounded-2xl p-5 text-center">
                 <span class="text-2xl" aria-hidden="true">💳</span>
                 <p class="mt-2 text-sm font-bold text-slate-900 dark:text-white">Hızlı iade</p>
                 <p class="text-xs text-slate-500 dark:text-slate-400">ürün depoya ulaşınca ödemeye yansır</p>

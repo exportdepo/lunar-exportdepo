@@ -36,7 +36,7 @@
                 {{-- Satırlar --}}
                 <ul class="space-y-4">
                     @foreach ($lines as $line)
-                        <li class="flex gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900" wire:key="cart-line-{{ $line['id'] }}">
+                        <li class="liquid-glass-card flex gap-4 rounded-2xl p-4" wire:key="cart-line-{{ $line['id'] }}">
                             <div class="h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-slate-100 dark:bg-slate-800">
                                 @if ($line['image_url'])
                                     <img src="{{ $line['image_url'] }}"
@@ -122,7 +122,7 @@
                 </ul>
 
                 {{-- Sticky özet --}}
-                <aside class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 lg:sticky lg:top-24">
+                <aside class="liquid-glass-card p-6 lg:sticky lg:top-24">
                     <h2 class="text-lg font-bold text-slate-900 dark:text-white text-optical-base">Sipariş özeti</h2>
 
                     <div class="mt-5 space-y-2 px-1 py-3 text-sm">

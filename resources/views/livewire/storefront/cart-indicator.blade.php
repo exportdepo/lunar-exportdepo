@@ -77,7 +77,7 @@
          x-transition:leave="transition ease-in duration-150"
          x-transition:leave-start="opacity-100 translate-y-0"
          x-transition:leave-end="opacity-0 translate-y-1"
-         class="absolute right-0 top-full z-50 mt-2 hidden w-80 max-w-[calc(100vw-2rem)] rounded-2xl border border-slate-200 bg-white p-4 shadow-xl dark:border-slate-700 dark:bg-slate-900 lg:block">
+         class="absolute right-0 top-full z-50 mt-2 hidden w-80 max-w-[calc(100vw-2rem)] liquid-glass-card rounded-2xl p-4 shadow-xl lg:block">
 
         {{-- Başlık --}}
         <div class="flex items-center justify-between border-b border-slate-100 pb-3 dark:border-slate-800">
