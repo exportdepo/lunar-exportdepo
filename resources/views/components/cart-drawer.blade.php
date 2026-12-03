@@ -37,9 +37,9 @@
 
     {{-- Karartma katmanı: tıklanınca çekmece kapanır --}}
     <div x-show="$store.cartDrawer.open"
-         x-transition.opacity.duration.300ms
+         x-transition.opacity
          @click="$store.cartDrawer.hide()"
-         class="absolute inset-0 bg-slate-900/60"
+         class="motion-fast absolute inset-0 bg-slate-900/60"
          aria-hidden="true"></div>
 
     {{-- Sağdan kayan panel — `tabindex="-1"` odak tuzağının panele
@@ -47,17 +47,17 @@
     <div x-show="$store.cartDrawer.open"
          x-ref="panel"
          tabindex="-1"
-         x-transition:enter="ease-out duration-300"
+         x-transition:enter="ease-out"
          x-transition:enter-start="translate-x-full"
          x-transition:enter-end="translate-x-0"
-         x-transition:leave="ease-in duration-200"
+         x-transition:leave="ease-in"
          x-transition:leave-start="translate-x-0"
          x-transition:leave-end="translate-x-full"
-         class="absolute right-0 top-0 flex h-full w-full max-w-md flex-col bg-white shadow-2xl focus:outline-none dark:bg-slate-900">
+         class="motion-normal liquid-glass absolute right-0 top-0 flex h-full w-full max-w-md flex-col rounded-2xl border border-white/60 focus:outline-none dark:border-white/14">
 
         {{-- Başlık --}}
         <div class="flex items-center justify-between border-b border-slate-200 px-5 py-4 dark:border-slate-800">
-            <h2 id="cart-drawer-title" class="text-base font-bold text-slate-900 dark:text-white">{{ $title }}</h2>
+            <h2 id="cart-drawer-title" class="text-optical-base font-bold text-slate-900 dark:text-white">{{ $title }}</h2>
             <button type="button"
                     @click="$store.cartDrawer.hide()"
                     aria-label="Sepeti kapat"

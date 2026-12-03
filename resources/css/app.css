@@ -202,3 +202,118 @@
         border-color: var(--color-slate-600);
     }
 }
+
+/* ============================================================================
+   Tasarım temelleri — motion, liquid-glass, tipografi, hareket azaltma
+   ============================================================================ */
+:root {
+    --ed-ease-spring: linear(0, 0.009, 0.035 2.1%, 0.141, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%, 1.017, 1.077, 1.102 25%, 1.088, 1.013 38%, 0.996, 1);
+    --ed-ease-snappy: cubic-bezier(0.22, 1, 0.36, 1);
+    --ed-dur-fast: 180ms;
+    --ed-dur-normal: 320ms;
+    --ed-dur-slow: 460ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :root {
+        --ed-dur-fast: 0.01ms;
+        --ed-dur-normal: 0.01ms;
+        --ed-dur-slow: 0.01ms;
+    }
+
+    .motion-fast,
+    .motion-normal,
+    .motion-slow {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+    }
+}
+
+@layer utilities {
+    .motion-fast {
+        transition-property: transform, opacity;
+        transition-duration: var(--ed-dur-fast);
+        transition-timing-function: var(--ed-ease-snappy);
+    }
+
+    .motion-normal {
+        transition-property: transform, opacity;
+        transition-duration: var(--ed-dur-normal);
+        transition-timing-function: var(--ed-ease-spring);
+    }
+
+    .motion-slow {
+        transition-property: transform, opacity;
+        transition-duration: var(--ed-dur-slow);
+        transition-timing-function: var(--ed-ease-spring);
+    }
+
+    .gpu-layer {
+        will-change: transform, opacity;
+    }
+
+    .text-optical-sm {
+        font-optical-sizing: auto;
+        letter-spacing: -0.01em;
+        line-height: 1.4;
+    }
+
+    .text-optical-base {
+        font-optical-sizing: auto;
+        letter-spacing: -0.005em;
+        line-height: 1.5;
+    }
+
+    .text-optical-lg {
+        font-optical-sizing: auto;
+        letter-spacing: -0.02em;
+        line-height: 1.25;
+    }
+}
+
+@layer components {
+    .liquid-glass {
+        position: relative;
+        background: rgba(255, 255, 255, 0.82);
+        backdrop-filter: blur(14px) saturate(180%);
+        -webkit-backdrop-filter: blur(14px) saturate(180%);
+        border: 1px solid rgba(255, 255, 255, 0.6);
+        box-shadow: 0 8px 32px rgba(15, 23, 42, 0.08);
+    }
+
+    .dark .liquid-glass {
+        background: rgba(15, 23, 42, 0.82);
+        border-color: rgba(255, 255, 255, 0.14);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .liquid-glass::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        padding: 1px;
+        background: linear-gradient(
+            135deg,
+            rgba(255, 255, 255, 0.55) 0%,
+            rgba(255, 255, 255, 0) 40%,
+            rgba(255, 255, 255, 0) 60%,
+            rgba(255, 255, 255, 0.22) 100%
+        );
+        -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        -webkit-mask-composite: destination-out;
+        mask-composite: exclude;
+        pointer-events: none;
+    }
+
+    @supports (not (backdrop-filter: blur(1px))) and (not (-webkit-backdrop-filter: blur(1px))) {
+        .liquid-glass {
+            background: rgba(248, 250, 252, 0.96);
+        }
+
+        .dark .liquid-glass {
+            background: rgba(15, 23, 42, 0.96);
+        }
+    }
+}

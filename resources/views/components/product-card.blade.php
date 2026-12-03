@@ -47,9 +47,9 @@
     };
 @endphp
 
-<article class="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-xl dark:border-slate-800 dark:bg-slate-900">
+<article class="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm motion-normal hover:-translate-y-1 hover:shadow-xl dark:border-slate-800 dark:bg-slate-900">
     {{-- Ürün görseli: hover'da hafifçe büyür --}}
-    <a href="{{ $href }}" class="relative block overflow-hidden" aria-label="{{ $name }}">
+    <a href="{{ $href }}" class="relative block overflow-hidden motion-fast" aria-label="{{ $name }}">
         {{-- Görsel kart kenarına yapışmasın: üstte ve yanda 6px nefes payı, altta yok.
              Köşeler kartın rounded-2xl'ine uyumlu olsun diye rounded-xl. --}}
         <div class="mx-1.5 mt-1.5 aspect-square overflow-hidden rounded-xl bg-slate-100 dark:bg-slate-800">
@@ -60,7 +60,7 @@
                  decoding="async"
                  width="800"
                  height="800"
-                 class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105">
+                 class="h-full w-full object-cover motion-fast group-hover:scale-105">
             @else
             <span class="flex h-full w-full items-center justify-center text-5xl text-slate-300 dark:text-slate-600" aria-hidden="true">📦</span>
             @endif
@@ -80,7 +80,7 @@
                 wire:key="wishlist-{{ $productId }}"
                 title="{{ $inWishlist ? 'İstek listesinden çıkar' : 'İstek listesine ekle' }}: {{ $name }}"
                 aria-label="{{ $inWishlist ? 'İstek listesinden çıkar' : 'İstek listesine ekle' }}: {{ $name }}"
-                class="absolute top-2 left-2 z-10 inline-flex h-9 w-9 items-center justify-center rounded-full border shadow-sm backdrop-blur-sm transition-colors
+                class="absolute top-2 left-2 z-10 inline-flex h-9 w-9 items-center justify-center rounded-full border shadow-sm backdrop-blur-sm motion-fast active:scale-95
                        {{ $inWishlist
                            ? 'border-rose-200 bg-white text-rose-500 dark:border-rose-500/40 dark:bg-slate-900/90 dark:text-rose-400'
                            : 'border-slate-200 bg-white/90 text-slate-500 hover:text-rose-500 dark:border-slate-700 dark:bg-slate-900/90 dark:text-slate-400 dark:hover:text-rose-400' }}">
@@ -93,7 +93,7 @@
     {{-- Kart içeriği — yanal boşluk istek listesi kartıyla aynı ölçüde (p-4) tutulur --}}
     <div class="flex flex-1 flex-col p-3">
         <a href="{{ $href }}" class="mb-1">
-            <h3 class="line-clamp-2 text-sm font-semibold text-slate-900 transition-colors group-hover:text-indigo-600 dark:text-slate-100 dark:group-hover:text-indigo-400 text-balance">
+            <h3 class="line-clamp-2 text-sm font-semibold text-slate-900 group-hover:text-indigo-600 dark:text-slate-100 dark:group-hover:text-indigo-400 text-balance text-optical-sm">
                 {{ $name }}
             </h3>
         </a>
@@ -129,7 +129,7 @@
 
         <div class="mt-auto flex flex-wrap items-end justify-between gap-x-2 gap-y-2 border-t border-slate-100 pt-2.5 dark:border-slate-800">
             <div>
-                <span class="text-sm font-bold text-slate-900 dark:text-white tabular-nums">{{ $price ?? '—' }}</span>
+                <span class="text-sm font-bold text-slate-900 dark:text-white tabular-nums text-optical-sm">{{ $price ?? '—' }}</span>
                 <span class="block text-xs text-slate-500 dark:text-slate-400">{{ $stockLabel }}</span>
             </div>
 
@@ -140,7 +140,7 @@
                         @if ($soldOut) disabled @endif
                         title="{{ $soldOut ? 'Stokta yok' : 'Sepete Ekle' }}"
                         aria-label="{{ $soldOut ? 'Stokta yok' : 'Sepete Ekle' }}: {{ $name }}"
-                        class="inline-flex h-9 w-9 shrink-0 select-none items-center justify-center rounded-lg bg-indigo-600 text-white shadow-sm transition-all duration-150 hover:bg-indigo-700 hover:shadow-md active:bg-indigo-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 dark:bg-indigo-500 dark:hover:bg-indigo-400 dark:active:bg-indigo-300 dark:focus-visible:ring-indigo-400 dark:focus-visible:ring-offset-slate-950">
+                        class="inline-flex h-9 w-9 shrink-0 select-none items-center justify-center rounded-lg bg-indigo-600 text-white shadow-sm motion-fast active:scale-95 hover:bg-indigo-700 hover:shadow-md active:bg-indigo-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 dark:bg-indigo-500 dark:hover:bg-indigo-400 dark:active:bg-indigo-300 dark:focus-visible:ring-indigo-400 dark:focus-visible:ring-offset-slate-950">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
                     </svg>
@@ -148,7 +148,7 @@
             @else
                 <a href="{{ $href }}"
                    aria-label="{{ $name }} ürününü incele"
-                   class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-indigo-600 transition-colors hover:bg-indigo-600 hover:text-white dark:bg-indigo-500/15 dark:text-indigo-400 dark:hover:bg-indigo-500 dark:hover:text-white">
+                   class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-indigo-600 motion-fast active:scale-95 hover:bg-indigo-600 hover:text-white dark:bg-indigo-500/15 dark:text-indigo-400 dark:hover:bg-indigo-500 dark:hover:text-white">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
                     </svg>

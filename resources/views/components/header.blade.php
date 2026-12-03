@@ -15,7 +15,7 @@
     - Not: panelde `backdrop-blur` KULLANILMAZ; aksi halde backdrop-filter,
       içindeki `fixed` çekmeceyi viewport yerine header'a göre konumlandırır.
 --}}
-<header class="sticky top-0 z-40 border-b border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+<header class="sticky top-0 z-40 border-b border-slate-200 liquid-glass dark:border-slate-800">
     <div x-data="header" @keydown.escape.window="mobileOpen = false; searchOpen = false" class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="relative flex h-16 items-center gap-4">
 
@@ -93,10 +93,10 @@
                         </button>
                         <div id="user-dropdown"
                              x-show="open"
-                             x-transition.opacity.duration.150ms
+                             x-transition.opacity
                              @click.outside="open = false"
                              x-cloak
-                             class="absolute right-0 mt-3 w-56 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl dark:border-slate-700 dark:bg-slate-800">
+                             class="motion-fast absolute right-0 mt-3 w-56 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl dark:border-slate-700 dark:bg-slate-800">
                             <a href="{{ url('/hesabim') }}" class="block rounded-lg px-3 py-2 text-sm text-slate-700 transition-colors hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-700">👤 Hesabım</a>
                             <a href="{{ url('/hesabim/siparislerim') }}" class="block rounded-lg px-3 py-2 text-sm text-slate-700 transition-colors hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-700">📦 Siparişlerim</a>
                             <a href="{{ url('/istek-listesi') }}" class="block rounded-lg px-3 py-2 text-sm text-slate-700 transition-colors hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-700">❤️ İstek Listem</a>
@@ -131,10 +131,10 @@
                         </button>
                         <div id="guest-auth-dropdown"
                              x-show="open"
-                             x-transition.opacity.duration.150ms
+                             x-transition.opacity
                              @click.outside="open = false"
                              x-cloak
-                             class="absolute right-0 mt-3 w-64 rounded-2xl border border-slate-200 bg-white p-3 shadow-xl dark:border-slate-700 dark:bg-slate-800">
+                             class="motion-fast absolute right-0 mt-3 w-64 rounded-2xl border border-slate-200 bg-white p-3 shadow-xl dark:border-slate-700 dark:bg-slate-800">
                             <p class="text-sm font-semibold text-slate-900 dark:text-white">Kayıt ol</p>
                             <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Üyelik ol, siparişlerinizi ve favorilerinizi takip edin.</p>
                             <div class="mt-3 flex flex-col gap-2">
@@ -169,16 +169,16 @@
              x-show="searchOpen"
              x-cloak
              x-ref="searchModal"
-             x-transition.opacity.duration.200ms
+             x-transition.opacity
              @click.self="searchOpen = false"
              role="dialog"
              aria-modal="true"
              aria-label="Arama"
-             class="fixed inset-0 z-50 flex items-start justify-center bg-slate-950/60 px-4 pt-24 sm:pt-32">
+             class="motion-fast fixed inset-0 z-50 flex items-start justify-center bg-slate-950/60 px-4 pt-24 sm:pt-32">
             <div x-show="searchOpen"
                  x-cloak
-                 x-transition.scale.95.duration.200ms
-                 class="w-full max-w-xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-800">
+                 x-transition
+                 class="motion-normal liquid-glass w-full max-w-xl overflow-hidden rounded-2xl">
                 <form action="{{ url('/') }}" method="GET" role="search" class="relative">
                     <input type="search"
                            name="q"
@@ -204,8 +204,8 @@
              x-show="mobileOpen"
              x-cloak
              x-ref="mobileMenu"
-             x-transition.opacity.duration.200ms
-             class="border-t border-slate-100 py-4 dark:border-slate-800 lg:hidden">
+             x-transition.opacity
+             class="motion-normal border-t border-slate-100 py-4 dark:border-slate-800 lg:hidden">
 
             {{-- Mobil navigasyon --}}
             <nav aria-label="Mobil menü" class="flex flex-col gap-1 text-sm font-medium text-slate-700 dark:text-slate-300">

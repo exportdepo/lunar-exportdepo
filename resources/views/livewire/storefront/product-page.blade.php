@@ -88,7 +88,7 @@
                     </a>
                 @endif
 
-                <h1 class="mt-2 text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-4xl">{{ $product['name'] }}</h1>
+                <h1 class="mt-2 text-3xl font-extrabold text-optical-lg text-slate-900 dark:text-white sm:text-4xl">{{ $product['name'] }}</h1>
 
 {{-- Etiket rozetleri (başlığın altında) --}}
 @php
@@ -118,10 +118,10 @@
 
                 <div class="mt-4 flex items-end gap-2">
                     @if ($product['price'] !== null)
-                        <span class="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">{{ number_format($product['price'] / 100, 2, ',', '.') }} ₺</span>
+                        <span class="text-3xl font-extrabold text-optical-lg text-slate-900 dark:text-white">{{ number_format($product['price'] / 100, 2, ',', '.') }} ₺</span>
                         <span class="pb-1 text-sm text-slate-500 dark:text-slate-400">KDV dahil</span>
                     @else
-                        <span class="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">—</span>
+                        <span class="text-3xl font-extrabold text-optical-lg text-slate-900 dark:text-white">—</span>
                     @endif
                 </div>
 
@@ -131,7 +131,7 @@
 
                 @if (! empty($features))
                     <div class="mt-6">
-                        <h2 class="mb-3 text-sm font-bold uppercase tracking-wider text-slate-900 dark:text-white">Öne Çıkan Özellikler</h2>
+                        <h2 class="mb-3 text-sm font-bold uppercase text-optical-sm text-slate-900 dark:text-white">Öne Çıkan Özellikler</h2>
                         <ul class="space-y-2">
                             @foreach ($features as $feature)
                                 <li class="flex items-start gap-2 text-sm text-slate-700 dark:text-slate-300">
@@ -204,7 +204,7 @@
                                                         title="{{ $value['name'] }}{{ $available ? '' : ' (stokta yok)' }}"
                                                         aria-label="Renk: {{ $value['name'] }} ({{ $hexLabel }}){{ $available ? '' : ' (stokta yok)' }}"
                                                         aria-pressed="{{ $selected ? 'true' : 'false' }}"
-                                                        class="flex h-10 w-10 items-center justify-center rounded-full border-2 transition-all
+                                                        class="flex h-10 w-10 items-center justify-center rounded-full border-2 motion-fast active:scale-95
                                                                {{ $selected ? 'border-indigo-600 ring-2 ring-indigo-500/40' : 'border-slate-200 hover:border-indigo-400 dark:border-slate-600' }}
                                                                {{ $available ? '' : 'cursor-not-allowed opacity-40' }}">
                                                     <span class="h-7 w-7 rounded-full border border-slate-300 dark:border-slate-600" data-hex="{{ $hexLabel }}" :style="'background-color: ' + $el.dataset.hex" aria-hidden="true"></span>
@@ -215,7 +215,7 @@
                                                         @disabled(! $available)
                                                         title="{{ $value['name'] }}{{ $available ? '' : ' (stokta yok)' }}"
                                                         aria-pressed="{{ $selected ? 'true' : 'false' }}"
-                                                        class="min-w-12 rounded-lg border px-4 py-2 text-sm font-medium transition-colors
+                                                        class="min-w-12 rounded-lg border px-4 py-2 text-sm font-medium motion-fast active:scale-95
                                                                {{ $selected ? 'border-indigo-600 bg-indigo-50 text-indigo-700 dark:border-indigo-400 dark:bg-indigo-500/15 dark:text-indigo-300' : 'border-slate-300 bg-white text-slate-700 hover:border-indigo-400 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200' }}
                                                                {{ $available ? '' : 'cursor-not-allowed border-slate-200 text-slate-300 line-through dark:border-slate-700 dark:text-slate-600' }}">
                                                     {{ $value['name'] }}
@@ -266,7 +266,7 @@
                                         @keydown.down.prevent="decrease()"
                                         :disabled="(parseInt(qty) || 1) <= 1"
                                         aria-label="Adedi azalt"
-                                        class="px-3 text-slate-600 transition-colors hover:bg-slate-100 disabled:opacity-40 dark:text-slate-300 dark:hover:bg-slate-800">−</button>
+                                        class="px-3 text-slate-600 motion-fast active:scale-95 hover:bg-slate-100 disabled:opacity-40 dark:text-slate-300 dark:hover:bg-slate-800">−</button>
                                 <input id="quantity"
                                        x-model.number="qty"
                                        type="number"
@@ -285,7 +285,7 @@
                                         @click="increase()"
                                         @keydown.up.prevent="increase()"
                                         aria-label="Adedi artır"
-                                        class="px-3 text-slate-600 transition-colors hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800">+</button>
+                                        class="px-3 text-slate-600 motion-fast active:scale-95 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800">+</button>
                             </div>
 
                             {{-- İkon-only istek listesi düğmesi: etiket yerine title/aria-label, --}}
@@ -296,7 +296,7 @@
                                     title="{{ $inWishlist ? 'İstek listesinden çıkar' : 'İstek listesine ekle' }}: {{ $product['name'] }}"
                                     aria-label="{{ $inWishlist ? 'İstek listesinden çıkar' : 'İstek listesine ekle' }}: {{ $product['name'] }}"
                                     aria-pressed="{{ $inWishlist ? 'true' : 'false' }}"
-                                    class="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border shadow-sm transition-colors
+                                    class="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border shadow-sm motion-fast active:scale-95
                                            {{ $inWishlist
                                               ? 'border-rose-200 bg-rose-50 text-rose-600 dark:border-rose-500/40 dark:bg-rose-500/10 dark:text-rose-400'
                                               : 'border-slate-300 bg-white text-slate-500 hover:border-rose-200 hover:text-rose-500 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-400 dark:hover:text-rose-400' }}">
@@ -305,7 +305,7 @@
                                 </svg>
                             </button>
 
-                            <x-button type="submit" size="lg" wire:loading.attr="disabled">
+                            <x-button type="submit" size="lg" wire:loading.attr="disabled" class="motion-fast active:scale-95">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
                                 </svg>
@@ -337,7 +337,7 @@
                                     title="{{ $inWishlist ? 'İstek listesinden çıkar' : 'İstek listesine ekle' }}: {{ $product['name'] }}"
                                     aria-label="{{ $inWishlist ? 'İstek listesinden çıkar' : 'İstek listesine ekle' }}: {{ $product['name'] }}"
                                     aria-pressed="{{ $inWishlist ? 'true' : 'false' }}"
-                                    class="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border shadow-sm transition-colors
+                                    class="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border shadow-sm motion-fast active:scale-95
                                            {{ $inWishlist
                                               ? 'border-rose-200 bg-rose-50 text-rose-600 dark:border-rose-500/40 dark:bg-rose-500/10 dark:text-rose-400'
                                               : 'border-slate-300 bg-white text-slate-500 hover:border-rose-200 hover:text-rose-500 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-400 dark:hover:text-rose-400' }}">
@@ -359,19 +359,19 @@
                         wire:click="selectTab('description')"
                         role="tab"
                         :aria-selected="$wire.activeTab === 'description' ? 'true' : 'false'"
-                        class="whitespace-nowrap px-5 py-3 text-sm font-semibold transition-colors {{ $activeTab === 'description' ? 'border-b-2 border-indigo-600 text-indigo-600 dark:text-indigo-400' : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200' }}">
+                        class="whitespace-nowrap px-5 py-3 text-sm font-semibold motion-fast active:scale-95 {{ $activeTab === 'description' ? 'border-b-2 border-indigo-600 text-indigo-600 dark:text-indigo-400' : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200' }}">
                     Ürün Açıklaması
                 </button>
                 <button type="button"
                         wire:click="selectTab('reviews')"
                         role="tab"
-                        class="whitespace-nowrap px-5 py-3 text-sm font-semibold transition-colors {{ $activeTab === 'reviews' ? 'border-b-2 border-indigo-600 text-indigo-600 dark:text-indigo-400' : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200' }}">
+                        class="whitespace-nowrap px-5 py-3 text-sm font-semibold motion-fast active:scale-95 {{ $activeTab === 'reviews' ? 'border-b-2 border-indigo-600 text-indigo-600 dark:text-indigo-400' : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200' }}">
                     Yorumlar <span class="text-slate-600 dark:text-slate-400">({{ $reviewsCount }})</span>
                 </button>
                 <button type="button"
                         wire:click="selectTab('returns')"
                         role="tab"
-                        class="whitespace-nowrap px-5 py-3 text-sm font-semibold transition-colors {{ $activeTab === 'returns' ? 'border-b-2 border-indigo-600 text-indigo-600 dark:text-indigo-400' : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200' }}">
+                        class="whitespace-nowrap px-5 py-3 text-sm font-semibold motion-fast active:scale-95 {{ $activeTab === 'returns' ? 'border-b-2 border-indigo-600 text-indigo-600 dark:text-indigo-400' : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200' }}">
                     İptal ve İade Koşulları
                 </button>
             </div>
