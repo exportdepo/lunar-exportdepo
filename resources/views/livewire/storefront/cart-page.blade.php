@@ -36,7 +36,7 @@
                 {{-- Satırlar --}}
                 <ul class="space-y-4">
                     @foreach ($lines as $line)
-                        <li class="flex gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900" wire:key="cart-line-{{ $line['id'] }}">
+                        <li class="liquid-glass-card flex gap-4 rounded-2xl p-4" wire:key="cart-line-{{ $line['id'] }}">
                             <div class="h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-slate-100 dark:bg-slate-800">
                                 @if ($line['image_url'])
                                     <img src="{{ $line['image_url'] }}"
