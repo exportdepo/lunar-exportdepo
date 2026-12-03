@@ -23,7 +23,7 @@
                     🇹🇷 Türkiye'nin yeni nesil e-ticaret deneyimi
                 </span>
 
-                <h1 class="text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl">
+                <h1 class="text-4xl font-extrabold tracking-tight text-optical-lg sm:text-5xl lg:text-6xl">
                     ExportDepo'ya Hoş Geldiniz
                 </h1>
 
@@ -32,10 +32,10 @@
                 </p>
 
                 <div class="mt-9 flex w-full flex-col items-center justify-center gap-3 sm:w-auto sm:flex-row">
-                    <x-button size="lg" variant="inverse" href="#one-cikanlar" class="w-full sm:w-auto">
+                    <x-button size="lg" variant="inverse" href="#one-cikanlar" class="w-full sm:w-auto motion-fast active:scale-95">
                         Alışverişe Başla
                     </x-button>
-                    <x-button size="lg" variant="glass" href="#kategoriler" class="w-full sm:w-auto">
+                    <x-button size="lg" variant="glass" href="#kategoriler" class="w-full sm:w-auto motion-fast active:scale-95">
                         Kategorileri Gör
                     </x-button>
                 </div>
@@ -61,7 +61,7 @@
         <section id="one-cikanlar" class="mx-auto max-w-7xl px-4 pt-16 sm:px-6 lg:px-8">
             <div class="mb-6 flex flex-wrap items-end justify-between gap-3">
                 <div>
-                    <h2 class="text-2xl font-bold text-slate-900 dark:text-white">Öne Çıkan Ürünler</h2>
+                    <h2 class="text-2xl font-bold text-optical-base text-slate-900 dark:text-white">Öne Çıkan Ürünler</h2>
                     <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Sizin için seçtiğimiz popüler ürünler</p>
                 </div>
             </div>
@@ -83,14 +83,14 @@
         @if (!empty($collections))
             <section id="kategoriler" class="mx-auto max-w-7xl px-4 pt-16 sm:px-6 lg:px-8">
                 <div class="mb-6">
-                    <h2 class="text-2xl font-bold text-slate-900 dark:text-white">Kategoriler</h2>
+                    <h2 class="text-2xl font-bold text-optical-base text-slate-900 dark:text-white">Kategoriler</h2>
                     <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">İlgilendiğiniz alana göz atın</p>
                 </div>
 
                 <div class="stagger-in grid grid-cols-1 gap-4 sm:grid-cols-3">
                     @foreach ($collections as $collection)
                         <a href="{{ url('/koleksiyon/' . ($collection['url'] ?? $collection['id'])) }}"
-                           class="group relative aspect-4/3 overflow-hidden rounded-2xl border border-slate-200 shadow-sm transition-all hover:-translate-y-1 hover:shadow-xl dark:border-slate-800">
+                           class="group relative aspect-4/3 overflow-hidden rounded-2xl border border-slate-200 shadow-sm transition-all hover:-translate-y-1 hover:shadow-xl dark:border-slate-800 motion-fast active:scale-95">
                             @if ($collection['image_url'])
                                 <img src="{{ $collection['image_url'] }}"
                                      alt="{{ $collection['name'] }}"
@@ -120,7 +120,7 @@
             <section id="urunler" class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
                 <div class="mb-6 flex flex-wrap items-end justify-between gap-3">
                     <div>
-                        <h2 class="text-2xl font-bold text-slate-900 dark:text-white">Tüm Ürünler</h2>
+                        <h2 class="text-2xl font-bold text-optical-base text-slate-900 dark:text-white">Tüm Ürünler</h2>
                         <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">{{ count($products) }} ürün</p>
                     </div>
                 </div>
@@ -139,7 +139,7 @@
         <section id="urunler" class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
             <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <h2 class="text-2xl font-bold text-slate-900 dark:text-white">«{{ $q }}» için arama sonuçları</h2>
+                    <h2 class="text-2xl font-bold text-optical-base text-slate-900 dark:text-white">«{{ $q }}» için arama sonuçları</h2>
                     <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">{{ count($products) }} sonuç bulundu</p>
                 </div>
                 <a href="{{ url('/') }}"
