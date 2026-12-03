@@ -36,7 +36,7 @@
             <div class="mt-4 grid gap-6 md:grid-cols-[minmax(0,1fr)_16rem] md:items-center">
                 <div>
                     <p class="mb-2 text-sm font-semibold uppercase tracking-widest text-indigo-300">Koleksiyon</p>
-                    <h1 class="text-3xl font-extrabold tracking-tight sm:text-4xl">{{ $collection['name'] }}</h1>
+                    <h1 class="text-3xl font-extrabold tracking-tight sm:text-4xl text-optical-lg">{{ $collection['name'] }}</h1>
                     <p class="mt-3 max-w-2xl text-slate-300">{{ $collection['description'] }}</p>
                 </div>
 
@@ -60,7 +60,7 @@
                     @click="mobileFiltersOpen = !mobileFiltersOpen"
                     :aria-expanded="mobileFiltersOpen"
                     aria-controls="plp-filters"
-                    class="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700 shadow-sm transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
+                    class="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700 shadow-sm transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 motion-fast active:scale-95">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
                 </svg>
@@ -99,12 +99,12 @@
             <aside id="plp-filters" x-cloak
                    :class="mobileFiltersOpen ? 'block' : 'hidden lg:block'"
                    class="lg:sticky lg:top-24 lg:self-start">
-                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 liquid-glass motion-normal">
                     <div class="mb-4 flex items-center justify-between">
-                        <h2 class="font-bold text-slate-900 dark:text-white">Filtreler</h2>
+                        <h2 class="font-bold text-slate-900 dark:text-white text-optical-base">Filtreler</h2>
                         <button type="button"
                                 wire:click="clearFilters"
-                                class="text-xs font-semibold text-indigo-600 transition-colors hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300">
+                                class="text-xs font-semibold text-indigo-600 transition-colors hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300 motion-fast active:scale-95">
                             Temizle
                         </button>
                     </div>
@@ -129,7 +129,7 @@
                     @if (!empty($brands))
                         <details class="group mb-4 rounded-lg border border-slate-200 dark:border-slate-700">
                             <summary class="flex cursor-pointer select-none items-center justify-between rounded-lg px-3 py-2.5 text-sm font-bold text-slate-900 transition-colors hover:text-indigo-600 dark:text-white dark:hover:text-indigo-400 [&::-webkit-details-marker]:hidden">
-                                <h3>Marka</h3>
+                                <h3 class="text-optical-sm">Marka</h3>
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0 text-slate-400 transition-transform group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
                                 </svg>
@@ -168,7 +168,7 @@
                     @if (!empty($tags))
                         <details class="group mb-4 rounded-lg border border-slate-200 dark:border-slate-700">
                             <summary class="flex cursor-pointer select-none items-center justify-between rounded-lg px-3 py-2.5 text-sm font-bold text-slate-900 transition-colors hover:text-indigo-600 dark:text-white dark:hover:text-indigo-400 [&::-webkit-details-marker]:hidden">
-                                <h3>Etiketler</h3>
+                                <h3 class="text-optical-sm">Etiketler</h3>
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0 text-slate-400 transition-transform group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
                                 </svg>
@@ -193,7 +193,7 @@
                     @foreach ($options as $option)
                         <details class="group mb-4 rounded-lg border border-slate-200 dark:border-slate-700">
                             <summary class="flex cursor-pointer select-none items-center justify-between rounded-lg px-3 py-2.5 text-sm font-bold text-slate-900 transition-colors hover:text-indigo-600 dark:text-white dark:hover:text-indigo-400 [&::-webkit-details-marker]:hidden">
-                                <h3>{{ $option['name'] }}</h3>
+                                <h3 class="text-optical-sm">{{ $option['name'] }}</h3>
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0 text-slate-400 transition-transform group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
                                 </svg>
@@ -216,7 +216,7 @@
                     {{-- Filterable ürün öznitelikleri --}}
                     @if (!empty($attributeFilterOptions))
                         <div class="mb-5">
-                            <h3 class="mb-1.5 text-sm font-medium text-slate-700 dark:text-slate-300">Öznitelikler</h3>
+                            <h3 class="mb-1.5 text-sm font-medium text-slate-700 dark:text-slate-300 text-optical-sm">Öznitelikler</h3>
                             @foreach ($attributeFilterOptions as $attributeOption)
                                 <label for="plp-attr-{{ $attributeOption['handle'] }}" class="mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-400">{{ $attributeOption['name'] }}</label>
                                 <select id="plp-attr-{{ $attributeOption['handle'] }}"
@@ -237,7 +237,7 @@
             <div class="min-w-0">
                 <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
                     <div>
-                        <h2 class="text-2xl font-bold text-slate-900 dark:text-white">{{ $collection['name'] }} ürünleri</h2>
+                        <h2 class="text-2xl font-bold text-slate-900 dark:text-white text-optical-base">{{ $collection['name'] }} ürünleri</h2>
                         <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">{{ count($products) }} ürün listeleniyor</p>
                     </div>
                     <div>
