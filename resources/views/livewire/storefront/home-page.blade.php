@@ -87,10 +87,10 @@
                     <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">İlgilendiğiniz alana göz atın</p>
                 </div>
 
-                <div class="stagger-in grid grid-cols-1 gap-4 sm:grid-cols-3">
-                    @foreach ($collections as $collection)
+                <div class="stagger-in grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    @foreach ($collections as $index => $collection)
                         <a href="{{ url('/koleksiyon/' . ($collection['url'] ?? $collection['id'])) }}"
-                           class="group relative aspect-4/3 overflow-hidden rounded-2xl border border-slate-200 shadow-sm transition-all hover:-translate-y-1 hover:shadow-xl dark:border-slate-800 motion-fast active:scale-95">
+                           class="group relative overflow-hidden rounded-2xl liquid-glass-card aspect-4/3 sm:aspect-auto sm:min-h-[200px] transition-all hover:-translate-y-1 hover:shadow-xl motion-fast active:scale-95 {{ $index === 0 ? 'lg:col-span-2 lg:aspect-4/3' : '' }}">
                             @if ($collection['image_url'])
                                 <img src="{{ $collection['image_url'] }}"
                                      alt="{{ $collection['name'] }}"

@@ -82,7 +82,7 @@
             </div>
 
             {{-- Sağ panel --}}
-            <div class="pt-1">
+            <div class="liquid-glass-card p-6">
                 @if ($product['collection'] && $product['collection_url'])
                     <a href="{{ url('/koleksiyon/' . $product['collection_url']) }}"
                        class="text-sm font-semibold uppercase tracking-widest text-indigo-600 transition-colors hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300">
@@ -378,7 +378,7 @@
                 </button>
             </div>
 
-            <div class="py-8">
+            <div class="liquid-glass-card p-6">
                 @if ($activeTab === 'description')
                     <div class="max-w-3xl">
                         @php

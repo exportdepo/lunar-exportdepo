@@ -47,7 +47,7 @@
     };
 @endphp
 
-<article class="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm motion-normal hover:-translate-y-1 hover:shadow-xl dark:border-slate-800 dark:bg-slate-900">
+<article class="group relative flex h-full flex-col overflow-hidden liquid-glass-card motion-normal hover:-translate-y-1 hover:shadow-xl">
     {{-- Ürün görseli: hover'da hafifçe büyür --}}
     <a href="{{ $href }}" class="relative block overflow-hidden motion-fast" aria-label="{{ $name }}">
         {{-- Görsel kart kenarına yapışmasın: üstte ve yanda 6px nefes payı, altta yok.

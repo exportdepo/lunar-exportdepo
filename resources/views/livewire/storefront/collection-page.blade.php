@@ -99,7 +99,7 @@
             <aside id="plp-filters" x-cloak
                    :class="mobileFiltersOpen ? 'block' : 'hidden lg:block'"
                    class="lg:sticky lg:top-24 lg:self-start">
-                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 liquid-glass motion-normal">
+                <div class="liquid-glass-card p-5">
                     <div class="mb-4 flex items-center justify-between">
                         <h2 class="font-bold text-slate-900 dark:text-white text-optical-base">Filtreler</h2>
                         <button type="button"
