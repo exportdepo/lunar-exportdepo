@@ -1,85 +1,64 @@
-@php
-    $icons = [
-        'bag' => '<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" /></svg>',
-        'chat' => '<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z" /></svg>',
-        'tag' => '<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h18v18H3V3zm2 2h14v14H5V5z" /></svg>',
-        'inbox' => '<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2H7a2 2 0 00-2-2z" /></svg>',
-    ];
-@endphp
-
-<div class="space-y-6">
-    <div>
-        <h2 class="text-base font-semibold text-balance text-gray-900 dark:text-white">Hoş geldiniz</h2>
-        <p class="text-sm text-pretty text-gray-500 dark:text-gray-400 mt-1">
-            ExportDepo yönetim panelinize hoş geldiniz. Aşağıdan güncel işletme özetini görebilirsiniz.
-        </p>
-    </div>
-
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-4 shadow-sm">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-sm text-gray-500 dark:text-gray-400">Bekleyen Sipariş</p>
-                    <p class="text-xl font-bold tabular-nums text-gray-900 dark:text-white">{{ number_format($pendingOrders) }}</p>
-                </div>
-                <div class="w-9 h-9 rounded-lg bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center text-blue-600 dark:text-blue-400">
-                    {!! $icons['bag'] !!}
-                </div>
+<div class="space-y-4">
+    <div class="liquid-glass-card rounded-2xl p-5 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-slate-900/55">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+                <h2 class="text-lg font-semibold tracking-tight text-slate-900 dark:text-white">Hoş geldiniz</h2>
+                <p class="mt-0.5 text-sm text-slate-600 dark:text-slate-300">ExportDepo mağazanızın güncel sipariş, stok ve müşteri özeti.</p>
             </div>
-        </div>
-
-        <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-4 shadow-sm">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-sm text-gray-500 dark:text-gray-400">Onay Bekleyen Yorum</p>
-                    <p class="text-xl font-bold tabular-nums text-gray-900 dark:text-white">{{ number_format($pendingReviews) }}</p>
-                </div>
-                <div class="w-9 h-9 rounded-lg bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center text-amber-600 dark:text-amber-400">
-                    {!! $icons['chat'] !!}
-                </div>
-            </div>
-        </div>
-
-        <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-4 shadow-sm">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-sm text-gray-500 dark:text-gray-400">Okunmamış Mesaj</p>
-                    <p class="text-xl font-bold tabular-nums text-gray-900 dark:text-white">{{ number_format($unreadMessages) }}</p>
-                </div>
-                <div class="w-9 h-9 rounded-lg bg-indigo-100 dark:bg-indigo-900/30 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
-                    {!! $icons['inbox'] !!}
-                </div>
-            </div>
-        </div>
-
-        <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-4 shadow-sm">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-sm text-gray-500 dark:text-gray-400">Düşük Stoklu Varyant</p>
-                    <p class="text-xl font-bold tabular-nums text-gray-900 dark:text-white">{{ number_format($lowStockVariants) }}</p>
-                </div>
-                <div class="w-9 h-9 rounded-lg bg-rose-100 dark:bg-rose-900/30 flex items-center justify-center text-rose-600 dark:text-rose-400">
-                    {!! $icons['tag'] !!}
-                </div>
+            <div class="flex flex-wrap items-center gap-2">
+                @foreach ($links as $link)
+                    <a href="{{ $link['url'] }}" wire:navigate class="motion-fast inline-flex items-center gap-2 rounded-full border border-slate-900/10 bg-white/75 px-3.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-blue-600 hover:text-white active:scale-95 dark:border-white/10 dark:bg-white/10 dark:text-slate-200 dark:hover:bg-blue-600 dark:hover:text-white">
+                        <span>{{ $link['label'] }}</span>
+                    </a>
+                @endforeach
             </div>
         </div>
     </div>
 
-    <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-4 shadow-sm">
-        <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">Hızlı bağlantılar</h3>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <a href="{{ $links[0]['url'] }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50 hover:bg-gray-100 dark:hover:bg-gray-700/50 transition-colors text-sm font-medium text-gray-700 dark:text-gray-300">
-                <span class="w-5 h-5 flex-shrink-0 text-gray-400">{!! $icons['bag'] !!}</span>
-                {{ $links[0]['label'] }}
-            </a>
-            <a href="{{ $links[1]['url'] }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50 hover:bg-gray-100 dark:hover:bg-gray-700/50 transition-colors text-sm font-medium text-gray-700 dark:text-gray-300">
-                <span class="w-5 h-5 flex-shrink-0 text-gray-400">{!! $icons['chat'] !!}</span>
-                {{ $links[1]['label'] }}
-            </a>
-            <a href="{{ $links[2]['url'] }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50 hover:bg-gray-100 dark:hover:bg-gray-700/50 transition-colors text-sm font-medium text-gray-700 dark:text-gray-300">
-                <span class="w-5 h-5 flex-shrink-0 text-gray-400">{!! $icons['tag'] !!}</span>
-                {{ $links[2]['label'] }}
-            </a>
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div class="liquid-glass-card rounded-2xl p-4 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-slate-900/55">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">Bekleyen Sipariş</p>
+                    <p class="mt-1 text-2xl font-bold tabular-nums text-slate-900 dark:text-white">{{ number_format($pendingOrders) }}</p>
+                </div>
+                <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-500/15 text-blue-600 dark:text-blue-400">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" /></svg>
+                </div>
+            </div>
+        </div>
+        <div class="liquid-glass-card rounded-2xl p-4 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-slate-900/55">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">Onay Bekleyen Yorum</p>
+                    <p class="mt-1 text-2xl font-bold tabular-nums text-slate-900 dark:text-white">{{ number_format($pendingReviews) }}</p>
+                </div>
+                <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" /></svg>
+                </div>
+            </div>
+        </div>
+        <div class="liquid-glass-card rounded-2xl p-4 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-slate-900/55">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">Okunmamış Mesaj</p>
+                    <p class="mt-1 text-2xl font-bold tabular-nums text-slate-900 dark:text-white">{{ number_format($unreadMessages) }}</p>
+                </div>
+                <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
+                </div>
+            </div>
+        </div>
+        <div class="liquid-glass-card rounded-2xl p-4 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-slate-900/55">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">Düşük Stoklu Varyant</p>
+                    <p class="mt-1 text-2xl font-bold tabular-nums text-slate-900 dark:text-white">{{ number_format($lowStockVariants) }}</p>
+                </div>
+                <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-400">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" /></svg>
+                </div>
+            </div>
         </div>
     </div>
 </div>

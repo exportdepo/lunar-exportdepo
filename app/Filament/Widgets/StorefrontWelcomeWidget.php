@@ -2,11 +2,11 @@
 
 namespace App\Filament\Widgets;
 
+use App\Filament\Resources\ProductReviewResource;
 use App\Models\ContactMessage;
 use App\Models\ProductReview;
 use Filament\Widgets\Widget;
 use Lunar\Admin\Filament\Resources\OrderResource;
-use Lunar\Admin\Filament\Resources\ProductReviewResource;
 use Lunar\Admin\Filament\Resources\ProductVariantResource;
 use Lunar\Models\Currency;
 use Lunar\Models\Order;

@@ -17,7 +17,6 @@ class PanelDashboardExtension extends BaseExtension
     public function getOverviewWidgets(array $widgets): array
     {
         return [
-            ...$widgets,
             StorefrontWelcomeWidget::class,
             OrderFulfilmentWidget::class,
             PendingApprovalsWidget::class,

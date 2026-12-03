@@ -14,6 +14,7 @@ use App\Filament\Resources\TaxClassResource;
 use App\Filament\Widgets\OrderFulfilmentWidget;
 use App\Filament\Widgets\PendingApprovalsWidget;
 use App\Filament\Widgets\StorefrontWelcomeWidget;
+use Filament\Enums\ThemeMode;
 use Filament\Panel;
 use Lunar\Admin\Filament\Pages\Dashboard;
 use Lunar\Admin\Filament\Widgets\Dashboard\Orders\LatestOrdersTable;
@@ -43,6 +44,7 @@ class CleanLunarPanelManager extends BaseLunarPanelManager
         return parent::defaultPanel()
             ->path('exportdepo')
             ->brandName('ExportDepo')
+            ->defaultThemeMode(ThemeMode::Dark)
             ->topbar(true)
             ->globalSearch(true)
             ->globalSearchKeyBindings(['command+k', 'ctrl+k'])
