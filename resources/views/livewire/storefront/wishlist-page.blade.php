@@ -51,8 +51,8 @@
         </div>
         <div class="stagger-in grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
             @foreach ($items as $item)
-            <div wire:key="wishlist-item-{{ $item['id'] }}" class="group relative flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all hover:shadow-xl dark:border-slate-800 dark:bg-slate-900">
-                <a href="{{ $item['url'] ? url('/urun/' . $item['url']) : '#' }}" class="flex flex-col flex-1">
+            <div wire:key="wishlist-item-{{ $item['id'] }}" class="liquid-glass-card group relative flex flex-col overflow-hidden rounded-2xl motion-normal hover:-translate-y-1 hover:shadow-xl">
+                <a href="{{ $item['url'] ? url('/urun/' . $item['url']) : '#' }}" wire:navigate class="flex flex-col flex-1">
                 <div class="relative mx-1.5 mt-1.5 aspect-square overflow-hidden rounded-xl bg-white dark:bg-slate-900">
                     @if ($item['image_url'])
                     <img src="{{ $item['image_url'] }}" alt="{{ $item['name'] }}" loading="lazy" decoding="async" width="800" height="800" class="h-full w-full object-cover group-hover:scale-105 transition-transform duration-500">

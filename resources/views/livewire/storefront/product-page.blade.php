@@ -398,7 +398,7 @@
                     <div class="grid items-start gap-10 lg:grid-cols-2">
                         <div>
                             @if ($reviewsCount > 0)
-                                <div class="mb-6 flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+                                <div class="mb-6 flex items-center gap-4 liquid-glass-card rounded-2xl p-5">
                                     <span class="text-4xl font-extrabold text-slate-900 dark:text-white">{{ number_format((float) $ratingAverage, 1, ',', '.') }}</span>
                                     <div>
                                         <div class="flex items-center" aria-hidden="true">
@@ -413,7 +413,7 @@
                                 </div>
                                 <ul class="space-y-4">
                                     @foreach ($reviews as $review)
-                                        <li class="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+                                        <li class="liquid-glass-card rounded-2xl p-5">
                                             <div class="flex items-center justify-between gap-3">
                                                 <div class="flex items-center" aria-hidden="true">
                                                     @for ($i = 1; $i <= 5; $i++)
@@ -439,7 +439,7 @@
                             @endif
                         </div>
 
-                        <div id="yorum-formu" class="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
+                        <div id="yorum-formu" class="liquid-glass-card rounded-2xl p-6">
                             <h3 class="text-lg font-bold text-slate-900 dark:text-white">Değerlendirme Yaz</h3>
                             {{-- Canlı bölge kalıcıdır: mesaj gösterilmeden önce de DOM'da
                                  bulunur (WCAG 4.1.3). --}}

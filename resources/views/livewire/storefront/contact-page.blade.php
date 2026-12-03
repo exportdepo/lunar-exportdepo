@@ -17,28 +17,28 @@
         <div class="grid grid-cols-1 gap-10 lg:grid-cols-5">
             {{-- Bilgi kartları --}}
             <div class="space-y-4 lg:col-span-2">
-                <div class="anim-fade-up flex items-start gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <div class="anim-fade-up flex items-start gap-4 liquid-glass-card rounded-2xl p-6">
                     <span class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-indigo-100 text-lg text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-400" aria-hidden="true">📍</span>
                     <div>
                         <h2 class="text-sm font-bold text-slate-900 dark:text-white">Adres</h2>
                         <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">ExportDepo Merkez<br>Levent, İstanbul</p>
                     </div>
                 </div>
-                <div class="anim-fade-up flex items-start gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <div class="anim-fade-up flex items-start gap-4 liquid-glass-card rounded-2xl p-6">
                     <span class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-indigo-100 text-lg text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-400" aria-hidden="true">✉️</span>
                     <div>
                         <h2 class="text-sm font-bold text-slate-900 dark:text-white">E-posta</h2>
                         <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">destek@exportdepo.test</p>
                     </div>
                 </div>
-                <div class="anim-fade-up flex items-start gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <div class="anim-fade-up flex items-start gap-4 liquid-glass-card rounded-2xl p-6">
                     <span class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-indigo-100 text-lg text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-400" aria-hidden="true">📞</span>
                     <div>
                         <h2 class="text-sm font-bold text-slate-900 dark:text-white">Telefon</h2>
                         <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">0850 000 00 00</p>
                     </div>
                 </div>
-                <div class="anim-fade-up flex items-start gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <div class="anim-fade-up flex items-start gap-4 liquid-glass-card rounded-2xl p-6">
                     <span class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-indigo-100 text-lg text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-400" aria-hidden="true">🕘</span>
                     <div>
                         <h2 class="text-sm font-bold text-slate-900 dark:text-white">Çalışma Saatleri</h2>
@@ -48,7 +48,7 @@
             </div>
 
             {{-- Mesaj formu --}}
-            <div class="anim-fade-up rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 lg:col-span-3 dark:border-slate-800 dark:bg-slate-900">
+            <div class="anim-fade-up liquid-glass-card rounded-2xl p-6 sm:p-8 lg:col-span-3">
                 @if ($sent)
                     <div class="flex flex-col items-center justify-center py-16 text-center">
                         <span class="inline-flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-2xl text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400" aria-hidden="true">✅</span>

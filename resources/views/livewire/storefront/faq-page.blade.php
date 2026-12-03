@@ -24,7 +24,7 @@
                 ['Kişisel verilerim nasıl korunuyor?', 'Verileriniz 6698 sayılı KVKK kapsamında, yalnızca hizmetin sunulması için gerekli ölçüde işlenir. Ayrıntılar için Gizlilik Politikası sayfamıza göz atın.'],
                 ['Kupon veya indirim kodu nasıl kullanılır?', 'Varsa indirim kodunuzu checkout adımındaki kod alanına girin; tutar, ödemeye geçmeden önce otomatik güncellenir.'],
             ] as $index => [$question, $answer])
-                <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900"
+                <div class="overflow-hidden liquid-glass-card rounded-2xl"
                      x-data="{ open: {{ $index === 0 ? 'true' : 'false' }} }">
                     <h2>
                         <button type="button"

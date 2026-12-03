@@ -49,7 +49,7 @@
 
 <article class="group relative flex h-full flex-col overflow-hidden liquid-glass-card motion-normal hover:-translate-y-1 hover:shadow-xl">
     {{-- Ürün görseli: hover'da hafifçe büyür --}}
-    <a href="{{ $href }}" class="relative block overflow-hidden motion-fast" aria-label="{{ $name }}">
+    <a href="{{ $href }}" wire:navigate class="relative block overflow-hidden motion-fast" aria-label="{{ $name }}">
         {{-- Görsel kart kenarına yapışmasın: üstte ve yanda 6px nefes payı, altta yok.
              Köşeler kartın rounded-2xl'ine uyumlu olsun diye rounded-xl. --}}
         <div class="mx-1.5 mt-1.5 aspect-square overflow-hidden rounded-xl bg-slate-100 dark:bg-slate-800">
@@ -94,7 +94,7 @@
     {{-- Kart içeriği — yanal boşluk istek listesi kartıyla aynı ölçüde (p-4) tutulur --}}
     <div class="flex flex-1 flex-col p-3">
         {{-- Başlık bağlantısı: line-clamp-2 korunur, tıklanabilir alan en az 24px (min-h-6) olur. --}}
-        <a href="{{ $href }}" class="mb-1 inline-block min-h-6">
+        <a href="{{ $href }}" wire:navigate class="mb-1 inline-block min-h-6">
             <h3 class="line-clamp-2 text-sm font-semibold text-slate-900 group-hover:text-indigo-600 dark:text-slate-100 dark:group-hover:text-indigo-400 text-balance text-optical-sm">
                 {{ $name }}
             </h3>
@@ -149,6 +149,7 @@
                 </button>
             @else
                 <a href="{{ $href }}"
+                   wire:navigate
                    aria-label="{{ $name }} ürününü incele"
                    class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-indigo-600 motion-fast active:scale-95 hover:bg-indigo-600 hover:text-white dark:bg-indigo-500/15 dark:text-indigo-400 dark:hover:bg-indigo-500 dark:hover:text-white">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">

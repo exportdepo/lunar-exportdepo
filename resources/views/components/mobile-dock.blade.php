@@ -6,6 +6,7 @@
     <nav aria-label="Mobil alt navigasyon" class="mx-auto max-w-7xl px-4 pb-4">
         <div class="liquid-glass rounded-full px-4 py-2 flex items-center justify-around gap-1">
             <a href="{{ url('/') }}"
+               wire:navigate
                class="motion-fast active:scale-95 flex flex-col items-center gap-1 px-3 py-2 text-slate-600 dark:text-slate-400 transition-colors"
                aria-label="Ana Sayfa">
                 <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -14,6 +15,7 @@
                 <span class="text-[10px] font-medium">Ana Sayfa</span>
             </a>
             <a href="{{ url('/koleksiyon/elektronik') }}"
+               wire:navigate
                class="motion-fast active:scale-95 flex flex-col items-center gap-1 px-3 py-2 text-slate-600 dark:text-slate-400 transition-colors"
                aria-label="Koleksiyonlar">
                 <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -22,6 +24,7 @@
                 <span class="text-[10px] font-medium">Koleksiyonlar</span>
             </a>
             <a href="{{ url('/sepet') }}"
+               wire:navigate
                class="motion-fast active:scale-95 flex flex-col items-center gap-1 px-3 py-2 text-slate-600 dark:text-slate-400 transition-colors relative"
                aria-label="Sepet">
                 <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -31,6 +34,7 @@
                 {{-- Sepet rozeti Livewire bileşeninden gelecek; burada statik yer tutucu --}}
             </a>
             <a href="{{ auth()->check() ? url('/hesabim') : url('/giris') }}"
+               wire:navigate
                class="motion-fast active:scale-95 flex flex-col items-center gap-1 px-3 py-2 text-slate-600 dark:text-slate-400 transition-colors"
                aria-label="{{ auth()->check() ? 'Hesabım' : 'Giriş Yap' }}">
                 <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
