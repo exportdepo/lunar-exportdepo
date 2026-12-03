@@ -1,5 +1,5 @@
 {{--
-    ExportDepo yapışkan (sticky) üst navigasyon bileşeni.
+    ExportDepo üst navigasyon bileşeni — masaüstünde yuvarlatılmış yüzen cam kapsül.
 
     - Logo, tema düğmesi, üyelik alanı, istek listesi ve sepet rozetini içerir;
       arama ikonla açılır ve ekran ortasında modal (popup) olarak belirir.
@@ -15,8 +15,8 @@
     - Not: panelde `backdrop-blur` KULLANILMAZ; aksi halde backdrop-filter,
       içindeki `fixed` çekmeceyi viewport yerine header'a göre konumlandırır.
 --}}
-<header class="sticky top-0 z-40 border-b border-slate-200 liquid-glass dark:border-slate-800">
-    <div x-data="header" @keydown.escape.window="mobileOpen = false; searchOpen = false" class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+<header class="relative z-40 mt-4 mb-6 mx-auto max-w-7xl rounded-2xl liquid-glass border border-slate-200/50 dark:border-slate-800/50">
+    <div x-data="header" @keydown.escape.window="mobileOpen = false; searchOpen = false" class="px-4 sm:px-6 lg:px-8">
         <div class="relative flex h-16 items-center gap-4">
 
             {{-- Logo --}}

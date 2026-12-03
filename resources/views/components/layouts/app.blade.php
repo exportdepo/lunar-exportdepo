@@ -103,7 +103,7 @@
 
     @livewireStyles
 </head>
-<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900 antialiased font-sans dark:bg-slate-950 dark:text-slate-100">
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900 antialiased font-sans dark:bg-slate-950 dark:text-slate-100 storefront-backdrop">
 
     {{-- Erişilebilirlik: klavye kullanıcıları için sayfa içeriğine atlama bağlantısı (ilk Tab'da görünür olur) --}}
     <a href="#main-content"
@@ -112,6 +112,9 @@
     </a>
 
     {{ $slot }}
+
+    {{-- Mobil alt navigasyon (dock) — yalnızca mobilde görünür --}}
+    <x-mobile-dock />
 
     @livewireScripts
 </body>
