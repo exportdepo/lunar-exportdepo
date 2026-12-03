@@ -10,6 +10,9 @@ use App\Filament\Resources\ProductResource;
 use App\Filament\Resources\ProductReviewResource;
 use App\Filament\Resources\ProductTypeResource;
 use App\Filament\Resources\TaxClassResource;
+use App\Filament\Widgets\OrderFulfilmentWidget;
+use App\Filament\Widgets\PendingApprovalsWidget;
+use App\Filament\Widgets\StorefrontWelcomeWidget;
 use Filament\Panel;
 use Lunar\Admin\Filament\Pages\Dashboard;
 use Lunar\Admin\Filament\Widgets\Dashboard\Orders\LatestOrdersTable;
@@ -51,6 +54,9 @@ class CleanLunarPanelManager extends BaseLunarPanelManager
             OrderStatsOverview::class,
             LatestOrdersTable::class,
             PopularProductsTable::class,
+            StorefrontWelcomeWidget::class,
+            OrderFulfilmentWidget::class,
+            PendingApprovalsWidget::class,
         ];
     }
 
