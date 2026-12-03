@@ -3,6 +3,7 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\ProductResource\Pages\ManageProductMedia;
+use Filament\Actions\Action;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -48,7 +49,17 @@ class ProductResource extends LunarProductResource
 
     public static function getDefaultTable(Table $table): Table
     {
-        return parent::getDefaultTable($table)
+        $table = parent::getDefaultTable($table);
+
+        $recordActions = $table->getRecordActions();
+        $recordActions[] = Action::make('stock_plus_10')
+            ->label('Stok +10')
+            ->icon('heroicon-o-plus')
+            ->color('success')
+            ->tooltip('İlk varyantın stoğunu 10 artırır')
+            ->action(fn ($record) => $record->variants()->orderBy('id', 'asc')->first()?->increment('stock', 10));
+
+        return $table
             ->columns(static::getTableColumns())
             ->filters([
                 SelectFilter::make('tags')
@@ -56,8 +67,20 @@ class ProductResource extends LunarProductResource
                     ->relationship('tags', 'value')
                     ->multiple()
                     ->preload(),
+                SelectFilter::make('low_stock')
+                    ->label('Düşük stok (<= 5)')
+                    ->options([
+                        'yes' => 'Evet',
+                        'no' => 'Hayır',
+                    ])
+                    ->filter(fn (Builder $query, array $value) => match ($value['value'] ?? null) {
+                        'yes' => $query->whereHas('variants', fn ($q) => $q->orderBy('id', 'asc')->limit(1)->where('stock', '<=', 5)),
+                        'no' => $query->whereHas('variants', fn ($q) => $q->orderBy('id', 'asc')->limit(1)->where('stock', '>', 5)),
+                        default => $query,
+                    }),
                 ...$table->getFilters(),
-            ]);
+            ])
+            ->recordActions($recordActions);
     }
 
     public static function getTagsTableColumn(): TextColumn

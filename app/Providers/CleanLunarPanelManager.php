@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Filament\Resources\CollectionGroupResource;
+use App\Filament\Resources\ContactMessageResource;
 use App\Filament\Resources\CustomerResource;
 use App\Filament\Resources\LanguageResource;
 use App\Filament\Resources\ProductOptionResource;
@@ -10,6 +11,10 @@ use App\Filament\Resources\ProductResource;
 use App\Filament\Resources\ProductReviewResource;
 use App\Filament\Resources\ProductTypeResource;
 use App\Filament\Resources\TaxClassResource;
+use App\Filament\Widgets\OrderFulfilmentWidget;
+use App\Filament\Widgets\PendingApprovalsWidget;
+use App\Filament\Widgets\StorefrontWelcomeWidget;
+use Filament\Enums\ThemeMode;
 use Filament\Panel;
 use Lunar\Admin\Filament\Pages\Dashboard;
 use Lunar\Admin\Filament\Widgets\Dashboard\Orders\LatestOrdersTable;
@@ -38,7 +43,12 @@ class CleanLunarPanelManager extends BaseLunarPanelManager
     {
         return parent::defaultPanel()
             ->path('exportdepo')
-            ->brandName('ExportDepo');
+            ->brandName('ExportDepo')
+            ->defaultThemeMode(ThemeMode::Dark)
+            ->topbar(true)
+            ->globalSearch(true)
+            ->globalSearchKeyBindings(['command+k', 'ctrl+k'])
+            ->viteTheme('resources/css/filament/exportdepo/theme.css', 'build_2');
     }
 
     public static function getWidgets(): array
@@ -47,6 +57,9 @@ class CleanLunarPanelManager extends BaseLunarPanelManager
             OrderStatsOverview::class,
             LatestOrdersTable::class,
             PopularProductsTable::class,
+            StorefrontWelcomeWidget::class,
+            OrderFulfilmentWidget::class,
+            PendingApprovalsWidget::class,
         ];
     }
 
@@ -74,6 +87,7 @@ class CleanLunarPanelManager extends BaseLunarPanelManager
         // Uygulamaya özel (Lunar olmayan) kaynaklar panel listesine eklenir.
         return array_merge($mapped, [
             ProductReviewResource::class,
+            ContactMessageResource::class,
         ]);
     }
 }
