@@ -341,7 +341,7 @@
                     @include('livewire.storefront.partials.product-grid', [
                         'gridProducts' => $products,
                         'wishlistIds' => $wishlistIds,
-                        'gridClasses' => 'grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4',
+                        'gridClasses' => 'grid grid-cols-2 gap-3 sm:gap-6 sm:grid-cols-2 xl:grid-cols-4',
                     ])
                 @endif
             </div>

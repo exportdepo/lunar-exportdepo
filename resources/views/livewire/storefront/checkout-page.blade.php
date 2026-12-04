@@ -58,7 +58,7 @@
                     @enderror
                 </div>
 
-                <aside class="liquid-glass-card p-6 lg:sticky lg:top-24 lg:self-start">
+                <aside class="liquid-glass-card mb-24 p-6 lg:sticky lg:top-24 lg:self-start md:mb-0">
                     <h2 class="text-lg font-bold text-slate-900 dark:text-white text-balance text-optical-base">Sipariş özeti</h2>
                     <div class="mt-5 flex items-center justify-between text-sm text-slate-600 dark:text-slate-400"><span>{{ $summary['count'] }} ürün</span><span class="font-semibold text-slate-900 dark:text-white tabular-nums">₺</span></div>
                     <div class="mt-4 space-y-2 text-sm">

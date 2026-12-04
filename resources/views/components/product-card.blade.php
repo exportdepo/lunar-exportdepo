@@ -60,7 +60,7 @@
                  decoding="async"
                  width="800"
                  height="800"
-                 sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                 sizes="(min-width: 1024px) 25vw, 50vw"
                  class="h-full w-full object-cover motion-fast group-hover:scale-105">
             @else
             <span class="flex h-full w-full items-center justify-center text-5xl text-slate-300 dark:text-slate-600" aria-hidden="true">📦</span>

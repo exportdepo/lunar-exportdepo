@@ -13,7 +13,7 @@
 
     {{-- Ana içerik — `scroll-mt-20` yapışkan header'ın (h-16) altında kalan
          kısımların gizlenmesini engeller (WCAG 2.4.11 Focus Not Obscured). --}}
-    <main id="main-content" tabindex="-1" class="flex-1 scroll-mt-20 pb-24 focus:outline-none md:pb-0">
+    <main id="main-content" tabindex="-1" class="flex-1 scroll-mt-20 pb-28 focus:outline-none md:pb-0">
         {{ $slot }}
     </main>
 

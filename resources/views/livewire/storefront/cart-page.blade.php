@@ -122,7 +122,7 @@
                 </ul>
 
                 {{-- Sticky özet --}}
-                <aside class="liquid-glass-card p-6 lg:sticky lg:top-24">
+                <aside class="liquid-glass-card mb-24 p-6 lg:sticky lg:top-24 md:mb-0">
                     <h2 class="text-lg font-bold text-slate-900 dark:text-white text-optical-base">Sipariş özeti</h2>
 
                     <div class="mt-5 space-y-2 px-1 py-3 text-sm">

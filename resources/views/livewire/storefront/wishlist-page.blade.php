@@ -49,7 +49,7 @@
             </div>
             @endif
         </div>
-        <div class="stagger-in grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
+        <div class="stagger-in grid grid-cols-2 gap-3 sm:gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
             @foreach ($items as $item)
             <div wire:key="wishlist-item-{{ $item['id'] }}" class="liquid-glass-card group relative flex flex-col overflow-hidden rounded-2xl motion-normal hover:-translate-y-1 hover:shadow-xl">
                 <a href="{{ $item['url'] ? url('/urun/' . $item['url']) : '#' }}" wire:navigate class="flex flex-col flex-1">

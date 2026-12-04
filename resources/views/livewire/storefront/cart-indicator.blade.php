@@ -131,7 +131,7 @@
             </div>
 
             {{-- CTA'lar --}}
-            <div class="mt-4 grid grid-cols-2 gap-2">
+            <div class="mt-4 grid grid-cols-2 gap-2 pb-24 md:pb-0">
                 <x-button variant="outline" size="sm" href="{{ url('/sepet') }}">Sepeti Gör</x-button>
                 <x-button size="sm" href="{{ url('/checkout') }}">Ödemeye Geç</x-button>
             </div>
@@ -189,7 +189,7 @@
                     </div>
                 </div>
 
-                <div class="mt-4 grid grid-cols-2 gap-2">
+                <div class="mt-4 grid grid-cols-2 gap-2 pb-24 md:pb-0">
                     <x-button variant="outline" size="sm" href="{{ url('/sepet') }}">Sepeti Gör</x-button>
                     <x-button size="sm" href="{{ url('/checkout') }}">Ödemeye Geç</x-button>
                 </div>

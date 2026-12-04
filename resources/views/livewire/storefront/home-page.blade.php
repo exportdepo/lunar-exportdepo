@@ -13,45 +13,42 @@
     @endphp
 
     @unless (filled($q))
-        {{-- Hero: tam ekran banner --}}
-        <section class="relative isolate overflow-hidden bg-linear-to-br from-indigo-600 via-purple-600 to-pink-500 text-white">
-            <div class="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-white/20 blur-3xl" aria-hidden="true"></div>
-            <div class="pointer-events-none absolute -bottom-32 -right-16 h-80 w-80 rounded-full bg-indigo-300/30 blur-3xl" aria-hidden="true"></div>
-
-            <div class="anim-fade-up relative mx-auto flex min-h-[78vh] max-w-7xl flex-col items-center justify-center px-4 py-20 text-center sm:px-6 sm:py-24 lg:px-8">
-                <span class="mb-6 inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-widest text-white/90">
+        {{-- Hero: sade arka plansız alan --}}
+        <section>
+            <div class="anim-fade-up mx-auto flex min-h-0 max-w-7xl flex-col items-center justify-center px-4 py-10 text-center sm:min-h-[65vh] sm:px-6 sm:py-16 lg:px-8 lg:py-20">
+                <span class="mb-4 inline-flex items-center gap-2 rounded-full border border-slate-200 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-widest text-slate-600 sm:mb-6 dark:border-slate-700 dark:text-slate-300">
                     🇹🇷 Türkiye'nin yeni nesil e-ticaret deneyimi
                 </span>
 
-                <h1 class="text-4xl font-extrabold tracking-tight text-optical-lg sm:text-5xl lg:text-6xl">
+                <h1 class="text-3xl font-extrabold tracking-tight text-optical-lg text-slate-900 sm:text-5xl lg:text-6xl dark:text-white">
                     ExportDepo'ya Hoş Geldiniz
                 </h1>
 
-                <p class="mx-auto mt-5 max-w-2xl text-base text-indigo-100 sm:text-lg">
+                <p class="mx-auto mt-4 max-w-2xl text-sm text-slate-600 sm:mt-5 sm:text-lg dark:text-slate-300">
                     Kaliteli ürünler, uygun fiyatlar ve hızlı teslimat. Aradığınız her şey tek bir yerde.
                 </p>
 
-                <div class="mt-9 flex w-full flex-col items-center justify-center gap-3 sm:w-auto sm:flex-row">
-                    <x-button size="lg" variant="inverse" href="#one-cikanlar" class="w-full sm:w-auto motion-fast active:scale-95">
+                <div class="mt-7 flex w-full flex-col items-center justify-center gap-3 sm:mt-9 sm:w-auto sm:flex-row">
+                    <x-button size="lg" variant="primary" href="#one-cikanlar" class="w-full sm:w-auto motion-fast active:scale-95">
                         Alışverişe Başla
                     </x-button>
-                    <x-button size="lg" variant="glass" href="#kategoriler" class="w-full sm:w-auto motion-fast active:scale-95">
+                    <x-button size="lg" variant="secondary" href="#kategoriler" class="w-full sm:w-auto motion-fast active:scale-95">
                         Kategorileri Gör
                     </x-button>
                 </div>
 
-                <dl class="mt-14 grid w-full max-w-3xl grid-cols-1 gap-4 sm:grid-cols-3">
-                    <div class="rounded-2xl border border-white/20 bg-white/10 px-4 py-3 backdrop-blur-sm">
-                        <dt class="text-sm font-semibold">🚚 Ücretsiz Kargo</dt>
-                        <dd class="mt-1 text-xs text-indigo-100">Tüm siparişlerde</dd>
+                <dl class="mt-8 grid w-full max-w-3xl grid-cols-1 gap-3 sm:mt-14 sm:grid-cols-3 sm:gap-4">
+                    <div class="rounded-2xl border border-slate-200 px-4 py-3 dark:border-slate-800">
+                        <dt class="text-sm font-semibold text-slate-900 dark:text-white">🚚 Ücretsiz Kargo</dt>
+                        <dd class="mt-1 text-xs text-slate-600 dark:text-slate-400">Tüm siparişlerde</dd>
                     </div>
-                    <div class="rounded-2xl border border-white/20 bg-white/10 px-4 py-3 backdrop-blur-sm">
-                        <dt class="text-sm font-semibold">🔒 Güvenli Ödeme</dt>
-                        <dd class="mt-1 text-xs text-indigo-100">SSL korumalı altyapı</dd>
+                    <div class="rounded-2xl border border-slate-200 px-4 py-3 dark:border-slate-800">
+                        <dt class="text-sm font-semibold text-slate-900 dark:text-white">🔒 Güvenli Ödeme</dt>
+                        <dd class="mt-1 text-xs text-slate-600 dark:text-slate-400">SSL korumalı altyapı</dd>
                     </div>
-                    <div class="rounded-2xl border border-white/20 bg-white/10 px-4 py-3 backdrop-blur-sm">
-                        <dt class="text-sm font-semibold">⚡ Hızlı Teslimat</dt>
-                        <dd class="mt-1 text-xs text-indigo-100">Aynı gün kargo</dd>
+                    <div class="rounded-2xl border border-slate-200 px-4 py-3 dark:border-slate-800">
+                        <dt class="text-sm font-semibold text-slate-900 dark:text-white">⚡ Hızlı Teslimat</dt>
+                        <dd class="mt-1 text-xs text-slate-600 dark:text-slate-400">Aynı gün kargo</dd>
                     </div>
                 </dl>
             </div>
@@ -74,7 +71,7 @@
                 @include('livewire.storefront.partials.product-grid', [
                     'gridProducts' => $featuredProducts,
                     'wishlistIds' => $wishlistIds,
-                    'gridClasses' => 'grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5',
+                    'gridClasses' => 'grid grid-cols-2 gap-3 sm:gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5',
                 ])
             @endif
         </section>
@@ -131,7 +128,7 @@
                 @include('livewire.storefront.partials.product-grid', [
                     'gridProducts' => $remainingProducts,
                     'wishlistIds' => $wishlistIds,
-                    'gridClasses' => 'grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5',
+                    'gridClasses' => 'grid grid-cols-2 gap-3 sm:gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5',
                 ])
             </section>
         @endif
@@ -162,7 +159,7 @@
                 @include('livewire.storefront.partials.product-grid', [
                     'gridProducts' => $products,
                     'wishlistIds' => $wishlistIds,
-                    'gridClasses' => 'grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5',
+                    'gridClasses' => 'grid grid-cols-2 gap-3 sm:gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5',
                 ])
             @endif
         </section>
