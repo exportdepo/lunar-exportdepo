@@ -12,6 +12,7 @@ class SitemapController extends Controller
     {
         $entries = collect([
             ['loc' => url('/'), 'lastmod' => null],
+            ['loc' => url('/urunler'), 'lastmod' => null],
         ]);
 
         // Kurumsal statik sayfalar

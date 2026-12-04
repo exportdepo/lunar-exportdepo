@@ -18,6 +18,7 @@ use App\Livewire\Storefront\HomePage;
 use App\Livewire\Storefront\OrderStatusPage;
 use App\Livewire\Storefront\PrivacyPage;
 use App\Livewire\Storefront\ProductPage;
+use App\Livewire\Storefront\ProductsPage;
 use App\Livewire\Storefront\ReturnsPage;
 use App\Livewire\Storefront\WishlistPage;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
@@ -27,6 +28,7 @@ use Illuminate\Support\Facades\Route;
 
 // Storefront ana sayfa
 Route::get('/', HomePage::class)->name('home');
+Route::get('/urunler', ProductsPage::class)->name('products.index');
 Route::get('/koleksiyon/{slug}', CollectionPage::class)->name('collection.show');
 Route::get('/urun/{slug}', ProductPage::class)->name('product.show');
 Route::get('/sepet', CartPage::class)->name('cart');
