@@ -1,6 +1,6 @@
 {{--
     Mobil alt navigasyon (dock) — yalnızca md:hidden görünür.
-    Ana Sayfa, Koleksiyonlar, Sepet, Hesabım bağlantılarını içerir.
+    Ana Sayfa, Ürünler, Sepet, Hesabım bağlantılarını içerir.
 --}}
 <div class="fixed bottom-0 left-0 right-0 z-50 md:hidden" aria-hidden="false">
     <nav aria-label="Mobil alt navigasyon" class="mx-auto max-w-7xl px-4 pb-4">
@@ -14,14 +14,14 @@
                 </svg>
                 <span class="text-[10px] font-medium">Ana Sayfa</span>
             </a>
-            <a href="{{ url('/koleksiyon/elektronik') }}"
+            <a href="{{ url('/urunler') }}"
                wire:navigate
                class="motion-fast active:scale-95 flex flex-col items-center gap-1 px-3 py-2 text-slate-600 dark:text-slate-400 transition-colors"
-               aria-label="Koleksiyonlar">
+               aria-label="Ürünler">
                 <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
                 </svg>
-                <span class="text-[10px] font-medium">Koleksiyonlar</span>
+                <span class="text-[10px] font-medium">Ürünler</span>
             </a>
             <a href="{{ url('/sepet') }}"
                wire:navigate
