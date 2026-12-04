@@ -68,5 +68,30 @@ class ProductsPageTest extends TestCase
             ->assertSee('Test Akıllı Saat')
             ->set('searchTerm', 'Olmayan Ürün')
             ->assertDontSee('Test Akıllı Saat');
+        for ($i = 1; $i <= 15; $i++) {
+            $p = Product::factory()->create([
+                'product_type_id' => $productType->id,
+                'status' => 'published',
+                'attribute_data' => [
+                    'name' => new Text("Sayfa Urunu {$i}"),
+                    'description' => new Text("Aciklama {$i}"),
+                ],
+            ]);
+            $v = ProductVariant::factory()->create([
+                'product_id' => $p->id,
+                'tax_class_id' => $taxClass->id,
+                'stock' => 5,
+            ]);
+            Price::factory()->create([
+                'priceable_type' => $v->getMorphClass(),
+                'priceable_id' => $v->id,
+                'currency_id' => $currency->id,
+                'price' => 10000 * $i,
+            ]);
+        }
+
+        $this->get('/urunler')
+            ->assertStatus(200)
+            ->assertSee('Gösterilen');
     }
 }

@@ -201,7 +201,7 @@
                 <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
                     <div>
                         <h2 class="text-2xl font-bold text-slate-900 dark:text-white text-optical-base">Ürünler</h2>
-                        <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">{{ count($products) }} ürün listeleniyor</p>
+                        <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">{{ $paginator->total() }} ürün listeleniyor</p>
                     </div>
                     <div>
                         <label for="plp-sort" class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Sıralama</label>
@@ -306,6 +306,12 @@
                         'wishlistIds' => $wishlistIds,
                         'gridClasses' => 'grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4',
                     ])
+
+                    @if ($paginator->hasPages())
+                        <div class="mt-8">
+                            {{ $paginator->links() }}
+                        </div>
+                    @endif
                 @endif
             </div>
         </div>

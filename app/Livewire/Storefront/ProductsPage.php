@@ -8,10 +8,13 @@ use App\Support\StorefrontPricing;
 use App\Support\StorefrontRatings;
 use App\Support\StorefrontSearch;
 use App\Support\WishlistManager;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Url;
 use Livewire\Component;
+use Livewire\WithPagination;
 use Lunar\Models\Attribute;
 use Lunar\Models\Product;
 
@@ -20,8 +23,9 @@ class ProductsPage extends Component
 {
     use InteractsWithCart;
     use InteractsWithWishlist;
+    use WithPagination;
 
-    public array $products = [];
+    public int $perPage = 12;
 
     #[Url(as: 'q', except: '')]
     public string $searchTerm = '';
@@ -61,8 +65,6 @@ class ProductsPage extends Component
         $this->loadTags();
         $this->loadOptions();
         $this->loadAttributeFilterOptions();
-        $this->loadProducts();
-
         $this->wishlistIds = WishlistManager::ids();
     }
 
@@ -165,17 +167,13 @@ class ProductsPage extends Component
             if (! $value->option) {
                 continue;
             }
-
             $groupName = (string) ($value->option->translate('name') ?? 'Özellik');
             $label = (string) ($value->translate('name') ?? '');
-
             if ($label === '') {
                 continue;
             }
-
             $optionIdsByName[$groupName][(int) $value->product_option_id] = true;
             $valueIdsByLabel[$groupName][$label][(int) $value->id] = (int) $value->id;
-
             $position = (int) ($value->position ?? 0);
             $positionByLabel[$groupName][$label] = min($positionByLabel[$groupName][$label] ?? $position, $position);
         }
@@ -254,7 +252,7 @@ class ProductsPage extends Component
             ->all();
     }
 
-    protected function loadProducts(): void
+    protected function filteredProducts(): Collection
     {
         $this->optionFilters = $this->normalizeOptionFilters($this->optionFilters);
         $this->brandFilters = $this->normalizeBrandFilters($this->brandFilters);
@@ -291,7 +289,6 @@ class ProductsPage extends Component
             if (! $group) {
                 continue;
             }
-
             $ids = [];
             foreach (array_keys((array) $selectedValueKeys) as $valueKey) {
                 $value = collect($group['values'])->firstWhere('key', (string) $valueKey);
@@ -299,11 +296,9 @@ class ProductsPage extends Component
                     $ids = array_merge($ids, $value['value_ids']);
                 }
             }
-
             if ($ids === []) {
                 continue;
             }
-
             $query->whereHas('variants.values', function ($q) use ($group, $ids) {
                 $q->whereIn('lunar_product_option_values.product_option_id', $group['option_ids'])
                     ->whereIn('lunar_product_option_values.id', $ids);
@@ -329,7 +324,7 @@ class ProductsPage extends Component
             );
         }
 
-        $products = match ($this->sortBy) {
+        return match ($this->sortBy) {
             'price_asc' => $products->sortBy(fn (Product $product): float => $product->variants->first()
                 ? (float) (StorefrontPricing::forVariantInclTax($product->variants->first()) ?? PHP_FLOAT_MAX)
                 : PHP_FLOAT_MAX)->values(),
@@ -337,53 +332,28 @@ class ProductsPage extends Component
                 ? (float) (StorefrontPricing::forVariantInclTax($product->variants->first()) ?? 0)
                 : -1)->values(),
             'newest' => $products->sortByDesc('created_at')->values(),
-            default => $products,
+            default => $products->values(),
         };
-
-        $ratings = StorefrontRatings::forProducts($products->modelKeys());
-
-        $this->products = $products
-            ->map(function (Product $product) use ($ratings): array {
-                $variant = $product->variants->first();
-                $price = $variant ? StorefrontPricing::forVariantInclTax($variant) : null;
-                $image = $product->media->first();
-                $url = $product->urls->first();
-
-                return [
-                    'id' => $product->id,
-                    'name' => (string) ($product->translateAttribute('name') ?? ''),
-                    'description' => (string) ($product->translateAttribute('description') ?? ''),
-                    'url' => $url?->slug,
-                    'image_url' => $image?->getUrl(),
-                    'stock' => $variant?->stock,
-                    'price' => $price,
-                    'tags' => $product->tags->pluck('value')->all(),
-                    'rating' => $ratings[$product->id]['rating'] ?? null,
-                    'reviews_count' => $ratings[$product->id]['reviews_count'] ?? 0,
-                ];
-            })
-            ->values()
-            ->all();
     }
 
     public function updatedSearchTerm(): void
     {
-        $this->loadProducts();
+        $this->resetPage();
     }
 
     public function updatedSelectedCategoryId(): void
     {
-        $this->loadProducts();
+        $this->resetPage();
     }
 
     public function updatedBrandFilters(): void
     {
-        $this->loadProducts();
+        $this->resetPage();
     }
 
     public function updatedTagFilters(): void
     {
-        $this->loadProducts();
+        $this->resetPage();
     }
 
     public function updatedSortBy(): void
@@ -391,12 +361,12 @@ class ProductsPage extends Component
         if (! in_array($this->sortBy, ['default', 'newest', 'price_asc', 'price_desc'], true)) {
             $this->sortBy = 'default';
         }
-        $this->loadProducts();
+        $this->resetPage();
     }
 
     public function updatedOptionFilters(mixed $value, ?string $key = null): void
     {
-        $this->loadProducts();
+        $this->resetPage();
     }
 
     public function updatedAttributeFilters(mixed $value, ?string $key = null): void
@@ -406,7 +376,7 @@ class ProductsPage extends Component
         } elseif (! filled($this->attributeFilters[$key] ?? null)) {
             unset($this->attributeFilters[$key]);
         }
-        $this->loadProducts();
+        $this->resetPage();
     }
 
     protected function normalizeOptionFilters(array $filters): array
@@ -414,7 +384,6 @@ class ProductsPage extends Component
         $normalized = [];
         foreach ($filters as $groupKey => $values) {
             $keys = [];
-
             if (is_array($values)) {
                 if (array_is_list($values)) {
                     foreach ($values as $valueKey) {
@@ -432,7 +401,6 @@ class ProductsPage extends Component
             } elseif (filled($values)) {
                 $keys[(string) $values] = true;
             }
-
             if ($keys !== []) {
                 $normalized[(string) $groupKey] = $keys;
             }
@@ -473,12 +441,52 @@ class ProductsPage extends Component
         $this->tagFilters = [];
         $this->optionFilters = [];
         $this->attributeFilters = [];
-        $this->loadProducts();
+        $this->resetPage();
     }
 
     public function render()
     {
-        return view('livewire.storefront.products-page')->layoutData([
+        $allProducts = $this->filteredProducts();
+        $total = $allProducts->count();
+        $page = max(1, (int) $this->getPage());
+        $slice = $allProducts->forPage($page, $this->perPage);
+        $ratings = StorefrontRatings::forProducts($slice->modelKeys());
+
+        $mappedItems = $slice
+            ->map(function (Product $product) use ($ratings): array {
+                $variant = $product->variants->first();
+                $price = $variant ? StorefrontPricing::forVariantInclTax($variant) : null;
+                $image = $product->media->first();
+                $url = $product->urls->first();
+
+                return [
+                    'id' => $product->id,
+                    'name' => (string) ($product->translateAttribute('name') ?? ''),
+                    'description' => (string) ($product->translateAttribute('description') ?? ''),
+                    'url' => $url?->slug,
+                    'image_url' => $image?->getUrl(),
+                    'stock' => $variant?->stock,
+                    'price' => $price,
+                    'tags' => $product->tags->pluck('value')->all(),
+                    'rating' => $ratings[$product->id]['rating'] ?? null,
+                    'reviews_count' => $ratings[$product->id]['reviews_count'] ?? 0,
+                ];
+            })
+            ->values()
+            ->all();
+
+        $paginator = new LengthAwarePaginator(
+            $mappedItems,
+            $total,
+            $this->perPage,
+            $page,
+            ['path' => url('/urunler'), 'pageName' => 'page']
+        );
+
+        return view('livewire.storefront.products-page', [
+            'products' => $mappedItems,
+            'paginator' => $paginator,
+        ])->layoutData([
             'title' => 'Ürünler',
             'description' => 'ExportDepo kataloğundaki tüm ürünleri keşfedin, filtreleyin ve karşılaştırın.',
         ]);
