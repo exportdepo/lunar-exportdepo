@@ -11,7 +11,7 @@
       aynı yapılandırma anahtarlarıyla denetlenir; yapılandırma yoksa yalnızca
       "Kapıda Ödeme" gösterilir (dürüst gösterim).
 --}}
-<footer class="mt-10 border-t border-slate-200 bg-slate-50 text-slate-600 pb-28 sm:mt-16 md:pb-0 dark:border-slate-800/50 dark:bg-slate-950/75 dark:backdrop-blur-xl dark:text-slate-300">
+<footer class="mt-4 border-t border-slate-200 bg-slate-50 text-slate-600 pb-6 sm:mt-8 sm:pb-8 md:pb-0 dark:border-slate-800/50 dark:bg-slate-950/75 dark:backdrop-blur-xl dark:text-slate-300">
     {{-- Güven bandı --}}
     <div class="border-b border-slate-200 dark:border-slate-800">
         <div class="mx-auto grid max-w-7xl grid-cols-1 gap-4 px-4 py-6 sm:grid-cols-2 sm:gap-6 sm:px-6 sm:py-8 lg:grid-cols-4 lg:px-8">
