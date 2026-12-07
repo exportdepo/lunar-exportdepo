@@ -1,6 +1,54 @@
 import './bootstrap';
 
 /**
+ * Tema tercihini uygular ve senkronize eder.
+ * - localStorage'dan 'dark'/'light' okur (gizli modda erişilemezse hata yakalar)
+ * - Alpine store varsa store.dark ile başlar, yoksa <html class="dark"> ile başlar
+ * - <html> sınıfını ve varsa Alpine store'u günceller
+ * - dark durumu döndürür
+ */
+function applySavedTheme() {
+    // Alpine store henüz oluşturulmamış olabilir; varsa onun dark değerini başlangıç olarak al
+    const store = window.Alpine?.store?.('theme');
+    let dark = store?.dark ?? document.documentElement.classList.contains('dark');
+
+    try {
+        const saved = localStorage.getItem('theme');
+        if (saved === 'dark' || saved === 'light') {
+            dark = saved === 'dark';
+        }
+    } catch (error) {
+        // localStorage erişilemezse (gizli mod vb.) mevcut dark değerini koru
+    }
+
+    document.documentElement.classList.toggle('dark', dark);
+
+    if (store) {
+        store.dark = dark;
+    }
+
+    return dark;
+}
+
+/**
+ * wire:navigate sayfa geçişlerinde tema sınıfını yeniden uygula.
+ * Livewire <head>'i yeniden değerlendirmediği için inline FOUC scripti
+ * tekrar çalışmaz; bu dinleyici yeni sayfada dark sınıfını ve store durumunu geri yükler.
+ */
+document.addEventListener('livewire:navigated', applySavedTheme);
+
+/**
+ * Sekmeler arası tema senkronizasyonu.
+ * Başka bir sekmede tema değiştiğinde (localStorage 'theme' anahtarı değiştiğinde)
+ * bu sekmede de applySavedTheme() çalışarak dark sınıfı ve store durumu güncellenir.
+ */
+window.addEventListener('storage', (event) => {
+    if (event.key === 'theme') {
+        applySavedTheme();
+    }
+});
+
+/**
  * Alpine.js entegrasyonu
  * ---------------------------------------------------------------------------
  * Livewire 3, Alpine.js'i kendi paketi içinde taşır ve `window.Alpine` olarak
@@ -133,9 +181,12 @@ document.addEventListener('alpine:init', () => {
      * Doğruluk kaynağı `<html class="dark">` sınıfıdır; seçim localStorage'da
      * kalıcılaştırılır. `components/layouts/app.blade.php` içindeki inline
      * script, sayfa boyanmadan önce sınıfı uygular (FOUC engeli).
+     *
+     * `applySavedTheme()` yardımcı fonksiyonu ile wire:navigate geçişlerinde ve
+     * sekmeler arası depolama olayında tema sınıfı ve store durumu senkronize edilir.
      */
     Alpine.store('theme', {
-        dark: document.documentElement.classList.contains('dark'),
+        dark: applySavedTheme(),
 
         toggle() {
             this.dark = !this.dark;
@@ -147,6 +198,14 @@ document.addEventListener('alpine:init', () => {
             } catch (error) {
                 // localStorage kullanılamıyorsa (gizli mod vb.) sessizce devam et.
             }
+        },
+
+        /**
+         * Tema durumunu localStorage ve <html> sınıfı ile yeniden senkronize eder.
+         * wire:navigate sonrası veya depolama olayında çağrılabilir.
+         */
+        sync() {
+            this.dark = applySavedTheme();
         },
     });
 
