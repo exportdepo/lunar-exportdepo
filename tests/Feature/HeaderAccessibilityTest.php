@@ -235,6 +235,7 @@ class HeaderAccessibilityTest extends TestCase
         // (logo solda, gezinme ortada, aksiyonlar sağda).
         $expected = [
             'ExportDepo ana sayfa',
+            'Ürünler',
             'Elektronik',
             'Giyim',
             'Ev & Yaşam',

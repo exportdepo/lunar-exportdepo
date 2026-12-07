@@ -15,16 +15,16 @@
     - Not: panelde `backdrop-blur` KULLANILMAZ; aksi halde backdrop-filter,
       içindeki `fixed` çekmeceyi viewport yerine header'a göre konumlandırır.
 --}}
-<header class="sticky top-3 z-40 mx-auto mb-4 w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+<header class="sticky top-3 z-40 mx-auto mb-4 w-full max-w-7xl px-3 sm:px-6 lg:px-8">
     <div class="relative rounded-2xl">
     <div aria-hidden="true" class="liquid-glass pointer-events-none absolute inset-0 -z-10 rounded-2xl"></div>
-    <div x-data="header" @keydown.escape.window="mobileOpen = false; searchOpen = false" class="px-4 sm:px-6 lg:px-8">
-        <div class="relative flex h-16 items-center gap-4">
+    <div x-data="header" @keydown.escape.window="mobileOpen = false; searchOpen = false" class="px-2.5 sm:px-6 lg:px-8">
+        <div class="relative flex h-16 min-w-0 items-center gap-2 sm:gap-4">
 
             {{-- Logo --}}
-            <a href="{{ url('/') }}" wire:navigate aria-label="ExportDepo ana sayfa" class="group flex shrink-0 items-center gap-2">
-                <span class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-linear-to-br from-indigo-500 to-purple-600 text-lg font-bold text-white shadow-sm transition-transform group-hover:scale-105" aria-hidden="true">🌙</span>
-                <span class="text-lg font-semibold text-slate-900 dark:text-white">ExportDepo</span>
+            <a href="{{ url('/') }}" wire:navigate aria-label="ExportDepo ana sayfa" class="group flex min-w-0 items-center gap-1.5 sm:gap-2">
+                <span class="inline-flex h-8 w-8 shrink-0 sm:h-9 sm:w-9 items-center justify-center rounded-lg bg-linear-to-br from-indigo-500 to-purple-600 text-base sm:text-lg font-bold text-white shadow-sm transition-transform group-hover:scale-105" aria-hidden="true">🌙</span>
+                <span class="truncate text-sm font-semibold text-slate-900 dark:text-white sm:text-lg">ExportDepo</span>
             </a>
 
             {{-- Masaüstü navigasyon --}}
@@ -36,7 +36,7 @@
             </nav>
 
             {{-- Aksiyonlar --}}
-            <div class="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
+            <div class="ml-auto flex shrink-0 items-center gap-0.5 sm:gap-2">
 
                 {{-- Arama: ikon ekran ortasındaki modal popup'ı açar --}}
                 <button type="button"
@@ -47,7 +47,7 @@
                         aria-controls="header-search-modal"
                         aria-label="Arama yap"
                         title="Arama yap"
-                        class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-slate-100 hover:text-indigo-600 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-indigo-400">
+                        class="inline-flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-slate-100 hover:text-indigo-600 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-indigo-400">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
                     </svg>
@@ -156,7 +156,7 @@
                         :aria-expanded="mobileOpen"
                         aria-controls="mobile-menu"
                         aria-label="Menüyü aç/kapat"
-                        class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800 lg:hidden">
+                        class="inline-flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800 lg:hidden">
                     <svg x-show="!mobileOpen" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
                     </svg>
