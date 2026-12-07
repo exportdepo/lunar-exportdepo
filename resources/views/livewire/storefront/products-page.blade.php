@@ -1,21 +1,21 @@
 <div>
     {{-- Başlık şeridi --}}
-    <section class="border-b border-slate-800 bg-slate-900 text-white">
+    <section>
         <div class="anim-fade-up mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
             <nav aria-label="Yol Haritası" class="mb-6">
                 <ol class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm" role="list">
                     <li class="inline-flex items-center gap-2">
-                        <a href="{{ url('/') }}" wire:navigate class="text-slate-300 transition-colors hover:text-white">Ana Sayfa</a>
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+                        <a href="{{ url('/') }}" wire:navigate class="text-slate-600 transition-colors hover:text-slate-900 dark:text-slate-300 dark:hover:text-white">Ana Sayfa</a>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0 text-slate-400 dark:text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
                     </li>
-                    <li aria-current="page" class="min-w-0 truncate font-medium text-white">Ürünler</li>
+                    <li aria-current="page" class="min-w-0 truncate font-medium text-slate-900 dark:text-white">Ürünler</li>
                 </ol>
             </nav>
 
             <div>
-                <p class="mb-2 text-sm font-semibold uppercase tracking-widest text-indigo-300">Katalog</p>
-                <h1 class="text-3xl font-extrabold tracking-tight sm:text-4xl text-optical-lg">Tüm Ürünler</h1>
-                <p class="mt-3 max-w-2xl text-slate-300">Tüm kategorilerdeki ürünlerimizi inceleyin, marka ve özelliklere göre filtreleyin.</p>
+                <p class="mb-2 text-sm font-semibold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">Katalog</p>
+                <h1 class="text-3xl font-extrabold tracking-tight sm:text-4xl text-optical-lg text-slate-900 dark:text-white">Tüm Ürünler</h1>
+                <p class="mt-3 max-w-2xl text-slate-600 dark:text-slate-300">Tüm kategorilerdeki ürünlerimizi inceleyin, marka ve özelliklere göre filtreleyin.</p>
             </div>
         </div>
     </section>
@@ -27,7 +27,7 @@
                     @click="mobileFiltersOpen = !mobileFiltersOpen"
                     :aria-expanded="mobileFiltersOpen"
                     aria-controls="plp-filters"
-                    class="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700 shadow-sm transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 motion-fast active:scale-95">
+                    class="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg liquid-glass px-4 text-sm font-semibold text-slate-700 dark:text-slate-200 shadow-sm transition-colors hover:bg-slate-100 dark:hover:bg-slate-800 motion-fast active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
                 </svg>
