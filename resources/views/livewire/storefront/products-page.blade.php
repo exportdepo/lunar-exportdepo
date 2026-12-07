@@ -20,7 +20,7 @@
         </div>
     </section>
 
-    <div class="stagger-in mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8" x-data="{ mobileFiltersOpen: false }" @keydown.escape.window="mobileFiltersOpen = false">
+    <div class="stagger-in mx-auto max-w-7xl px-4 pt-10 pb-4 sm:py-10 sm:px-6 lg:px-8" x-data="{ mobileFiltersOpen: false }" @keydown.escape.window="mobileFiltersOpen = false">
         {{-- Mobil filtre düğmesi --}}
         <div class="mb-4 lg:hidden">
             <button type="button"

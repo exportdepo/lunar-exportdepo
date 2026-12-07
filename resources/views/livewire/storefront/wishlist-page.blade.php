@@ -1,5 +1,5 @@
 <div>
-    <section class="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+    <section class="mx-auto max-w-7xl px-4 pt-10 pb-4 sm:px-6 sm:py-14 lg:px-8">
         <div class="anim-fade-up flex flex-wrap items-end justify-between gap-4 mb-8">
             <div>
                 <a href="{{ url('/') }}" class="inline-flex items-center text-sm text-slate-500 hover:text-indigo-600 dark:text-slate-400 dark:hover:text-indigo-400 mb-3 transition-colors">
