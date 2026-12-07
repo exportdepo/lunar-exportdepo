@@ -13,7 +13,7 @@
     'icon' => '📦',
 ])
 
-<div class="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center dark:border-slate-700 dark:bg-slate-900">
+<div class="rounded-2xl border border-dashed border-slate-300/80 p-12 text-center dark:border-white/15 liquid-glass-card">
     <div class="text-5xl" aria-hidden="true">{{ $icon }}</div>
     <h2 class="mt-4 text-xl font-semibold text-slate-800 dark:text-slate-100 text-balance">{{ $title }}</h2>
 
