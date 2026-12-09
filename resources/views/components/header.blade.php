@@ -23,8 +23,8 @@
 
             {{-- Logo --}}
             <a href="{{ url('/') }}" wire:navigate aria-label="ExportDepo ana sayfa" class="group flex min-w-0 items-center gap-1.5 sm:gap-2">
-                <span class="inline-flex h-8 w-8 shrink-0 sm:h-9 sm:w-9 items-center justify-center rounded-lg bg-linear-to-br from-indigo-500 to-purple-600 text-base sm:text-lg font-bold text-white shadow-sm transition-transform group-hover:scale-105" aria-hidden="true">🌙</span>
-                <span class="truncate text-sm font-semibold text-slate-900 dark:text-white sm:text-lg">ExportDepo</span>
+                <img src="{{ asset('images/sitelogo.webp') }}" alt="" class="h-10 sm:h-12 w-auto object-contain shrink-0" loading="lazy" />
+                <span class="sr-only">ExportDepo</span>
             </a>
 
             {{-- Masaüstü navigasyon --}}

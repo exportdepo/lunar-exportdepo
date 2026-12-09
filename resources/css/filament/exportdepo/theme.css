@@ -33,6 +33,7 @@
         #e2e8f0;
     background-attachment: fixed;
     padding-bottom: 5.5rem;
+    overflow-x: clip;
 }
 
 .dark .fi-body {
@@ -42,9 +43,16 @@
         radial-gradient(circle at 55% 88%, rgb(16 185 129 / 0.15), transparent 46%),
         linear-gradient(160deg, #0b0f1c 0%, #111827 52%, #070a12 100%);
     background-attachment: fixed;
+    overflow-x: clip;
 }
 
-/* Masaüstünde tek yüzen cam uygulama penceresi (.fi-layout) + standart geniş sidebar gizli (yerine v25 sol ikon rayı) */
+/* Topbar gizle */
+.fi-topbar,
+.fi-topbar-ctn {
+    display: none !important;
+}
+
+/* Masaüstünde tek yüzen cam uygulama penceresi (.fi-layout) + standart geniş sidebar gizli */
 @media (min-width: 1024px) {
     .fi-sidebar,
     .fi-layout-sidebar-toggle-btn,
@@ -55,10 +63,10 @@
     }
 
     .fi-layout {
-        width: calc(100vw - 8.5rem);
+        width: auto !important;
         max-width: 1680px;
         min-height: calc(100dvh - 6.5rem);
-        margin: 1.5rem 2rem 5.25rem 6.25rem;
+        margin: 1.5rem 1.5rem 5.25rem 17.5rem;
         border-radius: 1.75rem;
         background: rgb(255 255 255 / 0.44);
         backdrop-filter: blur(24px) saturate(180%);
@@ -66,6 +74,7 @@
         border: 1px solid rgb(255 255 255 / 0.7);
         box-shadow: 0 32px 64px -20px rgb(15 23 42 / 0.24);
         overflow: clip;
+        transition: margin-left 300ms var(--ed-ease-snappy);
     }
 
     .dark .fi-layout {
@@ -78,9 +87,21 @@
         width: 100%;
         max-width: 100% !important;
     }
+
+    /* Daraltılmış sidebar durumu: dock dışındaki alanda tam ortalama */
+    body.ed-sidebar-collapsed {
+        padding-left: 5.25rem;
+    }
+
+    body.ed-sidebar-collapsed .fi-layout {
+        width: calc(100% - 3rem) !important;
+        max-width: 1680px !important;
+        margin-left: auto !important;
+        margin-right: auto !important;
+    }
 }
 
-/* Yüzen üst çubuk (Topbar) ve hap arama */
+/* Yüzen üst çubuk (Topbar) ve hap arama - stiller korundu */
 .fi-topbar > nav {
     background: rgb(255 255 255 / 0.72) !important;
     backdrop-filter: blur(18px) saturate(180%);
@@ -104,6 +125,22 @@
     border: 1px solid rgb(255 255 255 / 0.12);
 }
 
+.fi-global-search-results-ctn {
+    border-radius: 1.25rem !important;
+    background: linear-gradient(145deg, rgb(255 255 255 / 0.72), rgb(255 255 255 / 0.38)) !important;
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border: 1px solid rgb(255 255 255 / 0.65) !important;
+    box-shadow: 0 14px 34px -12px rgb(15 23 42 / 0.18), inset 0 1px 0 0 rgb(255 255 255 / 0.75);
+    z-index: 50;
+}
+
+.dark .fi-global-search-results-ctn {
+    background: linear-gradient(145deg, rgb(30 41 59 / 0.72), rgb(15 23 42 / 0.48)) !important;
+    border: 1px solid rgb(255 255 255 / 0.14) !important;
+    box-shadow: 0 18px 40px -12px rgb(0 0 0 / 0.6), inset 0 1px 0 0 rgb(255 255 255 / 0.14);
+}
+
 /* Yuvarlatılmış buzlu cam Bento kartları, istatistikler ve tablolar */
 .fi-section,
 .fi-ta-ctn,
@@ -124,37 +161,78 @@
     box-shadow: 0 16px 36px -12px rgb(0 0 0 / 0.55), inset 0 1px 0 0 rgb(255 255 255 / 0.16);
 }
 
-/* v25 Sol Dikey Yüzen Cam Ray + Alt Dock */
-.spatial-dock {
-    background: rgb(255 255 255 / 0.84);
-    backdrop-filter: blur(22px) saturate(180%);
-    -webkit-backdrop-filter: blur(22px) saturate(180%);
-    border: 1px solid rgb(15 23 42 / 0.1);
-    box-shadow: 0 18px 40px -12px rgb(15 23 42 / 0.22);
+/* Liquid Glass Sidebar Background */
+.liquid-glass-sidebar-bg {
+    background: linear-gradient(145deg, rgb(255 255 255 / 0.56), rgb(255 255 255 / 0.26));
+    backdrop-filter: blur(28px) saturate(200%);
+    -webkit-backdrop-filter: blur(28px) saturate(200%);
+    border: 1px solid rgb(255 255 255 / 0.72);
+    box-shadow:
+        0 24px 48px -16px rgb(15 23 42 / 0.22),
+        inset 0 1px 0 0 rgb(255 255 255 / 0.85),
+        inset 0 -1px 0 0 rgb(255 255 255 / 0.25);
 }
 
-.dark .spatial-dock {
-    background: rgb(15 23 42 / 0.82);
-    border: 1px solid rgb(255 255 255 / 0.14);
-    box-shadow: 0 20px 44px -12px rgb(0 0 0 / 0.6);
+.dark .liquid-glass-sidebar-bg {
+    background: linear-gradient(145deg, rgb(30 41 59 / 0.52), rgb(15 23 42 / 0.30));
+    backdrop-filter: blur(28px) saturate(190%);
+    -webkit-backdrop-filter: blur(28px) saturate(190%);
+    border: 1px solid rgb(255 255 255 / 0.16);
+    box-shadow:
+        0 28px 56px -16px rgb(0 0 0 / 0.65),
+        inset 0 1px 0 0 rgb(255 255 255 / 0.22),
+        inset 0 -1px 0 0 rgb(255 255 255 / 0.06);
 }
 
+/* Top glass highlight for sidebar */
+.liquid-glass-sidebar-bg::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(180deg, rgba(255,255,255,0.28) 0%, transparent 38%);
+}
+
+.dark .liquid-glass-sidebar-bg::before {
+    background: linear-gradient(180deg, rgba(255,255,255,0.10) 0%, transparent 38%);
+}
+
+/* Liquid Glass Card */
 .liquid-glass-card {
     position: relative;
     background: linear-gradient(145deg, rgb(255 255 255 / 0.66), rgb(255 255 255 / 0.28)) !important;
     backdrop-filter: blur(18px) saturate(180%);
     -webkit-backdrop-filter: blur(18px) saturate(180%);
     border: 1px solid rgb(255 255 255 / 0.65) !important;
-    box-shadow: 0 12px 32px -12px rgb(15 23 42 / 0.16), inset 0 1px 0 0 rgb(255 255 255 / 0.75);
+    box-shadow:
+        0 12px 32px -12px rgb(15 23 42 / 0.16),
+        inset 0 1px 0 0 rgb(255 255 255 / 0.75);
 }
 
 .dark .liquid-glass-card {
     background: linear-gradient(145deg, rgb(30 41 59 / 0.62), rgb(15 23 42 / 0.34)) !important;
     border: 1px solid rgb(255 255 255 / 0.14) !important;
-    box-shadow: 0 16px 36px -12px rgb(0 0 0 / 0.55), inset 0 1px 0 0 rgb(255 255 255 / 0.16);
+    box-shadow:
+        0 16px 36px -12px rgb(0 0 0 / 0.55),
+        inset 0 1px 0 0 rgb(255 255 255 / 0.16);
 }
 
-/* Tüm panel tabloları, sekmeler, formlar ve açılır pencereler için birleşik Liquid Glass */
+/* Top glass highlight */
+.liquid-glass-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(180deg, rgba(255,255,255,0.16) 0%, transparent 40%);
+    pointer-events: none;
+}
+
+.dark .liquid-glass-card::before {
+    background: linear-gradient(180deg, rgba(255,255,255,0.08) 0%, transparent 40%);
+}
+
+/* TÜM PANEL TABLOLARI, SEKMELER, FORMLAR VE AÇILIR PENCERELER İÇİN BİRLEŞİK LIQUID GLASS */
 .fi-tabs,
 .fi-fo-tabs,
 .fi-modal-window,
@@ -206,4 +284,63 @@
 .fi-ta-table,
 .fi-ta-empty-state {
     background: transparent !important;
+}
+
+/* Spatial Dock (alt dock için geriye uyumluluk) */
+.spatial-dock {
+    background: rgb(255 255 255 / 0.84);
+    backdrop-filter: blur(22px) saturate(180%);
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    border: 1px solid rgb(15 23 42 / 0.1);
+    box-shadow: 0 18px 40px -12px rgb(15 23 42 / 0.22);
+}
+
+.dark .spatial-dock {
+    background: rgb(15 23 42 / 0.82);
+    border: 1px solid rgb(255 255 255 / 0.14);
+    box-shadow: 0 20px 44px -12px rgb(0 0 0 / 0.6);
+}
+
+/* SCROLLBAR STILLERİ */
+.liquid-glass-sidebar-bg ::-webkit-scrollbar,
+.fi-main ::-webkit-scrollbar {
+    width: 6px;
+}
+
+.liquid-glass-sidebar-bg ::-webkit-scrollbar-track,
+.fi-main ::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.liquid-glass-sidebar-bg ::-webkit-scrollbar-thumb,
+.fi-main ::-webkit-scrollbar-thumb {
+    background: rgb(15 23 42 / 0.2);
+    border-radius: 3px;
+}
+
+.liquid-glass-sidebar-bg ::-webkit-scrollbar-thumb:hover,
+.fi-main ::-webkit-scrollbar-thumb:hover {
+    background: rgb(15 23 42 / 0.3);
+}
+
+.dark .liquid-glass-sidebar-bg ::-webkit-scrollbar-thumb,
+.dark .fi-main ::-webkit-scrollbar-thumb {
+    background: rgb(255 255 255 / 0.15);
+}
+
+.dark .liquid-glass-sidebar-bg ::-webkit-scrollbar-thumb:hover,
+.dark .fi-main ::-webkit-scrollbar-thumb:hover {
+    background: rgb(255 255 255 / 0.25);
+}
+
+/* REDUCED MOTION */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
 }

@@ -45,7 +45,7 @@ class CleanLunarPanelManager extends BaseLunarPanelManager
             ->path('exportdepo')
             ->brandName('ExportDepo')
             ->defaultThemeMode(ThemeMode::Dark)
-            ->topbar(true)
+            ->topbar(false)
             ->globalSearch(true)
             ->globalSearchKeyBindings(['command+k', 'ctrl+k'])
             ->viteTheme('resources/css/filament/exportdepo/theme.css', 'build_2');
