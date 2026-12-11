@@ -1,7 +1,7 @@
 {{--
     ExportDepo üst navigasyon bileşeni — masaüstünde yuvarlatılmış yüzen cam kapsül.
 
-    - Logo, tema düğmesi, üyelik alanı, istek listesi ve sepet rozetini içerir;
+    - Logo, tema düğmesi ve üyelik alanı içerir; istek listesi ve sepet mobil alt navigasyonda (mobile-dock)
       arama ikonla açılır ve ekran ortasında modal (popup) olarak belirir.
     - Masaüstü yerleşim (2 satır):
         Üst satır: logo solda, arama formu ortada (hidden md:flex), aksiyonlar sağda.
@@ -11,7 +11,7 @@
       menüsünde "Giriş Yap" ve "Üye Ol" butonları "Kayıt ol" başlığının
       altında toplanır (mobil hamburger'da da aynı başlık + buton düzeni).
     - Mobilde hamburger menü (Alpine `mobileOpen` durumu) ile açılır panel.
-    - Sepet düğmesi ve çekmece `livewire:storefront.cart-indicator` bileşenindedir;
+    - Sepet düğmesi ve çekmece `livewire:storefront.cart-indicator` bileşenindedir (mobilde mobile-dock içinde);
       açılıp kapanma `$store.cartDrawer` Alpine store'u ile yönetilir.
     - Not: panelde `backdrop-blur` KULLANILMAZ; aksi halde backdrop-filter,
       içindeki `fixed` çekmeceyi viewport yerine header'a göre konumlandırır.
@@ -26,11 +26,11 @@
 
             {{-- Logo (1. sütun) --}}
             <div class="flex items-center min-w-0 md:justify-start shrink-0">
-                <a href="{{ url('/') }}" wire:navigate aria-label="ExportDepo ana sayfa" class="group flex min-w-0 items-center gap-1.5 sm:gap-2 pl-1.5">
-                    {{-- Mobil: logo.png (64x64) — md altı --}}
-                    <img src="{{ asset('images/logo.png') }}" alt="ExportDepo" class="h-8 w-8 md:hidden object-contain" width="64" height="64" loading="lazy" />
-                    {{-- Masaüstü/Tablet: sitelogo.webp — md ve üzeri, orantılı büyüme --}}
-                    <img src="{{ asset('images/sitelogo.webp') }}" alt="" class="hidden md:block md:h-9 lg:h-10 xl:h-11 w-auto object-contain" loading="lazy" />
+                <a href="{{ url('/') }}" wire:navigate aria-label="ExportDepo ana sayfa" class="group flex min-w-0 items-center gap-1.5 sm:gap-2 pl-1.5 min-h-[44px]">
+                    {{-- Mobil: sitelogo.png — cam yüzeyde yüksek kontrast, dokunma alanı ≥44px --}}
+                    <img src="{{ asset('images/sitelogo.png') }}" alt="ExportDepo" class="h-8 sm:h-9 w-auto max-w-[148px] sm:max-w-[176px] md:hidden object-contain shrink-0" loading="lazy" />
+                    {{-- Masaüstü/Tablet: sitelogo.png — md ve üzeri, orantılı büyüme --}}
+                    <img src="{{ asset('images/sitelogo.png') }}" alt="" class="hidden md:block md:h-9 lg:h-10 xl:h-11 w-auto object-contain shrink-0" loading="lazy" />
                     <span class="sr-only">ExportDepo</span>
                 </a>
             </div>
@@ -84,9 +84,15 @@
                     </svg>
                 </button>
 
-                {{-- İstek listesi + sepet (Livewire) --}}
-                <livewire:storefront.wishlist-indicator />
-                <livewire:storefront.cart-indicator />
+                {{-- İstek listesi (sadece masaüstü) — sarmalayıcı ile hidden md:inline-flex garantisi --}}
+                <div class="hidden md:inline-flex items-center gap-2">
+                    <livewire:storefront.wishlist-indicator />
+                </div>
+
+                {{-- Sepet (sadece masaüstü, uniqueId='header') — sarmalayıcı ile hidden md:inline-flex garantisi --}}
+                <div class="hidden md:inline-flex items-center gap-2">
+                    <livewire:storefront.cart-indicator :unique-id="'header'" />
+                </div>
 
                 {{-- Üyelik: kullanıcı menüsü --}}
                 @auth

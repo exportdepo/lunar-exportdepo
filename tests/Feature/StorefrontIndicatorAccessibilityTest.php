@@ -44,18 +44,34 @@ class StorefrontIndicatorAccessibilityTest extends TestCase
     {
         $xpath = $this->parseHtml($this->get('/')->assertOk()->getContent());
 
-        $wishlist = $this->firstNode($xpath, '//a[starts-with(@aria-label, "İstek Listem")]');
-
-        $this->assertNotNull($wishlist, 'İstek listesi göstergesi bulunamadı.');
+        // İstek listesi hem header'da (masaüstü) hem de mobile-dock'ta (mobil) bulunur.
+        // Header'daki wishlist-indicator: h-11 w-11 (md:inline-flex)
+        $headerWishlist = $this->firstNode($xpath, '//header//a[starts-with(@aria-label, "İstek Listem")]');
+        $this->assertNotNull($headerWishlist, 'Header\'daki istek listesi göstergesi bulunamadı.');
         $this->assertStringContainsString(
             'h-11',
-            $wishlist->getAttribute('class'),
-            'İstek listesi göstergesi 44px yüksekliğinde olmalı (h-11).',
+            $headerWishlist->getAttribute('class'),
+            'Header istek listesi 44px yüksekliğinde olmalı (h-11).',
         );
         $this->assertStringContainsString(
             'w-11',
-            $wishlist->getAttribute('class'),
-            'İstek listesi göstergesi 44px genişliğinde olmalı (w-11).',
+            $headerWishlist->getAttribute('class'),
+            'Header istek listesi 44px genişliğinde olmalı (w-11).',
+        );
+
+        // Mobile-dock'taki MobileDockWishlist: min-h-[44px] min-w-0 (grid kolonu genişliği)
+        // Grid grid-cols-5 ile eşit genişlik; min-w-0 + truncate ile taşma yok.
+        $mobileWishlist = $this->firstNode($xpath, '//nav[@aria-label="Mobil alt navigasyon"]//a[starts-with(@aria-label, "İstek Listem")]');
+        $this->assertNotNull($mobileWishlist, 'Mobil alt navigasyondaki istek listesi göstergesi bulunamadı.');
+        $this->assertStringContainsString(
+            'min-h-[44px]',
+            $mobileWishlist->getAttribute('class'),
+            'Mobile-dock istek listesi 44px yüksekliğinde olmalı (min-h-[44px]).',
+        );
+        $this->assertStringContainsString(
+            'min-w-0',
+            $mobileWishlist->getAttribute('class'),
+            'Mobile-dock istek listesi min-w-0 ile grid koluna sığmalı.',
         );
     }
 
@@ -63,13 +79,33 @@ class StorefrontIndicatorAccessibilityTest extends TestCase
     {
         $xpath = $this->parseHtml($this->get('/')->assertOk()->getContent());
 
-        $cart = $this->firstNode($xpath, '//button[@id="cart-trigger-button"]');
-
-        $this->assertNotNull($cart, 'Sepet göstergesi bulunamadı.');
+        // Header'daki cart-indicator (uniqueId=header): min-h-[44px] min-w-[44px] (md:inline-flex)
+        $headerCart = $this->firstNode($xpath, '//header//button[@id="cart-trigger-button-header"]');
+        $this->assertNotNull($headerCart, 'Header\'daki sepet göstergesi bulunamadı.');
         $this->assertStringContainsString(
-            'h-11',
-            $cart->getAttribute('class'),
-            'Sepet göstergesi 44px yüksekliğinde olmalı (h-11).',
+            'min-h-[44px]',
+            $headerCart->getAttribute('class'),
+            'Header sepet göstergesi 44px yüksekliğinde olmalı (min-h-[44px]).',
+        );
+        $this->assertStringContainsString(
+            'min-w-[44px]',
+            $headerCart->getAttribute('class'),
+            'Header sepet göstergesi 44px genişliğinde olmalı (min-w-[44px]).',
+        );
+
+        // Mobile-dock'taki MobileDockCart: basit buton, min-h-[44px] min-w-0 (grid kolonu)
+        // Canlı bölge/popup yok; çekmece Alpine $store.cartDrawer ile yönetilir.
+        $mobileCart = $this->firstNode($xpath, '//nav[@aria-label="Mobil alt navigasyon"]//button[starts-with(@aria-label, "Sepeti aç")]');
+        $this->assertNotNull($mobileCart, 'Mobil alt navigasyondaki sepet butonu bulunamadı.');
+        $this->assertStringContainsString(
+            'min-h-[44px]',
+            $mobileCart->getAttribute('class'),
+            'Mobile-dock sepet butonu 44px yüksekliğinde olmalı (min-h-[44px]).',
+        );
+        $this->assertStringContainsString(
+            'min-w-0',
+            $mobileCart->getAttribute('class'),
+            'Mobile-dock sepet butonu min-w-0 ile grid koluna sığmalı.',
         );
     }
 
@@ -77,12 +113,14 @@ class StorefrontIndicatorAccessibilityTest extends TestCase
     {
         $xpath = $this->parseHtml($this->get('/')->assertOk()->getContent());
 
-        $regions = $xpath->query('//*[@id="cart-live-region"]');
+        // Sadece header'daki cart-indicator'ın live region'u olmalı
+        // Mobile-dock'taki MobileDockCart sade buton, live region yok (Alpine store ile)
+        $regions = $xpath->query('//*[@id="cart-live-region-header"]');
 
         $this->assertGreaterThan(
             0,
             $regions->length,
-            'Sepet göstergesinde kalıcı canlı bölge bulunmalı.',
+            'Header sepet göstergesi için kalıcı canlı bölge bulunmalı.',
         );
 
         $region = $regions->item(0);
@@ -95,13 +133,14 @@ class StorefrontIndicatorAccessibilityTest extends TestCase
     {
         $xpath = $this->parseHtml($this->get('/')->assertOk()->getContent());
 
-        $region = $this->firstNode($xpath, '//*[@id="cart-live-region"]');
+        // Sadece header live region'ı test edilir
+        $region = $this->firstNode($xpath, '//*[@id="cart-live-region-header"]');
 
-        $this->assertNotNull($region, 'Canlı bölge bulunamadı.');
+        $this->assertNotNull($region, 'Header canlı bölge bulunamadı.');
         $this->assertSame(
             '',
             trim($region->textContent),
-            'Sayfa ilk yüklendiğinde canlı bölge boş olmalı (gereksiz duyuru yapılmamalı).',
+            'Sayfa ilk yüklendiğinde header canlı bölge boş olmalı (gereksiz duyuru yapılmamalı).',
         );
     }
 
@@ -113,9 +152,10 @@ class StorefrontIndicatorAccessibilityTest extends TestCase
         CartSession::setChannel($variant->product->channels()->where('handle', 'web')->first());
 
         // Bileşen boş sepetle başlar: ilk yüklemede duyuru yapılmaz.
-        $component = Livewire::test(CartIndicator::class);
+        // uniqueId='header' ile test et (varsayılan)
+        $component = Livewire::test(CartIndicator::class, ['uniqueId' => 'header']);
 
-        $before = $this->firstNode($this->parseHtml($component->html()), '//*[@id="cart-live-region"]');
+        $before = $this->firstNode($this->parseHtml($component->html()), '//*[@id="cart-live-region-header"]');
 
         $this->assertNotNull($before, 'Canlı bölge bulunamadı.');
         $this->assertSame(
@@ -129,7 +169,7 @@ class StorefrontIndicatorAccessibilityTest extends TestCase
 
         $xpath = $this->parseHtml($component->call('refreshCart')->html());
 
-        $region = $this->firstNode($xpath, '//*[@id="cart-live-region"]');
+        $region = $this->firstNode($xpath, '//*[@id="cart-live-region-header"]');
 
         $this->assertNotNull($region, 'Canlı bölge bulunamadı.');
         $this->assertStringContainsString(
@@ -146,7 +186,7 @@ class StorefrontIndicatorAccessibilityTest extends TestCase
 
         CartSession::setChannel($variant->product->channels()->where('handle', 'web')->first());
 
-        $component = Livewire::test(CartIndicator::class);
+        $component = Livewire::test(CartIndicator::class, ['uniqueId' => 'header']);
 
         CartSession::manager()->add($variant, 2);
 
@@ -165,9 +205,10 @@ class StorefrontIndicatorAccessibilityTest extends TestCase
 
         $xpath = $this->parseHtml($this->get('/')->assertOk()->getContent());
 
-        $cart = $this->firstNode($xpath, '//button[@id="cart-trigger-button"]');
+        // Header'daki cart-indicator
+        $cart = $this->firstNode($xpath, '//header//button[@id="cart-trigger-button-header"]');
 
-        $this->assertNotNull($cart, 'Sepet göstergesi bulunamadı.');
+        $this->assertNotNull($cart, 'Header\'daki sepet göstergesi bulunamadı.');
 
         // Rozet üzerindeki sayı `aria-label` ile gizlenir; ekran okuyucu
         // kullanıcısına sayıyı ancak erişilebilir adda iletebiliriz.
@@ -193,9 +234,10 @@ class StorefrontIndicatorAccessibilityTest extends TestCase
 
         $xpath = $this->parseHtml($this->get('/')->assertOk()->getContent());
 
-        $wishlist = $this->firstNode($xpath, '//a[starts-with(@aria-label, "İstek Listem")]');
+        // Header'daki wishlist-indicator
+        $wishlist = $this->firstNode($xpath, '//header//a[starts-with(@aria-label, "İstek Listem")]');
 
-        $this->assertNotNull($wishlist, 'İstek listesi göstergesi bulunamadı.');
+        $this->assertNotNull($wishlist, 'Header\'daki istek listesi göstergesi bulunamadı.');
 
         $label = (string) $wishlist->getAttribute('aria-label');
 
@@ -219,7 +261,7 @@ class StorefrontIndicatorAccessibilityTest extends TestCase
         CartSession::setChannel($variant->product->channels()->where('handle', 'web')->first());
         CartSession::manager()->add($variant, 2);
 
-        $component = Livewire::test(CartIndicator::class);
+        $component = Livewire::test(CartIndicator::class, ['uniqueId' => 'header']);
 
         $this->assertSame(2, $component->get('count'), 'Sepette iki ürün olmalı.');
 
@@ -234,11 +276,11 @@ class StorefrontIndicatorAccessibilityTest extends TestCase
             0,
             $component->get('count'),
             'Sepet kaybolduğunda gösterge sayısı sıfırlanmalı; aksi halde erişilebilir '
-                .'adda var olmayan ürünler bildirilir.',
+            .'adda var olmayan ürünler bildirilir.',
         );
         $this->assertSame([], $component->get('lines'), 'Sepet satırları temizlenmeli.');
 
-        $cart = $this->firstNode($this->parseHtml($component->html()), '//button[@id="cart-trigger-button"]');
+        $cart = $this->firstNode($this->parseHtml($component->html()), '//button[@id="cart-trigger-button-header"]');
 
         $this->assertNotNull($cart, 'Sepet göstergesi bulunamadı.');
         $this->assertSame(

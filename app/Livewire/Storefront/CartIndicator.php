@@ -20,6 +20,12 @@ class CartIndicator extends Component
     public int $taxTotal = 0;
 
     /**
+     * Benzersiz kimlik: aynı sayfada birden fazla CartIndicator örneği
+     * (ör. header + mobile-dock) olursa ID çakışmasını önler.
+     */
+    public string $uniqueId = 'header';
+
+    /**
      * Sepet ürün sayısı değiştiğinde ekran okuyucuya duyurulacak metin.
      *
      * `null` → henüz duyuru yok. Bölge ilk yüklemede boş başlar; yalnızca
@@ -28,8 +34,9 @@ class CartIndicator extends Component
      */
     public ?string $cartAnnouncement = null;
 
-    public function mount(): void
+    public function mount(string $uniqueId = 'header'): void
     {
+        $this->uniqueId = $uniqueId;
         $this->refreshCart();
 
         // İlk yüklemede duyuru yapılmaz: sepetteki ürün sayısı bir

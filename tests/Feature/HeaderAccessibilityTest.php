@@ -142,12 +142,13 @@ class HeaderAccessibilityTest extends TestCase
     {
         $xpath = $this->parseHtml($this->get('/')->assertOk()->getContent());
 
-        // 44px = 2.75rem = Tailwind `h-11 w-11`.
+        // 44px = 2.75rem = Tailwind `h-11 w-11` (veya `min-h-[44px] min-w-[44px]`).
         // Arama kutusu artık geniş bir input alanı olduğu için ikon-buton testinden çıkarılmıştır.
         foreach ([
             '//button[@id="mobile-menu-trigger"]' => ['h-11', 'w-11', 'Hamburger menü düğmesi'],
             self::THEME_BUTTON => ['h-11', 'w-11', 'Tema düğmesi'],
             '//button[@aria-controls="guest-auth-dropdown"]' => ['h-11', null, 'Misafir menü düğmesi'],
+            '//button[@id="cart-trigger-button-header"]' => ['min-h-[44px]', 'min-w-[44px]', 'Sepet göstergesi (header)'],
         ] as $query => [$height, $width, $label]) {
             $button = $this->firstNode($xpath, $query);
 
@@ -229,19 +230,19 @@ class HeaderAccessibilityTest extends TestCase
             };
         }
 
-        // Beklenen sıra (yeni 2 satırlı layout): logo → masaüstü arama submit butonu → mobil arama tetikleyici → tema →
+        // Beklenen sıra (masaüstü): logo → masaüstü arama submit butonu → mobil arama tetikleyici → tema →
         // istek listesi → sepet → kullanıcı menüsü → mobil menü.
+        // İstek listesi ve sepet artık masaüstünde (md:inline-flex) tekrar header'da görünür.
+        // Mobilde (md:hidden) gizli olurlar, mobil-dock'ta yer alırlar.
         // Masaüstü arama formu: <input type="search"> (tabindex yok, odaklanmaz) + submit butonu (büyüteç ikonlu, aria-label="Ara").
         // Mobil arama tetikleyici (mobile-search-trigger) masaüstünde lg:hidden, mobilde görünür.
-        // Not: Test ortamında Livewire bileşenleri (wishlist, cart) render ediliyorsa
-        // "İstek Listem" ve "cart-trigger-button" de sekme sırasında görünür.
         $expected = [
             'ExportDepo ana sayfa',
             'Ara',                              // masaüstü arama submit butonu
             'mobile-search-trigger',            // mobil arama tetikleyici
             'tema',
-            'İstek Listem',
-            'cart-trigger-button',
+            'İstek Listem',                     // wishlist-indicator (md:inline-flex)
+            'cart-trigger-button-header',       // cart-indicator uniqueId=header (md:inline-flex)
             'Giriş ve üyelik seçenekleri',
             'mobile-menu-trigger',
         ];
@@ -260,7 +261,8 @@ class HeaderAccessibilityTest extends TestCase
     {
         $hidden = [
             'cart-drawer',
-            'header-cart-popup',
+            'header-cart-popup-header',
+            'header-cart-popup-mobile',
             'guest-auth-dropdown',
             'user-dropdown',
         ];

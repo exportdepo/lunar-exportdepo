@@ -116,6 +116,11 @@
     {{-- Mobil alt navigasyon (dock) — yalnızca mobilde görünür --}}
     <x-mobile-dock />
 
+    {{-- Sepet çekmecesi (her zaman render edilir; header + mobile-dock tetikler)
+         Livewire CartDrawer bileşeni: satırlar, toplamlar, başlık (Sepetim (N ürün))
+         `cart-updated` olayında otomatik yenilenir. --}}
+    <livewire:storefront.cart-drawer />
+
     @livewireScripts
 </body>
 </html>

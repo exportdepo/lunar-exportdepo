@@ -75,9 +75,10 @@ class StorefrontCartAccessibilityTest extends TestCase
         // Odak sarmalayıcısına girince kart açılır; karttan çıkınca kapanır.
         // Bu "focusout sonra focusin" iptali, kartın sarmalayıcının İÇİNDE
         // olmasına bağlıdır. Kart dışarı taşınırsa bu sözleşme bozulur.
+        // Header'daki cart-indicator (uniqueId=header) kullanıyor.
         $this->assertSame(
             1,
-            $this->countNodes($xpath, '//*[@data-a11y-focusin][.//*[@id="header-cart-popup"]]'),
+            $this->countNodes($xpath, '//*[@data-a11y-focusin][.//*[@id="header-cart-popup-header"]]'),
             'Önizleme kartı, odak işleyicilerinin bulunduğu sarmalayıcının içinde olmalı.',
         );
     }
