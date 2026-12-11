@@ -104,6 +104,7 @@
                         <span class="text-sm font-semibold text-slate-900 dark:text-white">{{ number_format($line['total'] / 100, 2, ',', '.') }} ₺</span>
                         <button type="button"
                                 wire:click="removeLine({{ $line['id'] }})"
+                                wire:loading.attr="disabled"
                                 wire:key="cart-popup-remove-{{ $line['id'] }}"
                                 title="Ürünü kaldır"
                                 aria-label="{{ $line['name'] }} ürününü kaldır"

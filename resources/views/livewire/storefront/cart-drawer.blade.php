@@ -104,6 +104,7 @@
                                     </span>
                                     <button type="button"
                                             wire:click="removeLine({{ $line['id'] }})"
+                                            wire:loading.attr="disabled"
                                             wire:key="cart-drawer-remove-{{ $line['id'] }}"
                                             title="Ürünü kaldır"
                                             aria-label="{{ $line['name'] }} ürününü kaldır"

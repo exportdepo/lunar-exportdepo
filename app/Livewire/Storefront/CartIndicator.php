@@ -45,9 +45,18 @@ class CartIndicator extends Component
     }
 
     #[On('cart-updated')]
-    public function refreshCart(): void
+    public function refreshCart(?int $count = null): void
     {
         $previousCount = $this->count;
+
+        // Eğer count parametresi geldiyse, veritabanı sorgusu yapmadan doğrudan kullan
+        if ($count !== null) {
+            $this->count = $count;
+            $this->title = $count > 0 ? "Sepetim ({$count} ürün)" : 'Sepetim';
+            $this->announceCountChange($previousCount);
+
+            return;
+        }
 
         $cart = CartSession::current();
 

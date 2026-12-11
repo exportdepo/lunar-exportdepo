@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Livewire\Storefront\CartDrawer;
 use App\Livewire\Storefront\WishlistPage;
 use App\Support\WishlistManager;
 use DOMDocument;
@@ -342,6 +343,30 @@ class StorefrontCartAccessibilityTest extends TestCase
         $node = $nodes->item(0);
 
         return $node instanceof DOMElement ? $node : null;
+    }
+
+    public function test_cart_drawer_remove_line_with_invalid_line_id_does_not_throw(): void
+    {
+        $product = $this->publishedProductWithVariant(stock: 5);
+        $variant = $product->variants->first();
+
+        CartSession::setChannel($variant->product->channels()->where('handle', 'web')->first());
+        CartSession::manager()->add($variant, 1);
+
+        $component = Livewire::test(CartDrawer::class);
+
+        // Geçerli bir lineId ile silme işlemi başarılı olmalı
+        $validLineId = (int) CartSession::current()->lines->first()->id;
+        $component->call('removeLine', $validLineId)
+            ->assertHasNoErrors();
+
+        // Aynı lineId ile tekrar çağrıldığında (zaten silinmiş) hata fırlatmamalı
+        $component->call('removeLine', $validLineId)
+            ->assertHasNoErrors();
+
+        // Var olmayan bir lineId ile çağrıldığında da hata fırlatmamalı
+        $component->call('removeLine', 999999)
+            ->assertHasNoErrors();
     }
 
     private function countNodes(DOMXPath $xpath, string $query): int

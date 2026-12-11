@@ -99,9 +99,20 @@ class CartDrawer extends Component
             return;
         }
 
+        // Satır bu sepete ait mi kontrol et (CartLineIdMismatchException önleme)
+        $lineExists = $cart->lines()->whereKey($lineId)->exists();
+
+        if (! $lineExists) {
+            // Satır zaten silinmiş veya başka bir sepete ait; sessizce yenile
+            $this->refreshCart();
+            $this->dispatch('cart-updated', count: $this->count);
+
+            return;
+        }
+
         $cart->remove($lineId);
         $this->refreshCart();
-        $this->dispatch('cart-updated');
+        $this->dispatch('cart-updated', count: $this->count);
     }
 
     /**

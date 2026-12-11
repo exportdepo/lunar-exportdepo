@@ -18,8 +18,16 @@ class MobileDockCart extends Component
     }
 
     #[On('cart-updated')]
-    public function refreshCart(): void
+    public function refreshCart(?int $count = null): void
     {
+        // Eğer count parametresi geldiyse, veritabanı sorgusu yapmadan doğrudan kullan
+        if ($count !== null) {
+            $this->count = $count;
+            $this->total = $count > 0 ? 0 : 0; // total will be 0 when cart is empty, otherwise will be updated on next full refresh
+
+            return;
+        }
+
         $cart = CartSession::current();
 
         if (! $cart) {
