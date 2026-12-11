@@ -2,7 +2,7 @@
     Mobil alt navigasyon (dock) — yalnızca md:hidden görünür.
     Ana Sayfa, Ürünler, Sepet, Hesabım bağlantılarını içerir.
 --}}
-<div class="fixed bottom-0 left-0 right-0 z-50 md:hidden" aria-hidden="false">
+<div class="fixed bottom-0 left-0 right-0 z-40 md:hidden" aria-hidden="false">
     <nav aria-label="Mobil alt navigasyon" class="mx-auto max-w-7xl px-4 pb-3">
         <div class="liquid-glass flex items-center justify-around gap-1 rounded-full px-3 py-1.5">
             <a href="{{ url('/') }}"

@@ -7,7 +7,7 @@
     üzerinden Phase 2 ürün kartlarıyla çizilir.
     Mobilde filtreler Alpine paneliyle açılır/kapanır.
 --}}
-<div>
+<div x-data="{ mobileFiltersOpen: false, mobileSortOpen: false }" @keydown.escape.window="mobileFiltersOpen = false; mobileSortOpen = false">
     {{-- Koleksiyon başlık şeridi --}}
     <section>
         <div class="anim-fade-up mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
@@ -53,52 +53,36 @@
         </div>
     </section>
 
-    <div class="stagger-in mx-auto max-w-7xl px-4 pt-10 pb-4 sm:py-10 sm:px-6 lg:px-8" x-data="{ mobileFiltersOpen: false }" @keydown.escape.window="mobileFiltersOpen = false">
-        {{-- Mobil filtre düğmesi --}}
-        <div class="mb-4 lg:hidden">
-            <button type="button"
-                    @click="mobileFiltersOpen = !mobileFiltersOpen"
-                    :aria-expanded="mobileFiltersOpen"
-                    aria-controls="plp-filters"
-                    class="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg liquid-glass px-4 text-sm font-semibold text-slate-700 dark:text-slate-200 shadow-sm transition-colors hover:bg-slate-100 dark:hover:bg-slate-800 motion-fast active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
-                </svg>
-                Filtreler
-                @php
-                    $activeOptionFilterCount = 0;
-                    foreach ($optionFilters as $activeValues) {
-                        foreach ((array) $activeValues as $activeChecked) {
-                            if ($activeChecked !== false && $activeChecked !== null && $activeChecked !== '') {
-                                $activeOptionFilterCount++;
-                            }
-                        }
-                    }
-                    $activeBrandFilterCount = 0;
-                    foreach ($brandFilters as $activeChecked) {
-                        if ($activeChecked !== false && $activeChecked !== null && $activeChecked !== '') {
-                            $activeBrandFilterCount++;
-                        }
-                    }
-                    $activeTagFilterCount = 0;
-                    foreach ($tagFilters as $activeChecked) {
-                        if ($activeChecked !== false && $activeChecked !== null && $activeChecked !== '') {
-                            $activeTagFilterCount++;
-                        }
-                    }
-                    $activeFilterCount = (int) filled($searchTerm) + (int) (bool) $selectedCategoryId + $activeBrandFilterCount + $activeTagFilterCount + $activeOptionFilterCount + count(array_filter($attributeFilters));
-                @endphp
-                @if ($activeFilterCount > 0)
-                    <span class="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-white px-1.5 text-xs font-bold text-indigo-700 shadow-md ring-1 ring-indigo-300 dark:text-indigo-400">{{ $activeFilterCount }}</span>
-                @endif
-            </button>
-        </div>
+    {{-- Aktif filtre sayısını hesapla (başlık satırında rozet için) --}}
+    @php
+        $activeOptionFilterCount = 0;
+        foreach ($optionFilters as $activeValues) {
+            foreach ((array) $activeValues as $activeChecked) {
+                if ($activeChecked !== false && $activeChecked !== null && $activeChecked !== '') {
+                    $activeOptionFilterCount++;
+                }
+            }
+        }
+        $activeBrandFilterCount = 0;
+        foreach ($brandFilters as $activeChecked) {
+            if ($activeChecked !== false && $activeChecked !== null && $activeChecked !== '') {
+                $activeBrandFilterCount++;
+            }
+        }
+        $activeTagFilterCount = 0;
+        foreach ($tagFilters as $activeChecked) {
+            if ($activeChecked !== false && $activeChecked !== null && $activeChecked !== '') {
+                $activeTagFilterCount++;
+            }
+        }
+        $activeFilterCount = (int) filled($searchTerm) + (int) (bool) $selectedCategoryId + $activeBrandFilterCount + $activeTagFilterCount + $activeOptionFilterCount + count(array_filter($attributeFilters));
+    @endphp
+
+    <div class="stagger-in mx-auto max-w-7xl px-4 pt-10 pb-4 sm:py-10 sm:px-6 lg:px-8">
 
         <div class="grid gap-8 lg:grid-cols-[15rem_minmax(0,1fr)]">
-            {{-- Sol: filtre sütunu --}}
-            <aside id="plp-filters" x-cloak
-                   :class="mobileFiltersOpen ? 'block' : 'hidden lg:block'"
-                   class="lg:sticky lg:top-24 lg:self-start">
+            {{-- Sol: filtre sütunu (sadece masaüstü) --}}
+            <aside id="plp-filters" class="hidden lg:block lg:sticky lg:top-32 lg:self-start">
                 <div class="liquid-glass-card p-5">
                     <div class="mb-4 flex items-center justify-between">
                         <h2 class="font-bold text-slate-900 dark:text-white text-optical-base">Filtreler</h2>
@@ -235,12 +219,48 @@
 
             {{-- Sağ: sonuçlar --}}
             <div class="min-w-0">
-                <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
+                {{-- Başlık satırı: Koleksiyon ürünleri + sayısı + mobil ikon butonlar + masaüstü sıralama --}}
+                <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
                     <div>
                         <h2 class="text-2xl font-bold text-slate-900 dark:text-white text-optical-base">{{ $collection['name'] }} ürünleri</h2>
                         <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">{{ count($products) }} ürün listeleniyor</p>
                     </div>
-                    <div>
+
+                    {{-- Mobil: Filtreler ve Sıralama ikon butonları --}}
+                    <div class="ml-auto flex shrink-0 items-center gap-2 lg:hidden">
+                        {{-- Filtreler İkon Butonu --}}
+                        <button type="button"
+                                @click="mobileFiltersOpen = true; mobileSortOpen = false"
+                                :aria-expanded="mobileFiltersOpen"
+                                aria-controls="plp-filters-modal"
+                                aria-label="Filtreler"
+                                class="relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl liquid-glass text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                            </svg>
+                            @if ($activeFilterCount > 0)
+                                <span class="absolute -top-1 -right-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-indigo-600 px-1.5 text-xs font-bold text-white">{{ $activeFilterCount }}</span>
+                            @endif
+                        </button>
+
+                        {{-- Sıralama İkon Butonu --}}
+                        <button type="button"
+                                @click="mobileSortOpen = true; mobileFiltersOpen = false"
+                                :aria-expanded="mobileSortOpen"
+                                aria-controls="plp-sort-modal"
+                                aria-label="Sıralama"
+                                class="relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl liquid-glass text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
+                            </svg>
+                            @if ($sortBy !== 'default')
+                                <span class="absolute -top-1 -right-1 h-2 w-2 rounded-full bg-indigo-600"></span>
+                            @endif
+                        </button>
+                    </div>
+
+                    {{-- Masaüstü: Sıralama select --}}
+                    <div class="hidden lg:block">
                         <label for="plp-sort" class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Sıralama</label>
                         <select id="plp-sort"
                                 wire:model.live="sortBy"
@@ -347,4 +367,233 @@
             </div>
         </div>
     </div>
+
+    {{-- Filtreler Modalı (Mobil) --}}
+    <template x-teleport="body">
+        <div id="plp-filters-modal"
+             x-show="mobileFiltersOpen"
+             x-cloak
+             x-transition.opacity
+             @click.self="mobileFiltersOpen = false"
+             role="dialog"
+             aria-modal="true"
+             aria-label="Filtreler"
+             class="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/60 px-4 pb-4 lg:hidden">
+            <div x-show="mobileFiltersOpen"
+                 x-cloak
+                 x-transition
+                 @click.stop
+                 class="w-full max-w-lg max-h-[85dvh] liquid-glass-card rounded-3xl border border-white/70 bg-white/95 dark:border-white/15 dark:bg-slate-900/95 shadow-2xl backdrop-blur-2xl flex flex-col">
+                {{-- Modal Header --}}
+                <div class="flex items-center justify-between p-4 border-b border-slate-200/70 dark:border-white/10">
+                    <h3 class="text-lg font-bold text-slate-900 dark:text-white">Filtreler</h3>
+                    <div class="flex items-center gap-2">
+                        @if ($activeFilterCount > 0)
+                            <button type="button"
+                                    wire:click="clearFilters"
+                                    @click="mobileFiltersOpen = false"
+                                    class="text-xs font-semibold text-indigo-600 transition-colors hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300 motion-fast active:scale-95 inline-flex">
+                                Temizle
+                            </button>
+                        @endif
+                        <button type="button"
+                                @click="mobileFiltersOpen = false"
+                                aria-label="Filtreleri kapat"
+                                class="inline-flex h-10 w-10 items-center justify-center rounded-xl text-slate-500 transition-colors hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                {{-- Modal Body: Filtre kontrolleri --}}
+                <div class="flex-1 overflow-y-auto p-4 space-y-5 max-h-[70dvh]">
+                    {{-- Arama --}}
+                    <div>
+                        <div class="relative">
+                            <input id="plp-search-mobile"
+                                   type="text"
+                                   wire:model.live.debounce.300ms="searchTerm"
+                                   placeholder="Ürün ara..."
+                                   aria-label="Ürün ara"
+                                   class="block w-full rounded-lg border border-slate-300 bg-white py-2.5 pl-10 pr-4 text-sm text-slate-900 shadow-sm transition-colors placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-indigo-400" />
+                            <svg xmlns="http://www.w3.org/2000/svg" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+                            </svg>
+                        </div>
+                    </div>
+
+                    {{-- Marka --}}
+                    @if (!empty($brands))
+                        <details class="group rounded-lg border border-slate-200 dark:border-slate-700">
+                            <summary class="flex cursor-pointer select-none items-center justify-between rounded-lg px-3 py-2.5 text-sm font-bold text-slate-900 transition-colors hover:text-indigo-600 dark:text-white dark:hover:text-indigo-400 [&::-webkit-details-marker]:hidden">
+                                <h3 class="text-optical-sm">Marka</h3>
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0 text-slate-400 transition-transform group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </summary>
+                            <div class="space-y-2 border-t border-slate-200 px-3 py-3 dark:border-slate-700">
+                                @foreach ($brands as $brand)
+                                    <label for="plp-brand-mobile-{{ $brand['key'] }}" class="flex cursor-pointer items-center gap-2.5 rounded-lg px-1 py-0.5 text-sm text-slate-700 transition-colors hover:text-indigo-600 dark:text-slate-300 dark:hover:text-indigo-400">
+                                        <input type="checkbox"
+                                               id="plp-brand-mobile-{{ $brand['key'] }}"
+                                               wire:model.live="brandFilters.{{ $brand['key'] }}"
+                                               class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 dark:border-slate-500 dark:bg-slate-800" />
+                                        <span>{{ $brand['name'] }}</span>
+                                    </label>
+                                @endforeach
+                            </div>
+                        </details>
+                    @endif
+
+                    {{-- Kategori --}}
+                    @if (!empty($categories))
+                        <div>
+                            <label for="plp-category-mobile" class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Kategori</label>
+                            <select id="plp-category-mobile"
+                                    wire:model.live="selectedCategoryId"
+                                    class="block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-sm transition-colors focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-indigo-400">
+                                <option value="">Tüm Kategoriler</option>
+                                @foreach ($categories as $category)
+                                    <option value="{{ $category['id'] }}">{{ $category['name'] }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    @endif
+
+                    {{-- Etiketler --}}
+                    @if (!empty($tags))
+                        <details class="group rounded-lg border border-slate-200 dark:border-slate-700">
+                            <summary class="flex cursor-pointer select-none items-center justify-between rounded-lg px-3 py-2.5 text-sm font-bold text-slate-900 transition-colors hover:text-indigo-600 dark:text-white dark:hover:text-indigo-400 [&::-webkit-details-marker]:hidden">
+                                <h3 class="text-optical-sm">Etiketler</h3>
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0 text-slate-400 transition-transform group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </summary>
+                            <div class="space-y-2 border-t border-slate-200 px-3 py-3 dark:border-slate-700">
+                                @foreach ($tags as $tag)
+                                    <label for="plp-tag-mobile-{{ $tag['key'] }}" class="flex cursor-pointer items-center gap-2.5 rounded-lg px-1 py-0.5 text-sm text-slate-700 transition-colors hover:text-indigo-600 dark:text-slate-300 dark:hover:text-indigo-400">
+                                        <input type="checkbox"
+                                               id="plp-tag-mobile-{{ $tag['key'] }}"
+                                               wire:model.live="tagFilters.{{ $tag['key'] }}"
+                                               class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 dark:border-slate-500 dark:bg-slate-800" />
+                                        <span>{{ $tag['value'] }}</span>
+                                    </label>
+                                @endforeach
+                            </div>
+                        </details>
+                    @endif
+
+                    {{-- Varyant seçenekleri --}}
+                    @foreach ($options as $option)
+                        <details class="group rounded-lg border border-slate-200 dark:border-slate-700">
+                            <summary class="flex cursor-pointer select-none items-center justify-between rounded-lg px-3 py-2.5 text-sm font-bold text-slate-900 transition-colors hover:text-indigo-600 dark:text-white dark:hover:text-indigo-400 [&::-webkit-details-marker]:hidden">
+                                <h3 class="text-optical-sm">{{ $option['name'] }}</h3>
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0 text-slate-400 transition-transform group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </summary>
+                            <div class="space-y-2 border-t border-slate-200 px-3 py-3 dark:border-slate-700">
+                                @foreach ($option['values'] as $value)
+                                    <label for="plp-option-mobile-{{ $option['key'] }}-{{ $value['key'] }}"
+                                           class="flex cursor-pointer items-center gap-2.5 rounded-lg px-1 py-0.5 text-sm text-slate-700 transition-colors hover:text-indigo-600 dark:text-slate-300 dark:hover:text-indigo-400">
+                                        <input type="checkbox"
+                                               id="plp-option-mobile-{{ $option['key'] }}-{{ $value['key'] }}"
+                                               wire:model.live="optionFilters.{{ $option['key'] }}.{{ $value['key'] }}"
+                                               class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 dark:border-slate-500 dark:bg-slate-800" />
+                                        <span>{{ $value['label'] }}</span>
+                                    </label>
+                                @endforeach
+                            </div>
+                        </details>
+                    @endforeach
+
+                    {{-- Filterable ürün öznitelikleri --}}
+                    @if (!empty($attributeFilterOptions))
+                        <div>
+                            <h3 class="mb-1.5 text-sm font-medium text-slate-700 dark:text-slate-300 text-optical-sm">Öznitelikler</h3>
+                            @foreach ($attributeFilterOptions as $attributeOption)
+                                <label for="plp-attr-mobile-{{ $attributeOption['handle'] }}" class="mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-400">{{ $attributeOption['name'] }}</label>
+                                <select id="plp-attr-mobile-{{ $attributeOption['handle'] }}"
+                                        wire:model.live="attributeFilters.{{ $attributeOption['handle'] }}"
+                                        class="mb-3 block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-sm transition-colors focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 last:mb-0 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-indigo-400">
+                                    <option value="">Tümü</option>
+                                    @foreach ($attributeOption['values'] as $attributeValue)
+                                        <option value="{{ $attributeValue }}">{{ $attributeValue }}</option>
+                                    @endforeach
+                                </select>
+                            @endforeach
+                        </div>
+                    @endif
+                </div>
+
+                {{-- Modal Footer: Sonuçları Göster --}}
+                <div class="p-4 border-t border-slate-200/70 dark:border-white/10">
+                    <button type="button"
+                            @click="mobileFiltersOpen = false"
+                            class="block w-full rounded-xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950 active:scale-95">
+                        Sonuçları Göster
+                    </button>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    {{-- Sıralama Modalı (Mobil) --}}
+    <template x-teleport="body">
+        <div id="plp-sort-modal"
+             x-show="mobileSortOpen"
+             x-cloak
+             x-transition.opacity
+             @click.self="mobileSortOpen = false"
+             role="dialog"
+             aria-modal="true"
+             aria-label="Sıralama"
+             class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 px-4 lg:hidden">
+            <div x-show="mobileSortOpen"
+                 x-cloak
+                 x-transition
+                 @click.stop
+                 class="w-full max-w-lg liquid-glass-card rounded-3xl border border-white/70 bg-white/95 dark:border-white/15 dark:bg-slate-900/95 shadow-2xl backdrop-blur-2xl">
+                {{-- Modal Header --}}
+                <div class="flex items-center justify-between p-4 border-b border-slate-200/70 dark:border-white/10">
+                    <h3 class="text-lg font-bold text-slate-900 dark:text-white">Sıralama</h3>
+                    <button type="button"
+                            @click="mobileSortOpen = false"
+                            aria-label="Sıralamayı kapat"
+                            class="inline-flex h-10 w-10 items-center justify-center rounded-xl text-slate-500 transition-colors hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+
+                {{-- Modal Body: Sıralama seçenekleri --}}
+                <div class="p-4 space-y-1">
+                    @php
+                        $sortOptions = [
+                            'default' => 'Önerilen sıralama',
+                            'newest' => 'En yeni',
+                            'price_asc' => 'Fiyat: düşükten yükseğe',
+                            'price_desc' => 'Fiyat: yüksekten düşüğe',
+                        ];
+                    @endphp
+                    @foreach ($sortOptions as $value => $label)
+                        <button type="button"
+                                wire:click="$set('sortBy', '{{ $value }}')"
+                                @click="mobileSortOpen = false"
+                                class="w-full min-h-11 flex items-center justify-between px-4 py-3 rounded-xl text-left text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800 {{ $sortBy === $value ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300' : '' }}">
+                            <span>{{ $label }}</span>
+                            @if ($sortBy === $value)
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0 text-indigo-600 dark:text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                </svg>
+                            @endif
+                        </button>
+                    @endforeach
+                </div>
+            </div>
+        </div>
+    </template>
 </div>
