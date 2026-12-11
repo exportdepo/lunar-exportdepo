@@ -120,7 +120,7 @@
                         {{-- Logo ve Slogan --}}
                         <div>
                             <a href="{{ url('/') }}" wire:navigate aria-label="ExportDepo ana sayfa" class="flex items-center gap-3 group">
-                                <img src="{{ asset('images/sitelogo.webp') }}" alt="ExportDepo" class="h-10 w-auto object-contain shrink-0" loading="lazy" />
+                                <img src="{{ asset('images/sitelogo.png') }}" alt="ExportDepo" class="h-8 sm:h-9 w-auto max-w-[160px] object-contain shrink-0" loading="lazy" />
                                 <span class="sr-only">ExportDepo</span>
                             </a>
                             <p class="mt-3 text-sm text-slate-500 dark:text-slate-400 leading-relaxed">Teknoloji ve E-Ticarette Güvenilir Çözüm Ortağınız</p>
