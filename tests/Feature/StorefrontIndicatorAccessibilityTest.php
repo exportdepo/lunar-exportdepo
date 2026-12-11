@@ -59,7 +59,8 @@ class StorefrontIndicatorAccessibilityTest extends TestCase
             'Header istek listesi 44px genişliğinde olmalı (w-11).',
         );
 
-        // Mobile-dock'taki MobileDockWishlist: min-h-[44px] min-w-[44px] (md:hidden)
+        // Mobile-dock'taki MobileDockWishlist: min-h-[44px] min-w-0 (grid kolonu genişliği)
+        // Grid grid-cols-5 ile eşit genişlik; min-w-0 + truncate ile taşma yok.
         $mobileWishlist = $this->firstNode($xpath, '//nav[@aria-label="Mobil alt navigasyon"]//a[starts-with(@aria-label, "İstek Listem")]');
         $this->assertNotNull($mobileWishlist, 'Mobil alt navigasyondaki istek listesi göstergesi bulunamadı.');
         $this->assertStringContainsString(
@@ -68,9 +69,9 @@ class StorefrontIndicatorAccessibilityTest extends TestCase
             'Mobile-dock istek listesi 44px yüksekliğinde olmalı (min-h-[44px]).',
         );
         $this->assertStringContainsString(
-            'min-w-[44px]',
+            'min-w-0',
             $mobileWishlist->getAttribute('class'),
-            'Mobile-dock istek listesi 44px genişliğinde olmalı (min-w-[44px]).',
+            'Mobile-dock istek listesi min-w-0 ile grid koluna sığmalı.',
         );
     }
 
@@ -92,18 +93,19 @@ class StorefrontIndicatorAccessibilityTest extends TestCase
             'Header sepet göstergesi 44px genişliğinde olmalı (min-w-[44px]).',
         );
 
-        // Mobile-dock'taki cart-indicator (uniqueId=mobile): min-h-[44px] min-w-[44px] (md:hidden)
-        $mobileCart = $this->firstNode($xpath, '//nav[@aria-label="Mobil alt navigasyon"]//button[@id="cart-trigger-button-mobile"]');
-        $this->assertNotNull($mobileCart, 'Mobil alt navigasyondaki sepet göstergesi bulunamadı.');
+        // Mobile-dock'taki MobileDockCart: basit buton, min-h-[44px] min-w-0 (grid kolonu)
+        // Canlı bölge/popup yok; çekmece Alpine $store.cartDrawer ile yönetilir.
+        $mobileCart = $this->firstNode($xpath, '//nav[@aria-label="Mobil alt navigasyon"]//button[starts-with(@aria-label, "Sepeti aç")]');
+        $this->assertNotNull($mobileCart, 'Mobil alt navigasyondaki sepet butonu bulunamadı.');
         $this->assertStringContainsString(
             'min-h-[44px]',
             $mobileCart->getAttribute('class'),
-            'Mobile-dock sepet göstergesi 44px yüksekliğinde olmalı (min-h-[44px]).',
+            'Mobile-dock sepet butonu 44px yüksekliğinde olmalı (min-h-[44px]).',
         );
         $this->assertStringContainsString(
-            'min-w-[44px]',
+            'min-w-0',
             $mobileCart->getAttribute('class'),
-            'Mobile-dock sepet göstergesi 44px genişliğinde olmalı (min-w-[44px]).',
+            'Mobile-dock sepet butonu min-w-0 ile grid koluna sığmalı.',
         );
     }
 
@@ -111,37 +113,35 @@ class StorefrontIndicatorAccessibilityTest extends TestCase
     {
         $xpath = $this->parseHtml($this->get('/')->assertOk()->getContent());
 
-        // Her iki cart-indicator'ın da kendi live region'u olmalı
-        foreach (['header', 'mobile'] as $id) {
-            $regions = $xpath->query('//*[@id="cart-live-region-'.$id.'"]');
+        // Sadece header'daki cart-indicator'ın live region'u olmalı
+        // Mobile-dock'taki MobileDockCart sade buton, live region yok (Alpine store ile)
+        $regions = $xpath->query('//*[@id="cart-live-region-header"]');
 
-            $this->assertGreaterThan(
-                0,
-                $regions->length,
-                "Sepet göstergesi ($id) için kalıcı canlı bölge bulunmalı.",
-            );
+        $this->assertGreaterThan(
+            0,
+            $regions->length,
+            'Header sepet göstergesi için kalıcı canlı bölge bulunmalı.',
+        );
 
-            $region = $regions->item(0);
+        $region = $regions->item(0);
 
-            $this->assertSame('status', $region->getAttribute('role'));
-            $this->assertSame('polite', $region->getAttribute('aria-live'));
-        }
+        $this->assertSame('status', $region->getAttribute('role'));
+        $this->assertSame('polite', $region->getAttribute('aria-live'));
     }
 
     public function test_cart_live_region_is_empty_on_first_render(): void
     {
         $xpath = $this->parseHtml($this->get('/')->assertOk()->getContent());
 
-        foreach (['header', 'mobile'] as $id) {
-            $region = $this->firstNode($xpath, '//*[@id="cart-live-region-'.$id.'"]');
+        // Sadece header live region'ı test edilir
+        $region = $this->firstNode($xpath, '//*[@id="cart-live-region-header"]');
 
-            $this->assertNotNull($region, "Canlı bölge ($id) bulunamadı.");
-            $this->assertSame(
-                '',
-                trim($region->textContent),
-                "Sayfa ilk yüklendiğinde canlı bölge ($id) boş olmalı (gereksiz duyuru yapılmamalı).",
-            );
-        }
+        $this->assertNotNull($region, 'Header canlı bölge bulunamadı.');
+        $this->assertSame(
+            '',
+            trim($region->textContent),
+            'Sayfa ilk yüklendiğinde header canlı bölge boş olmalı (gereksiz duyuru yapılmamalı).',
+        );
     }
 
     public function test_cart_update_announces_the_new_item_count(): void
