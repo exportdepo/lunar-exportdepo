@@ -8,6 +8,7 @@ use App\Support\StorefrontPricing;
 use App\Support\StorefrontRatings;
 use App\Support\StorefrontSearch;
 use App\Support\WishlistManager;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -61,11 +62,23 @@ class ProductsPage extends Component
     public function mount(): void
     {
         $this->loadCategories();
-        $this->loadBrands();
-        $this->loadTags();
-        $this->loadOptions();
-        $this->loadAttributeFilterOptions();
+        $this->reloadFacetOptions();
         $this->wishlistIds = WishlistManager::ids();
+    }
+
+    /**
+     * Yayınlanmış ürünler için temel sorguyu döndürür.
+     * $selectedCategoryId doluysa koleksiyon filtresini uygular.
+     */
+    protected function categoryScopedProductsQuery(): Builder
+    {
+        $query = Product::query()->where('status', 'published');
+
+        if ($this->selectedCategoryId) {
+            $query->whereHas('collections', fn ($q) => $q->where('lunar_collections.id', $this->selectedCategoryId));
+        }
+
+        return $query;
     }
 
     protected function loadCategories(): void
@@ -88,8 +101,7 @@ class ProductsPage extends Component
 
     protected function loadBrands(): void
     {
-        $brands = Product::query()
-            ->where('status', 'published')
+        $brands = $this->categoryScopedProductsQuery()
             ->with('brand')
             ->get()
             ->map(fn ($product) => $product->brand)
@@ -120,8 +132,7 @@ class ProductsPage extends Component
 
     protected function loadTags(): void
     {
-        $tags = Product::query()
-            ->where('status', 'published')
+        $tags = $this->categoryScopedProductsQuery()
             ->with('tags')
             ->get()
             ->flatMap(fn ($product) => $product->tags)
@@ -156,8 +167,7 @@ class ProductsPage extends Component
         $valueIdsByLabel = [];
         $positionByLabel = [];
 
-        $variantValues = Product::query()
-            ->where('status', 'published')
+        $variantValues = $this->categoryScopedProductsQuery()
             ->with('variants.values.option')
             ->get()
             ->flatMap(fn ($product) => $product->variants)
@@ -232,7 +242,7 @@ class ProductsPage extends Component
         }
 
         $valuesByHandle = [];
-        foreach (Product::query()->where('status', 'published')->get() as $product) {
+        foreach ($this->categoryScopedProductsQuery()->get() as $product) {
             foreach ($attributes as $attribute) {
                 $value = $product->translateAttribute($attribute->handle);
                 if (is_string($value) && $value !== '') {
@@ -249,6 +259,62 @@ class ProductsPage extends Component
             ])
             ->filter(fn (array $option): bool => $option['values'] !== [])
             ->values()
+            ->all();
+    }
+
+    /**
+     * Kategori kapsamında tüm facet seçeneklerini (marka, etiket, varyant, öznitelik) yeniden yükler.
+     */
+    protected function reloadFacetOptions(): void
+    {
+        $this->loadBrands();
+        $this->loadTags();
+        $this->loadOptions();
+        $this->loadAttributeFilterOptions();
+    }
+
+    /**
+     * Yeni kategoride artık bulunmayan eski filtre seçimlerini temizler.
+     */
+    protected function pruneUnavailableFilters(): void
+    {
+        // optionFilters: mevcut olmayan grup/değer anahtarlarını sil
+        $validOptionGroups = collect($this->options)->pluck('key')->all();
+        $this->optionFilters = collect($this->optionFilters)
+            ->filter(fn ($values, $groupKey) => in_array($groupKey, $validOptionGroups, true))
+            ->map(function ($values) {
+                $group = collect($this->options)->firstWhere('key', $values);
+                if (! $group) {
+                    return [];
+                }
+                $validValueKeys = collect($group['values'])->pluck('key')->all();
+
+                return collect($values)
+                    ->filter(fn ($checked, $valueKey) => in_array($valueKey, $validValueKeys, true))
+                    ->all();
+            })
+            ->filter(fn ($values) => $values !== [])
+            ->all();
+
+        // brandFilters: mevcut olmayan marka anahtarlarını sil
+        $validBrandKeys = collect($this->brands)->pluck('key')->all();
+        $this->brandFilters = collect($this->brandFilters)
+            ->filter(fn ($checked, $key) => in_array($key, $validBrandKeys, true))
+            ->all();
+
+        // tagFilters: mevcut olmayan etiket anahtarlarını sil
+        $validTagKeys = collect($this->tags)->pluck('key')->all();
+        $this->tagFilters = collect($this->tagFilters)
+            ->filter(fn ($checked, $key) => in_array($key, $validTagKeys, true))
+            ->all();
+
+        // attributeFilters: mevcut olmayan handle/değerleri sil
+        $validAttributes = collect($this->attributeFilterOptions)
+            ->mapWithKeys(fn ($attr) => [$attr['handle'] => collect($attr['values'])->all()])
+            ->all();
+
+        $this->attributeFilters = collect($this->attributeFilters)
+            ->filter(fn ($value, $handle) => isset($validAttributes[$handle]) && in_array($value, $validAttributes[$handle], true))
             ->all();
     }
 
@@ -343,6 +409,8 @@ class ProductsPage extends Component
 
     public function updatedSelectedCategoryId(): void
     {
+        $this->reloadFacetOptions();
+        $this->pruneUnavailableFilters();
         $this->resetPage();
     }
 
@@ -441,6 +509,7 @@ class ProductsPage extends Component
         $this->tagFilters = [];
         $this->optionFilters = [];
         $this->attributeFilters = [];
+        $this->reloadFacetOptions();
         $this->resetPage();
     }
 

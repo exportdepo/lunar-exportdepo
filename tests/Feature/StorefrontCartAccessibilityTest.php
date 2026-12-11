@@ -283,6 +283,11 @@ class StorefrontCartAccessibilityTest extends TestCase
 
         $this->assertNotNull($decrease, 'Adet azaltma düğmesi bulunamadı.');
         $this->assertStringContainsString($productName, $decrease->getAttribute('aria-label'));
+
+        $increase = $this->firstNode($xpath, '//main//button[contains(@aria-label, "adet artır")]');
+
+        $this->assertNotNull($increase, 'Adet artırma düğmesi bulunamadı.');
+        $this->assertStringContainsString($productName, $increase->getAttribute('aria-label'));
     }
 
     /**

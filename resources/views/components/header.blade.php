@@ -22,15 +22,15 @@
     <div x-data="header" @keydown.escape.window="mobileOpen = false; searchOpen = false" class="px-1.5 sm:px-3 lg:px-4">
         
         {{-- ÜST SATIR: Logo + Masaüstü Arama + Aksiyonlar — 3 sütunlu grid (md+) --}}
-        <div class="relative flex h-16 md:h-[4.5rem] min-w-0 items-center gap-1.5 sm:gap-3 md:grid md:grid-cols-[1fr_minmax(0,26rem)_1fr] lg:grid-cols-[1fr_minmax(0,32rem)_1fr]">
+        <div class="relative flex h-16 md:h-[4.5rem] min-w-0 items-center gap-1.5 sm:gap-3 md:grid md:grid-cols-[auto_minmax(0,1fr)_auto] lg:grid-cols-[1fr_minmax(0,32rem)_1fr] md:gap-4">
 
             {{-- Logo (1. sütun) --}}
-            <div class="flex items-center min-w-0 md:justify-start">
-                <a href="{{ url('/') }}" wire:navigate aria-label="ExportDepo ana sayfa" class="group flex min-w-0 items-center gap-1.5 sm:gap-2 shrink-0 pl-1.5">
+            <div class="flex items-center min-w-0 md:justify-start shrink-0">
+                <a href="{{ url('/') }}" wire:navigate aria-label="ExportDepo ana sayfa" class="group flex min-w-0 items-center gap-1.5 sm:gap-2 pl-1.5">
                     {{-- Mobil: logo.png (64x64) — md altı --}}
-                    <img src="{{ asset('images/logo.png') }}" alt="ExportDepo" class="h-8 w-8 md:hidden object-contain shrink-0" width="64" height="64" loading="lazy" />
+                    <img src="{{ asset('images/logo.png') }}" alt="ExportDepo" class="h-8 w-8 md:hidden object-contain" width="64" height="64" loading="lazy" />
                     {{-- Masaüstü/Tablet: sitelogo.webp — md ve üzeri, orantılı büyüme --}}
-                    <img src="{{ asset('images/sitelogo.webp') }}" alt="" class="hidden md:block md:h-11 lg:h-12 xl:h-13 w-auto max-w-none shrink-0 object-contain" loading="lazy" />
+                    <img src="{{ asset('images/sitelogo.webp') }}" alt="" class="hidden md:block md:h-9 lg:h-10 xl:h-11 w-auto object-contain" loading="lazy" />
                     <span class="sr-only">ExportDepo</span>
                 </a>
             </div>

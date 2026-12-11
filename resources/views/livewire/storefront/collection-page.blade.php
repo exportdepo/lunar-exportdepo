@@ -95,14 +95,14 @@
 
                     {{-- Arama --}}
                     <div class="mb-5">
-                        <div class="relative">
+                        <div class="relative liquid-glass-card overflow-hidden transition-all focus-within:ring-2 focus-within:ring-indigo-500/40">
                             <input id="plp-search"
                                    type="text"
                                    wire:model.live.debounce.300ms="searchTerm"
                                    placeholder="Ürün ara..."
                                    aria-label="Ürün ara"
-                                   class="block w-full rounded-lg border border-slate-300 bg-white py-2.5 pl-10 pr-4 text-sm text-slate-900 shadow-sm transition-colors placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-indigo-400" />
-                            <svg xmlns="http://www.w3.org/2000/svg" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                   class="block w-full border-0 bg-transparent py-2.5 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-500 focus:border-0 focus:outline-none focus:ring-0 dark:text-slate-100 dark:placeholder:text-slate-400" />
+                            <svg xmlns="http://www.w3.org/2000/svg" class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500 dark:text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
                             </svg>
                         </div>
@@ -111,14 +111,14 @@
                     {{-- Marka — koleksiyon ürünlerindeki markalar; çoklu seçim (OR),
                          varyant gruplarıyla aynı başlangıçta kapalı accordion --}}
                     @if (!empty($brands))
-                        <details class="group mb-4 rounded-lg border border-slate-200 dark:border-slate-700">
-                            <summary class="flex cursor-pointer select-none items-center justify-between rounded-lg px-3 py-2.5 text-sm font-bold text-slate-900 transition-colors hover:text-indigo-600 dark:text-white dark:hover:text-indigo-400 [&::-webkit-details-marker]:hidden">
+                        <details class="group mb-4 overflow-hidden liquid-glass-card transition-all">
+                            <summary class="flex cursor-pointer select-none items-center justify-between px-3.5 py-2.5 text-sm font-bold text-slate-900 transition-colors hover:bg-white/40 hover:text-indigo-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500/40 dark:text-white dark:hover:bg-white/5 dark:hover:text-indigo-400 [&::-webkit-details-marker]:hidden">
                                 <h3 class="text-optical-sm">Marka</h3>
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0 text-slate-400 transition-transform group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0 text-slate-500 dark:text-slate-400 transition-transform group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
                                 </svg>
                             </summary>
-                            <div class="space-y-2 border-t border-slate-200 px-3 py-3 dark:border-slate-700">
+                            <div class="space-y-2 border-t border-white/50 px-3.5 py-3 dark:border-white/10">
                                 @foreach ($brands as $brand)
                                     <label for="plp-brand-{{ $brand['key'] }}" class="flex cursor-pointer items-center gap-2.5 rounded-lg px-1 py-0.5 text-sm text-slate-700 transition-colors hover:text-indigo-600 dark:text-slate-300 dark:hover:text-indigo-400">
                                         <input type="checkbox"
@@ -134,30 +134,48 @@
 
                     {{-- Kategori --}}
                     @if (!empty($categories))
-                        <div class="mb-5">
-                            <label for="plp-category" class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Kategori</label>
-                            <select id="plp-category"
-                                    wire:model="selectedCategoryId"
-                                    class="block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-sm transition-colors focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-indigo-400">
-                                <option value="">Tüm Kategoriler</option>
+                        <details class="group mb-4 overflow-hidden liquid-glass-card transition-all">
+                            <summary class="flex cursor-pointer select-none items-center justify-between px-3.5 py-2.5 text-sm font-bold text-slate-900 transition-colors hover:bg-white/40 hover:text-indigo-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500/40 dark:text-white dark:hover:bg-white/5 dark:hover:text-indigo-400 [&::-webkit-details-marker]:hidden">
+                                <h3 class="text-optical-sm">Kategori</h3>
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0 text-slate-500 dark:text-slate-400 transition-transform group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </summary>
+                            <fieldset class="space-y-2 border-t border-white/50 px-3.5 py-3 dark:border-white/10">
+                                <legend class="sr-only">Kategori</legend>
+                                <label for="plp-category-all" class="flex cursor-pointer items-center gap-2.5 rounded-lg px-1 py-0.5 text-sm text-slate-700 transition-colors hover:text-indigo-600 dark:text-slate-300 dark:hover:text-indigo-400">
+                                    <input type="radio"
+                                           id="plp-category-all"
+                                           wire:model.live="selectedCategoryId"
+                                           value=""
+                                           class="h-4 w-4 border-slate-300 text-indigo-600 focus:ring-indigo-500 dark:border-slate-500 dark:bg-slate-800" />
+                                    <span>Tüm Kategoriler</span>
+                                </label>
                                 @foreach ($categories as $category)
-                                    <option value="{{ $category['id'] }}">{{ $category['name'] }}</option>
+                                    <label for="plp-category-{{ $category['id'] }}" class="flex cursor-pointer items-center gap-2.5 rounded-lg px-1 py-0.5 text-sm text-slate-700 transition-colors hover:text-indigo-600 dark:text-slate-300 dark:hover:text-indigo-400">
+                                        <input type="radio"
+                                               id="plp-category-{{ $category['id'] }}"
+                                               wire:model.live="selectedCategoryId"
+                                               value="{{ $category['id'] }}"
+                                               class="h-4 w-4 border-slate-300 text-indigo-600 focus:ring-indigo-500 dark:border-slate-500 dark:bg-slate-800" />
+                                        <span>{{ $category['name'] }}</span>
+                                    </label>
                                 @endforeach
-                            </select>
-                        </div>
+                            </fieldset>
+                        </details>
                     @endif
 
                     {{-- Etiketler — koleksiyon ürünlerindeki etiketler; çoklu seçim (OR),
                          varyant gruplarıyla aynı başlangıçta kapalı accordion --}}
                     @if (!empty($tags))
-                        <details class="group mb-4 rounded-lg border border-slate-200 dark:border-slate-700">
-                            <summary class="flex cursor-pointer select-none items-center justify-between rounded-lg px-3 py-2.5 text-sm font-bold text-slate-900 transition-colors hover:text-indigo-600 dark:text-white dark:hover:text-indigo-400 [&::-webkit-details-marker]:hidden">
+                        <details class="group mb-4 overflow-hidden liquid-glass-card transition-all">
+                            <summary class="flex cursor-pointer select-none items-center justify-between px-3.5 py-2.5 text-sm font-bold text-slate-900 transition-colors hover:bg-white/40 hover:text-indigo-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500/40 dark:text-white dark:hover:bg-white/5 dark:hover:text-indigo-400 [&::-webkit-details-marker]:hidden">
                                 <h3 class="text-optical-sm">Etiketler</h3>
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0 text-slate-400 transition-transform group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0 text-slate-500 dark:text-slate-400 transition-transform group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
                                 </svg>
                             </summary>
-                            <div class="space-y-2 border-t border-slate-200 px-3 py-3 dark:border-slate-700">
+                            <div class="space-y-2 border-t border-white/50 px-3.5 py-3 dark:border-white/10">
                                 @foreach ($tags as $tag)
                                     <label for="plp-tag-{{ $tag['key'] }}" class="flex cursor-pointer items-center gap-2.5 rounded-lg px-1 py-0.5 text-sm text-slate-700 transition-colors hover:text-indigo-600 dark:text-slate-300 dark:hover:text-indigo-400">
                                         <input type="checkbox"
@@ -175,14 +193,14 @@
                          birleşir; her grup başlangıçta kapalı açılır menüdür (accordion).
                          Koleksiyonda hiç değeri olmayan grup zaten listelenmez. --}}
                     @foreach ($options as $option)
-                        <details class="group mb-4 rounded-lg border border-slate-200 dark:border-slate-700">
-                            <summary class="flex cursor-pointer select-none items-center justify-between rounded-lg px-3 py-2.5 text-sm font-bold text-slate-900 transition-colors hover:text-indigo-600 dark:text-white dark:hover:text-indigo-400 [&::-webkit-details-marker]:hidden">
+                        <details wire:key="plp-option-group-{{ $option['key'] }}" class="group liquid-glass-card mb-4 overflow-hidden transition-all">
+                            <summary class="flex cursor-pointer select-none items-center justify-between px-4 py-3 text-sm font-bold text-slate-900 transition-colors hover:bg-white/40 hover:text-indigo-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500/40 dark:text-white dark:hover:bg-white/5 dark:hover:text-indigo-400 [&::-webkit-details-marker]:hidden">
                                 <h3 class="text-optical-sm">{{ $option['name'] }}</h3>
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0 text-slate-400 transition-transform group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0 text-slate-500 dark:text-slate-400 transition-transform group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
                                 </svg>
                             </summary>
-                            <div class="space-y-2 border-t border-slate-200 px-3 py-3 dark:border-slate-700">
+                            <div class="space-y-2 border-t border-white/50 px-4 py-3 dark:border-white/10">
                                 @foreach ($option['values'] as $value)
                                     <label for="plp-option-{{ $option['key'] }}-{{ $value['key'] }}"
                                            class="flex cursor-pointer items-center gap-2.5 rounded-lg px-1 py-0.5 text-sm text-slate-700 transition-colors hover:text-indigo-600 dark:text-slate-300 dark:hover:text-indigo-400">
@@ -203,14 +221,16 @@
                             <h3 class="mb-1.5 text-sm font-medium text-slate-700 dark:text-slate-300 text-optical-sm">Öznitelikler</h3>
                             @foreach ($attributeFilterOptions as $attributeOption)
                                 <label for="plp-attr-{{ $attributeOption['handle'] }}" class="mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-400">{{ $attributeOption['name'] }}</label>
-                                <select id="plp-attr-{{ $attributeOption['handle'] }}"
-                                        wire:model.live="attributeFilters.{{ $attributeOption['handle'] }}"
-                                        class="mb-3 block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-sm transition-colors focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 last:mb-0 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-indigo-400">
-                                    <option value="">Tümü</option>
-                                    @foreach ($attributeOption['values'] as $attributeValue)
-                                        <option value="{{ $attributeValue }}">{{ $attributeValue }}</option>
-                                    @endforeach
-                                </select>
+                                <div class="liquid-glass-card mb-3">
+                                    <select id="plp-attr-{{ $attributeOption['handle'] }}"
+                                            wire:model.live="attributeFilters.{{ $attributeOption['handle'] }}"
+                                            class="block w-full py-2.5 px-3.5 text-sm text-slate-900 transition-colors placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 dark:text-slate-100 last:mb-0">
+                                        <option value="">Tümü</option>
+                                        @foreach ($attributeOption['values'] as $attributeValue)
+                                            <option value="{{ $attributeValue }}">{{ $attributeValue }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
                             @endforeach
                         </div>
                     @endif
@@ -410,30 +430,28 @@
                 {{-- Modal Body: Filtre kontrolleri --}}
                 <div class="flex-1 overflow-y-auto p-4 space-y-5 max-h-[70dvh]">
                     {{-- Arama --}}
-                    <div>
-                        <div class="relative">
-                            <input id="plp-search-mobile"
-                                   type="text"
-                                   wire:model.live.debounce.300ms="searchTerm"
-                                   placeholder="Ürün ara..."
-                                   aria-label="Ürün ara"
-                                   class="block w-full rounded-lg border border-slate-300 bg-white py-2.5 pl-10 pr-4 text-sm text-slate-900 shadow-sm transition-colors placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-indigo-400" />
-                            <svg xmlns="http://www.w3.org/2000/svg" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
-                            </svg>
-                        </div>
+                    <div class="relative liquid-glass-card overflow-hidden transition-all focus-within:ring-2 focus-within:ring-indigo-500/40">
+                        <input id="plp-search-mobile"
+                               type="text"
+                               wire:model.live.debounce.300ms="searchTerm"
+                               placeholder="Ürün ara..."
+                               aria-label="Ürün ara"
+                               class="block w-full border-0 bg-transparent py-2.5 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-500 focus:border-0 focus:outline-none focus:ring-0 dark:text-slate-100 dark:placeholder:text-slate-400" />
+                        <svg xmlns="http://www.w3.org/2000/svg" class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500 dark:text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+                        </svg>
                     </div>
 
                     {{-- Marka --}}
                     @if (!empty($brands))
-                        <details class="group rounded-lg border border-slate-200 dark:border-slate-700">
-                            <summary class="flex cursor-pointer select-none items-center justify-between rounded-lg px-3 py-2.5 text-sm font-bold text-slate-900 transition-colors hover:text-indigo-600 dark:text-white dark:hover:text-indigo-400 [&::-webkit-details-marker]:hidden">
+                        <details class="group overflow-hidden liquid-glass-card transition-all">
+                            <summary class="flex cursor-pointer select-none items-center justify-between px-3.5 py-2.5 text-sm font-bold text-slate-900 transition-colors hover:bg-white/40 hover:text-indigo-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500/40 dark:text-white dark:hover:bg-white/5 dark:hover:text-indigo-400 [&::-webkit-details-marker]:hidden">
                                 <h3 class="text-optical-sm">Marka</h3>
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0 text-slate-400 transition-transform group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0 text-slate-500 dark:text-slate-400 transition-transform group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
                                 </svg>
                             </summary>
-                            <div class="space-y-2 border-t border-slate-200 px-3 py-3 dark:border-slate-700">
+                            <div class="space-y-2 border-t border-white/50 px-3.5 py-3 dark:border-white/10">
                                 @foreach ($brands as $brand)
                                     <label for="plp-brand-mobile-{{ $brand['key'] }}" class="flex cursor-pointer items-center gap-2.5 rounded-lg px-1 py-0.5 text-sm text-slate-700 transition-colors hover:text-indigo-600 dark:text-slate-300 dark:hover:text-indigo-400">
                                         <input type="checkbox"
@@ -449,29 +467,47 @@
 
                     {{-- Kategori --}}
                     @if (!empty($categories))
-                        <div>
-                            <label for="plp-category-mobile" class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Kategori</label>
-                            <select id="plp-category-mobile"
-                                    wire:model.live="selectedCategoryId"
-                                    class="block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-sm transition-colors focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-indigo-400">
-                                <option value="">Tüm Kategoriler</option>
+                        <details class="group overflow-hidden liquid-glass-card transition-all">
+                            <summary class="flex cursor-pointer select-none items-center justify-between px-3.5 py-2.5 text-sm font-bold text-slate-900 transition-colors hover:bg-white/40 hover:text-indigo-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500/40 dark:text-white dark:hover:bg-white/5 dark:hover:text-indigo-400 [&::-webkit-details-marker]:hidden">
+                                <h3 class="text-optical-sm">Kategori</h3>
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0 text-slate-500 dark:text-slate-400 transition-transform group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </summary>
+                            <fieldset class="space-y-2 border-t border-white/50 px-3.5 py-3 dark:border-white/10">
+                                <legend class="sr-only">Kategori</legend>
+                                <label for="plp-category-mobile-all" class="flex cursor-pointer items-center gap-2.5 rounded-lg px-1 py-0.5 text-sm text-slate-700 transition-colors hover:text-indigo-600 dark:text-slate-300 dark:hover:text-indigo-400">
+                                    <input type="radio"
+                                           id="plp-category-mobile-all"
+                                           wire:model.live="selectedCategoryId"
+                                           value=""
+                                           class="h-4 w-4 border-slate-300 text-indigo-600 focus:ring-indigo-500 dark:border-slate-500 dark:bg-slate-800" />
+                                    <span>Tüm Kategoriler</span>
+                                </label>
                                 @foreach ($categories as $category)
-                                    <option value="{{ $category['id'] }}">{{ $category['name'] }}</option>
+                                    <label for="plp-category-mobile-{{ $category['id'] }}" class="flex cursor-pointer items-center gap-2.5 rounded-lg px-1 py-0.5 text-sm text-slate-700 transition-colors hover:text-indigo-600 dark:text-slate-300 dark:hover:text-indigo-400">
+                                        <input type="radio"
+                                               id="plp-category-mobile-{{ $category['id'] }}"
+                                               wire:model.live="selectedCategoryId"
+                                               value="{{ $category['id'] }}"
+                                               class="h-4 w-4 border-slate-300 text-indigo-600 focus:ring-indigo-500 dark:border-slate-500 dark:bg-slate-800" />
+                                        <span>{{ $category['name'] }}</span>
+                                    </label>
                                 @endforeach
-                            </select>
-                        </div>
+                            </fieldset>
+                        </details>
                     @endif
 
                     {{-- Etiketler --}}
                     @if (!empty($tags))
-                        <details class="group rounded-lg border border-slate-200 dark:border-slate-700">
-                            <summary class="flex cursor-pointer select-none items-center justify-between rounded-lg px-3 py-2.5 text-sm font-bold text-slate-900 transition-colors hover:text-indigo-600 dark:text-white dark:hover:text-indigo-400 [&::-webkit-details-marker]:hidden">
+                        <details class="group overflow-hidden liquid-glass-card transition-all">
+                            <summary class="flex cursor-pointer select-none items-center justify-between px-3.5 py-2.5 text-sm font-bold text-slate-900 transition-colors hover:bg-white/40 hover:text-indigo-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500/40 dark:text-white dark:hover:bg-white/5 dark:hover:text-indigo-400 [&::-webkit-details-marker]:hidden">
                                 <h3 class="text-optical-sm">Etiketler</h3>
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0 text-slate-400 transition-transform group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0 text-slate-500 dark:text-slate-400 transition-transform group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
                                 </svg>
                             </summary>
-                            <div class="space-y-2 border-t border-slate-200 px-3 py-3 dark:border-slate-700">
+                            <div class="space-y-2 border-t border-white/50 px-3.5 py-3 dark:border-white/10">
                                 @foreach ($tags as $tag)
                                     <label for="plp-tag-mobile-{{ $tag['key'] }}" class="flex cursor-pointer items-center gap-2.5 rounded-lg px-1 py-0.5 text-sm text-slate-700 transition-colors hover:text-indigo-600 dark:text-slate-300 dark:hover:text-indigo-400">
                                         <input type="checkbox"
@@ -487,14 +523,14 @@
 
                     {{-- Varyant seçenekleri --}}
                     @foreach ($options as $option)
-                        <details class="group rounded-lg border border-slate-200 dark:border-slate-700">
-                            <summary class="flex cursor-pointer select-none items-center justify-between rounded-lg px-3 py-2.5 text-sm font-bold text-slate-900 transition-colors hover:text-indigo-600 dark:text-white dark:hover:text-indigo-400 [&::-webkit-details-marker]:hidden">
+                        <details wire:key="plp-option-group-mobile-{{ $option['key'] }}" class="group liquid-glass-card overflow-hidden transition-all">
+                            <summary class="flex cursor-pointer select-none items-center justify-between px-4 py-3 text-sm font-bold text-slate-900 transition-colors hover:bg-white/40 hover:text-indigo-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500/40 dark:text-white dark:hover:bg-white/5 dark:hover:text-indigo-400 [&::-webkit-details-marker]:hidden">
                                 <h3 class="text-optical-sm">{{ $option['name'] }}</h3>
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0 text-slate-400 transition-transform group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0 text-slate-500 dark:text-slate-400 transition-transform group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
                                 </svg>
                             </summary>
-                            <div class="space-y-2 border-t border-slate-200 px-3 py-3 dark:border-slate-700">
+                            <div class="space-y-2 border-t border-white/50 px-4 py-3 dark:border-white/10">
                                 @foreach ($option['values'] as $value)
                                     <label for="plp-option-mobile-{{ $option['key'] }}-{{ $value['key'] }}"
                                            class="flex cursor-pointer items-center gap-2.5 rounded-lg px-1 py-0.5 text-sm text-slate-700 transition-colors hover:text-indigo-600 dark:text-slate-300 dark:hover:text-indigo-400">
@@ -515,14 +551,16 @@
                             <h3 class="mb-1.5 text-sm font-medium text-slate-700 dark:text-slate-300 text-optical-sm">Öznitelikler</h3>
                             @foreach ($attributeFilterOptions as $attributeOption)
                                 <label for="plp-attr-mobile-{{ $attributeOption['handle'] }}" class="mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-400">{{ $attributeOption['name'] }}</label>
-                                <select id="plp-attr-mobile-{{ $attributeOption['handle'] }}"
-                                        wire:model.live="attributeFilters.{{ $attributeOption['handle'] }}"
-                                        class="mb-3 block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-sm transition-colors focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 last:mb-0 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-indigo-400">
-                                    <option value="">Tümü</option>
-                                    @foreach ($attributeOption['values'] as $attributeValue)
-                                        <option value="{{ $attributeValue }}">{{ $attributeValue }}</option>
-                                    @endforeach
-                                </select>
+                                <div class="liquid-glass-card mb-3">
+                                    <select id="plp-attr-mobile-{{ $attributeOption['handle'] }}"
+                                            wire:model.live="attributeFilters.{{ $attributeOption['handle'] }}"
+                                            class="block w-full py-2.5 px-3.5 text-sm text-slate-900 transition-colors placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 dark:text-slate-100 last:mb-0">
+                                        <option value="">Tümü</option>
+                                        @foreach ($attributeOption['values'] as $attributeValue)
+                                            <option value="{{ $attributeValue }}">{{ $attributeValue }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
                             @endforeach
                         </div>
                     @endif

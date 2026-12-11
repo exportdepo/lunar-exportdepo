@@ -143,8 +143,8 @@ class HeaderAccessibilityTest extends TestCase
         $xpath = $this->parseHtml($this->get('/')->assertOk()->getContent());
 
         // 44px = 2.75rem = Tailwind `h-11 w-11`.
+        // Arama kutusu artık geniş bir input alanı olduğu için ikon-buton testinden çıkarılmıştır.
         foreach ([
-            '//button[@id="search-trigger-button"]' => ['h-11', 'w-11', 'Arama düğmesi'],
             '//button[@id="mobile-menu-trigger"]' => ['h-11', 'w-11', 'Hamburger menü düğmesi'],
             self::THEME_BUTTON => ['h-11', 'w-11', 'Tema düğmesi'],
             '//button[@aria-controls="guest-auth-dropdown"]' => ['h-11', null, 'Misafir menü düğmesi'],
@@ -173,7 +173,6 @@ class HeaderAccessibilityTest extends TestCase
         $xpath = $this->parseHtml($this->get('/')->assertOk()->getContent());
 
         foreach ([
-            '//button[@id="search-trigger-button"]' => 'Arama düğmesi',
             '//button[@id="mobile-menu-trigger"]' => 'Hamburger menü düğmesi',
             self::THEME_BUTTON => 'Tema düğmesi',
         ] as $query => $label) {
@@ -230,16 +229,16 @@ class HeaderAccessibilityTest extends TestCase
             };
         }
 
-        // Beklenen sıra: logo → gezinme → arama → tema → istek listesi →
-        // sepet → kullanıcı menüsü → hamburger. Görsel sıra da aynıdır
-        // (logo solda, gezinme ortada, aksiyonlar sağda).
+        // Beklenen sıra (yeni 2 satırlı layout): logo → masaüstü arama submit butonu → mobil arama tetikleyici → tema →
+        // istek listesi → sepet → kullanıcı menüsü → mobil menü.
+        // Masaüstü arama formu: <input type="search"> (tabindex yok, odaklanmaz) + submit butonu (büyüteç ikonlu, aria-label="Ara").
+        // Mobil arama tetikleyici (mobile-search-trigger) masaüstünde lg:hidden, mobilde görünür.
+        // Not: Test ortamında Livewire bileşenleri (wishlist, cart) render ediliyorsa
+        // "İstek Listem" ve "cart-trigger-button" de sekme sırasında görünür.
         $expected = [
             'ExportDepo ana sayfa',
-            'Ürünler',
-            'Elektronik',
-            'Giyim',
-            'Ev & Yaşam',
-            'search-trigger-button',
+            'Ara',                              // masaüstü arama submit butonu
+            'mobile-search-trigger',            // mobil arama tetikleyici
             'tema',
             'İstek Listem',
             'cart-trigger-button',

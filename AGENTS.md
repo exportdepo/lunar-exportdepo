@@ -185,3 +185,9 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 5. **Altyapı Kısıtı (e2-micro & Cloudflare):** Yeni UI veya animasyon eklerken `fixing-motion-performance` kurallarına uyulur; harici ağır JS/font/medya varlıkları eklenmez.
 
 </laravel-boost-guidelines>
+
+# Git & Branch Güvenliği
+
+- Kapsamlı bir UI, tasarım, mimari veya çoklu dosya değişikliğine başlamadan önce `git status` ve aktif branch'i (`git branch --show-current`) kontrol et.
+- Eğer `main` branch'indeysen düzenlemeye başlamadan önce kullanıcıya mevcut çalışan durumu `main`'e commit/push etmesini ve `feat/<konu>` adıyla yeni bir branch'e (`git checkout -b feat/<konu>`) geçmesini öner.
+- `session-*.md`, `*:Zone.Identifier`, `.env`, `database/database.sqlite` ve `bootstrap/cache/*.php` dosyalarının commit'e veya canlı dağıtım paketine yanlışlıkla girmemesine dikkat et.

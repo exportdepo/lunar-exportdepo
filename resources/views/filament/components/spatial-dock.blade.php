@@ -184,19 +184,7 @@
                 class="flex items-center gap-3 px-2 py-3 border-b border-white/10 dark:border-white/5 overflow-hidden relative"
             >
                 <div class="relative flex-shrink-0 w-10 h-10 rounded-xl liquid-glass-card flex items-center justify-center overflow-hidden flex-shrink-0 p-1.5">
-                    @php
-                        $logoPath = 'images/exportdepo-logo.png';
-                        $useCustomLogo = file_exists(public_path($logoPath));
-                    @endphp
-                    @if ($useCustomLogo)
-                        <img src="{{ asset($logoPath) }}" alt="ExportDepo" class="w-7 h-7 object-contain" loading="lazy" />
-                    @elseif ($brandLogo)
-                        <img src="{{ $brandLogo }}" alt="{{ $brandName }}" class="h-8 w-auto max-w-[150px] object-contain" loading="lazy" />
-                    @else
-                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-sky-500 flex items-center justify-center shadow-md">
-                            <span class="text-white font-bold text-lg">ED</span>
-                        </div>
-                    @endif
+                    <img src="{{ asset('images/logo.png') }}" alt="ExportDepo" class="w-7 h-7 object-contain" loading="lazy" width="64" height="64" />
                 </div>
                 <div class="min-w-0 flex-1 overflow-hidden">
                     <p class="text-sm font-semibold text-slate-900 dark:text-white truncate">{{ $brandName }}</p>
@@ -216,15 +204,7 @@
                 class="flex flex-col items-center py-3 border-b border-white/10 dark:border-white/5 relative"
             >
                 <div class="relative w-10 h-10 rounded-full liquid-glass-card flex items-center justify-center overflow-hidden mb-2 p-1.5">
-                    @if ($useCustomLogo)
-                        <img src="{{ asset($logoPath) }}" alt="ExportDepo" class="w-7 h-7 object-contain" loading="lazy" />
-                    @elseif ($brandLogo)
-                        <img src="{{ $brandLogo }}" alt="{{ $brandName }}" class="w-7 h-7 object-contain" loading="lazy" />
-                    @else
-                        <div class="w-7 h-7 rounded-full bg-gradient-to-br from-indigo-500 to-sky-500 flex items-center justify-center">
-                            <span class="text-white font-bold text-sm">ED</span>
-                        </div>
-                    @endif
+                    <img src="{{ asset('images/logo.png') }}" alt="ExportDepo" class="w-7 h-7 object-contain" loading="lazy" width="64" height="64" />
                 </div>
             </div>
 

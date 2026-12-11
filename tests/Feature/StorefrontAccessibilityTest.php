@@ -68,7 +68,7 @@ class StorefrontAccessibilityTest extends TestCase
     {
         $this->get('/')
             ->assertOk()
-            ->assertSee('id="search-trigger-button"', false)
+            ->assertSee('id="mobile-search-trigger"', false)
             ->assertSee('id="mobile-menu-trigger"', false)
             ->assertSee('id="cart-trigger-button"', false);
     }
@@ -95,7 +95,7 @@ class StorefrontAccessibilityTest extends TestCase
             ->assertSee('x-data="cartDrawer"', false)
             ->assertSee('x-ref="searchModal"', false)
             ->assertSee('x-ref="searchInput"', false)
-            ->assertSee('x-ref="searchTrigger"', false)
+            ->assertSee('x-ref="mobileSearchTrigger"', false)
             ->assertSee('x-ref="mobileMenu"', false)
             ->assertSee('x-ref="mobileTrigger"', false)
             ->assertSee('x-ref="cartTrigger"', false)
