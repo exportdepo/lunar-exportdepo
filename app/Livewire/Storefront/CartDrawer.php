@@ -35,15 +35,6 @@ class CartDrawer extends Component
     {
         $previousCount = $this->count;
 
-        // If count is provided via event, use it directly to avoid DB query
-        if ($count !== null) {
-            $this->count = $count;
-            $this->title = $count > 0 ? "Sepetim ({$count} ürün)" : 'Sepetim';
-            $this->announceCountChange($previousCount);
-
-            return;
-        }
-
         $cart = CartSession::current();
 
         if (! $cart) {

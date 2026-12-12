@@ -49,15 +49,6 @@ class CartIndicator extends Component
     {
         $previousCount = $this->count;
 
-        // Eğer count parametresi geldiyse, veritabanı sorgusu yapmadan doğrudan kullan
-        if ($count !== null) {
-            $this->count = $count;
-            $this->title = $count > 0 ? "Sepetim ({$count} ürün)" : 'Sepetim';
-            $this->announceCountChange($previousCount);
-
-            return;
-        }
-
         $cart = CartSession::current();
 
         if (! $cart) {

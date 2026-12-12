@@ -117,4 +117,33 @@ class CartCountConsistencyTest extends TestCase
             ->call('removeLine', $lineId)
             ->assertNotDispatched('cart-updated');
     }
+
+    public function test_cart_updated_with_count_refreshes_lines_and_totals_in_components(): void
+    {
+        $product = $this->publishedProductWithVariant(stock: 5);
+        $variant = $product->variants->first();
+
+        CartSession::setChannel($variant->product->channels()->where('handle', 'web')->first());
+        CartSession::manager()->add($variant, 1);
+
+        $count = (int) CartSession::current()->lines()->sum('quantity');
+        $this->assertSame(1, $count);
+
+        // CartIndicator: olayla count geldiğinde $lines ve $total güncellenmeli
+        $indicator = Livewire::test(CartIndicator::class, ['uniqueId' => 'header'])
+            ->dispatch('cart-updated', count: $count)
+            ->assertSet('count', 1);
+
+        $this->assertNotEmpty($indicator->get('lines'), 'CartIndicator $lines dolu olmalı.');
+        $this->assertGreaterThan(0, $indicator->get('total'), 'CartIndicator $total > 0 olmalı.');
+
+        // CartDrawer: olayla count geldiğinde $lines ve $total güncellenmeli
+        $drawer = Livewire::test(CartDrawer::class)
+            ->dispatch('cart-updated', count: $count)
+            ->assertSet('count', 1)
+            ->assertSet('title', 'Sepetim (1 ürün)');
+
+        $this->assertNotEmpty($drawer->get('lines'), 'CartDrawer $lines dolu olmalı.');
+        $this->assertGreaterThan(0, $drawer->get('total'), 'CartDrawer $total > 0 olmalı.');
+    }
 }
