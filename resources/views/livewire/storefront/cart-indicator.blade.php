@@ -53,7 +53,7 @@
         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
         </svg>
-        <span id="cart-badge-{{ $uniqueId }}" class="absolute -right-1 -top-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-indigo-600 px-1 text-xs font-bold text-white">{{ $count }}</span>
+        <span id="cart-badge-{{ $uniqueId }}" class="absolute right-1 -top-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-indigo-600 px-1 text-xs font-bold text-white">{{ $count }}</span>
         @if ($count > 0)
             <span class="hidden text-sm font-bold text-slate-900 dark:text-white xl:inline">{{ number_format($total / 100, 2, ',', '.') }} ₺</span>
         @endif
@@ -69,7 +69,9 @@
     </div>
 
     {{-- Önizleme popup kartı: yalnızca masaüstünde (lg+) görünür; fareyle
-         gelindiğinde ya da düğmeye klavye odağı geldiğinde açılır. --}}
+         gelindiğinde ya da düğmeye klavye odağı geldiğinde açılır.
+         Arka plan: güçlendirilmiş buzlu cam (frosted glass) — alttaki ürün
+         görsellerini yumuşakça maskeleyerek metin okunabilirliğini garanti altına alır. --}}
     <div id="header-cart-popup-{{ $uniqueId }}"
          x-show="open"
          x-cloak
@@ -79,10 +81,10 @@
          x-transition:leave="transition ease-in duration-150"
          x-transition:leave-start="opacity-100 translate-y-0"
          x-transition:leave-end="opacity-0 translate-y-1"
-         class="absolute right-0 top-full z-50 mt-2 hidden w-80 max-w-[calc(100vw-2rem)] liquid-glass-card rounded-2xl p-4 shadow-xl lg:block">
+         class="absolute right-0 top-full z-50 mt-2 hidden w-80 max-w-[calc(100vw-2rem)] rounded-2xl lg:block bg-white/85 dark:bg-slate-900/90 backdrop-blur-2xl border border-slate-200/80 dark:border-white/15 shadow-2xl p-4">
 
         {{-- Başlık --}}
-        <div class="flex items-center justify-between border-b border-slate-100 pb-3 dark:border-slate-800">
+        <div class="flex items-center justify-between border-b border-slate-200/60 dark:border-white/10 pb-3">
             <h2 class="text-base font-bold text-slate-900 dark:text-white">Sepetim</h2>
             <span class="text-xs text-slate-500 dark:text-slate-400">{{ $count }} ürün</span>
         </div>
@@ -90,29 +92,41 @@
         @if (empty($lines))
             <p class="py-8 text-center text-sm text-slate-500 dark:text-slate-400">Sepetiniz şu an boş.</p>
         @else
-            {{-- Satırlar --}}
-            <ul class="max-h-72 divide-y divide-slate-100 overflow-y-auto dark:divide-slate-800">
+            {{-- Satırlar: çekmece ile birebir aynı kart yapısı --}}
+            <ul class="space-y-2">
                 @foreach ($lines as $line)
-                    <li wire:key="cart-popup-line-{{ $line['id'] }}" class="flex items-center gap-3 py-3">
-                        <div class="min-w-0 flex-1">
-                            <p class="truncate text-sm font-semibold text-slate-900 dark:text-white">{{ $line['name'] }}</p>
-                            @if (! empty($line['options']))
-                                <p class="mt-0.5 truncate text-xs font-medium text-slate-500 dark:text-slate-400">{{ $line['options'] }}</p>
-                            @endif
-                            <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{{ $line['quantity'] }} adet</p>
+                    <li>
+                        <div class="liquid-glass-card bg-white/70 dark:bg-white/5 flex items-center justify-between gap-3 p-3 rounded-2xl">
+                            {{-- Sol alan: Ürün adı, varyant, adet --}}
+                            <div class="min-w-0 flex-1">
+                                <p class="truncate text-sm font-semibold text-slate-900 dark:text-white">{{ $line['name'] }}</p>
+                                @if (! empty($line['options']))
+                                    <p class="mt-0.5 truncate text-xs opacity-80 text-slate-500 dark:text-slate-400">{{ $line['options'] }}</p>
+                                @endif
+                                <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{{ $line['quantity'] }} adet</p>
+                            </div>
+
+                            {{-- Sağ alan: Fiyat + Silme butonu --}}
+                            <div class="flex items-center gap-2 shrink-0">
+                                <span class="font-semibold text-slate-900 dark:text-white whitespace-nowrap shrink-0">
+                                    {{ number_format($line['total'] / 100, 2, ',', '.') }} ₺
+                                </span>
+                                <button type="button"
+                                        wire:click="removeLine({{ $line['id'] }})"
+                                        wire:target="removeLine({{ $line['id'] }})"
+                                        wire:loading.attr="disabled"
+                                        wire:key="cart-popup-remove-{{ $line['id'] }}"
+                                        title="Ürünü kaldır"
+                                        aria-label="{{ $line['name'] }} ürününü kaldır"
+                                        class="inline-flex h-10 w-10 min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 dark:text-slate-500 dark:hover:bg-rose-500/10 dark:hover:text-rose-400 dark:focus-visible:ring-rose-400 dark:focus-visible:ring-offset-slate-950">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3m-4 0h14" />
+                                    </svg>
+                                    {{-- Yüklenme göstergesi: sadece bu satır için --}}
+                                    <span wire:loading wire:target="removeLine({{ $line['id'] }})" class="sr-only">Kaldırılıyor...</span>
+                                </button>
+                            </div>
                         </div>
-                        <span class="text-sm font-semibold text-slate-900 dark:text-white">{{ number_format($line['total'] / 100, 2, ',', '.') }} ₺</span>
-                        <button type="button"
-                                wire:click="removeLine({{ $line['id'] }})"
-                                wire:loading.attr="disabled"
-                                wire:key="cart-popup-remove-{{ $line['id'] }}"
-                                title="Ürünü kaldır"
-                                aria-label="{{ $line['name'] }} ürününü kaldır"
-                                class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600 dark:text-slate-500 dark:hover:bg-rose-500/10 dark:hover:text-rose-400">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3m-4 0h14" />
-                            </svg>
-                        </button>
                     </li>
                 @endforeach
             </ul>

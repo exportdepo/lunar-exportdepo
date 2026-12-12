@@ -40,7 +40,8 @@ class MobileDockCart extends Component
         $cart->refresh();
         $cart->recalculate();
 
-        $this->count = (int) $cart->count();
+        // Toplam adet: satır bazında quantity toplamı (Cart::count() satır sayısını döndürür, adet toplamı değil)
+        $this->count = (int) $cart->lines()->sum('quantity');
         $this->total = (int) ($cart->total?->value ?? 0);
     }
 
