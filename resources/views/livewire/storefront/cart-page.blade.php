@@ -102,6 +102,7 @@
                                                    class="qty-input h-10 w-11 text-center text-sm font-semibold text-slate-900 dark:bg-slate-800 dark:text-slate-100 tabular-nums" />
                                             <button type="button"
                                                     @click="increase()"
+                                                     wire:loading.attr="disabled"
                                                     @keydown.up.prevent="increase()"
                                                     aria-label="{{ $line['name'] }} adet artır"
                                                     class="inline-flex h-10 w-9 shrink-0 items-center justify-center leading-none motion-fast active:scale-95 text-slate-600 transition-colors hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800">+</button>
@@ -109,6 +110,7 @@
 
                                         <button type="button"
                                                 wire:click="removeLine({{ $line['id'] }})"
+                                                 wire:loading.attr="disabled"
                                                 title="Ürünü kaldır"
                                                 aria-label="{{ $line['name'] }} ürününü kaldır"
                                                 class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600 dark:text-slate-500 dark:hover:bg-rose-500/10 dark:hover:text-rose-400">

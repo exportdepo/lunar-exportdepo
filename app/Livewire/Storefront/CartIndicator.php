@@ -122,7 +122,8 @@ class CartIndicator extends Component
 
         $cart->remove($lineId);
         $this->refreshCart();
-        $this->dispatch('cart-updated');
+        // Do NOT re-dispatch cart-updated to avoid event loops
+        // The CartDrawer will refresh via its own listener
     }
 
     public function render()

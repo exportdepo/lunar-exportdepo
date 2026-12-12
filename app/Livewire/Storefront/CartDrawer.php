@@ -31,9 +31,18 @@ class CartDrawer extends Component
     }
 
     #[On('cart-updated')]
-    public function refreshCart(): void
+    public function refreshCart(?int $count = null): void
     {
         $previousCount = $this->count;
+
+        // If count is provided via event, use it directly to avoid DB query
+        if ($count !== null) {
+            $this->count = $count;
+            $this->title = $count > 0 ? "Sepetim ({$count} ürün)" : 'Sepetim';
+            $this->announceCountChange($previousCount);
+
+            return;
+        }
 
         $cart = CartSession::current();
 

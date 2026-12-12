@@ -79,7 +79,9 @@ class WishlistPage extends Component
 
         $this->addedProductId = $productId;
         $this->addedCount++;
-        $this->dispatch('cart-updated');
+        $cart = CartSession::current();
+        $count = $cart ? (int) $cart->lines()->sum('quantity') : 0;
+        $this->dispatch('cart-updated', count: $count);
     }
 
     public function render()

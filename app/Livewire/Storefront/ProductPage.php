@@ -580,7 +580,9 @@ class ProductPage extends Component
         );
 
         $this->added = true;
-        $this->dispatch('cart-updated')->to(CartIndicator::class);
+        $cart = CartSession::current();
+        $count = $cart ? (int) $cart->lines()->sum('quantity') : 0;
+        $this->dispatch('cart-updated', count: $count);
     }
 
     protected function productVariant()

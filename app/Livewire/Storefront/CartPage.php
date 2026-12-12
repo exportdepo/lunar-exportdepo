@@ -112,7 +112,9 @@ class CartPage extends Component
             $this->dispatch('cart-quantity-rejected', lineId: $lineId, quantity: $this->lineQuantity($lineId));
         }
 
-        $this->dispatch('cart-updated');
+        $cart = CartSession::current();
+        $count = $cart ? (int) $cart->lines()->sum('quantity') : 0;
+        $this->dispatch('cart-updated', count: $count);
     }
 
     public function removeLine(int $lineId): void
@@ -136,7 +138,8 @@ class CartPage extends Component
         }
 
         $this->refreshCart();
-        $this->dispatch('cart-updated');
+        $count = $cart ? (int) $cart->lines()->sum('quantity') : 0;
+        $this->dispatch('cart-updated', count: $count);
     }
 
     /**
@@ -174,7 +177,9 @@ class CartPage extends Component
         $this->resetErrorBag('cart');
         $this->rejectedLineId = null;
         $this->refreshCart();
-        $this->dispatch('cart-updated');
+        $cart = CartSession::current();
+        $count = $cart ? (int) $cart->lines()->sum('quantity') : 0;
+        $this->dispatch('cart-updated', count: $count);
     }
 
     /** Stok üstü adet için kullanıcıya gösterilecek mesaj. */
