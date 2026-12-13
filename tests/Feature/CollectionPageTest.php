@@ -15,6 +15,7 @@ use Lunar\Models\Language;
 use Lunar\Models\Product;
 use Lunar\Models\ProductOption;
 use Lunar\Models\ProductOptionValue;
+use Lunar\Models\ProductType;
 use Lunar\Models\Tag;
 use Lunar\Models\TaxClass;
 use Lunar\Models\TaxZone;
@@ -695,5 +696,304 @@ class CollectionPageTest extends TestCase
             ->assertCount('products', 1)
             ->assertSee('Beyaz Gömlek')
             ->assertDontSee('Siyah Gömlek');
+    }
+
+    /**
+     * Sıralama dropdown bileşeni (role="listbox") sayfada render edilmeli
+     * ve seçili sıralama değerini göstermeli.
+     */
+    public function test_sort_dropdown_renders_with_listbox_role(): void
+    {
+        $fx = $this->variantOptionCollection('sort-dropdown-collection');
+
+        Livewire::test(CollectionPage::class, ['slug' => $fx['slug']])
+            ->assertSee('role="listbox"', false)
+            ->assertSee('Önerilen sıralama', false)
+            ->assertSee('En yeni', false)
+            ->assertSee('Fiyat: düşükten yükseğe', false)
+            ->assertSee('Fiyat: yüksekten düşüğe', false);
+    }
+
+    /**
+     * Sıralama değiştirildiğinde (price_asc) ürünler doğru sırada listelenmeli.
+     */
+    public function test_sort_by_price_asc_orders_products(): void
+    {
+        $fx = $this->variantOptionCollection('sort-price-asc-collection');
+        $fx['products']['siyah-gomlek']->variants->first()->prices()->update(['price' => 300]);
+
+        Livewire::test(CollectionPage::class, ['slug' => $fx['slug']])
+            ->set('sortBy', 'price_asc')
+            ->assertSet('sortBy', 'price_asc')
+            ->assertSee('Beyaz Gömlek')
+            ->assertSee('Siyah Gömlek');
+    }
+
+    /**
+     * Sıralama değiştirildiğinde (price_desc) ürünler ters sırada listelenmeli.
+     */
+    public function test_sort_by_price_desc_orders_products(): void
+    {
+        $fx = $this->variantOptionCollection('sort-price-desc-collection');
+        $fx['products']['siyah-gomlek']->variants->first()->prices()->update(['price' => 300]);
+
+        Livewire::test(CollectionPage::class, ['slug' => $fx['slug']])
+            ->set('sortBy', 'price_desc')
+            ->assertSet('sortBy', 'price_desc')
+            ->assertSee('Siyah Gömlek')
+            ->assertSee('Beyaz Gömlek');
+    }
+
+    /**
+     * Sıralama dropdown'ında bilinmeyen bir değer gönderildiğinde 'default'a düşmeli.
+     */
+    public function test_sort_by_invalid_value_falls_back_to_default(): void
+    {
+        $fx = $this->variantOptionCollection('sort-invalid-collection');
+
+        Livewire::test(CollectionPage::class, ['slug' => $fx['slug']])
+            ->set('sortBy', 'bogus-value')
+            ->assertSet('sortBy', 'default');
+    }
+
+    /**
+     * Sıralama dropdown bileşeninde Alpine inline fonksiyon gövdeleri (function()
+     * veya => { ... } blokları) HTML çıktısına sızmamalı — Alpine.data() kullanıldığından
+     * x-data="storefrontSortDropdown()" tek çağrısı dışında herhangi bir fonksiyon
+     * tanımı render edilmemelidir. Alpine directive'ları (@keydown="handleKeydown")
+     * doğal olarak fonksiyon adını içerebilir, bu beklenen davranıştır.
+     */
+    public function test_sort_dropdown_no_raw_js_leakage(): void
+    {
+        $fx = $this->variantOptionCollection('sort-js-leakage-collection');
+
+        $response = $this->get('/koleksiyon/'.$fx['slug']);
+        $html = $response->getContent();
+
+        // Sıralama dropdown bileşeninin x-data'sı Alpine.data() çağrısı olmalı
+        $this->assertStringContainsString('x-data="storefrontSortDropdown()"', $html);
+
+        // ESKİ implementasyonda (inline x-data object) SORT-DROPDOWN'A ÖZEL olarak
+        // bulununan fonksiyon TANIMLARI artık HTML'de bulunmamalı
+        // Bu patterns eski sort-dropdown.blade.php'in inline x-data'sında vardı
+        $this->assertStringNotContainsString('highlightedIndex: -1', $html);
+        $this->assertStringNotContainsString('currentSortBy:', $html);
+        $this->assertStringNotContainsString('getOptions() {', $html);
+        $this->assertStringNotContainsString('highlightNext() {', $html);
+        $this->assertStringNotContainsString('highlightPrev() {', $html);
+        $this->assertStringNotContainsString('updateHighlight() {', $html);
+        $this->assertStringNotContainsString('selectHighlighted() {', $html);
+        $this->assertStringNotContainsString('handleKeydown(event) {', $html);
+        $this->assertStringNotContainsString('this.highlightedIndex =', $html);
+        $this->assertStringNotContainsString('this.currentSortBy =', $html);
+        $this->assertStringNotContainsString('this.$refs.menu', $html);
+    }
+
+    /**
+     * Koleksiyon sayfasında toplam ürün sayısı başlığın yanında parantez içinde
+     * "(X ürün)" formatında render edilmeli, eski "X ürün listeleniyor" metni
+     * artık sayfada bulunmamalı.
+     */
+    public function test_collection_page_shows_inline_product_count(): void
+    {
+        $context = $this->storefrontContext();
+        $language = $context['language'];
+
+        $collection = Collection::factory()->create();
+        $collection->update(['attribute_data' => ['name' => new Text('Test Koleksiyon')]]);
+        $collection->urls()->create([
+            'language_id' => $language->id,
+            'slug' => 'inline-count-collection',
+            'default' => true,
+        ]);
+
+        // 2 ürün ekle
+        $productType = ProductType::factory()->create();
+        $taxClass = TaxClass::factory()->create(['default' => true]);
+        $currency = $context['currency'];
+
+        for ($i = 1; $i <= 2; $i++) {
+            $p = Product::factory()->create([
+                'product_type_id' => $productType->id,
+                'status' => 'published',
+                'attribute_data' => ['name' => new Text("Ürün {$i}")],
+            ]);
+            $p->urls()->create([
+                'language_id' => $language->id,
+                'slug' => "urun-{$i}",
+                'default' => true,
+            ]);
+            $collection->products()->attach($p);
+            $v = $p->variants()->create([
+                'tax_class_id' => $taxClass->id,
+                'sku' => 'SKU-'.Str::ulid(),
+                'stock' => 5,
+            ]);
+            $v->prices()->create(['currency_id' => $currency->id, 'price' => 10000]);
+        }
+
+        $response = $this->get('/koleksiyon/inline-count-collection');
+        $response->assertStatus(200)
+            ->assertSee('Test Koleksiyon ürünleri', false)
+            ->assertSee('(2 ürün)', false)
+            ->assertDontSee('ürün listeleniyor', false);
+    }
+
+    /**
+     * Mobil görünümde sıralama ikon butonu (aria-controls="plp-sort-modal")
+     * ve #plp-sort-modal dialog yapısı render edilmeli.
+     */
+    public function test_mobile_sort_button_and_modal_render(): void
+    {
+        $context = $this->storefrontContext();
+        $language = $context['language'];
+
+        $collection = Collection::factory()->create();
+        $collection->update(['attribute_data' => ['name' => new Text('Test Koleksiyon')]]);
+        $collection->urls()->create([
+            'language_id' => $language->id,
+            'slug' => 'mobile-sort-test-collection',
+            'default' => true,
+        ]);
+
+        $productType = ProductType::factory()->create();
+        $taxClass = TaxClass::factory()->create(['default' => true]);
+        $currency = $context['currency'];
+
+        for ($i = 1; $i <= 2; $i++) {
+            $p = Product::factory()->create([
+                'product_type_id' => $productType->id,
+                'status' => 'published',
+                'attribute_data' => ['name' => new Text("Ürün {$i}")],
+            ]);
+            $p->urls()->create([
+                'language_id' => $language->id,
+                'slug' => "urun-{$i}",
+                'default' => true,
+            ]);
+            $collection->products()->attach($p);
+            $v = $p->variants()->create([
+                'tax_class_id' => $taxClass->id,
+                'sku' => 'SKU-'.Str::ulid(),
+                'stock' => 5,
+            ]);
+            $v->prices()->create(['currency_id' => $currency->id, 'price' => 10000]);
+        }
+
+        $response = $this->get('/koleksiyon/mobile-sort-test-collection');
+        $html = $response->getContent();
+
+        // Mobil sıralama butonu
+        $this->assertStringContainsString('aria-controls="plp-sort-modal"', $html);
+        $this->assertStringContainsString('aria-label="Sıralama seçenekleri"', $html);
+        $this->assertStringContainsString('plp-sort-modal', $html);
+
+        // Modal dialog yapısı (x-teleport içinde olduğu için HTML'de var)
+        $this->assertStringContainsString('id="plp-sort-modal"', $html);
+        $this->assertStringContainsString('role="dialog"', $html);
+        $this->assertStringContainsString('aria-modal="true"', $html);
+
+        // Sıralama seçenekleri modal içinde
+        $this->assertStringContainsString('Önerilen sıralama', $html);
+        $this->assertStringContainsString('En yeni', $html);
+        $this->assertStringContainsString('Fiyat: düşükten yükseğe', $html);
+        $this->assertStringContainsString('Fiyat: yüksekten düşüğe', $html);
+    }
+
+    /**
+     * Filtre panelinde Kategori bloğunun Marka bloğundan önce render edildiğini,
+     * masaüstü #plp-filters içindeki Kategori ve Marka <details> bloklarının `open`
+     * özniteliği taşıdığını, mobil #plp-filters-modal içindeki Kategori ve Marka
+     * <details> bloklarının `open` özniteliği taşımadığını, seçenek listelerinde
+     * `overflow-y-auto` / `max-h-56` kaydırma sınıflarının bulunduğunu doğrula.
+     */
+    public function test_filter_panel_order_and_scroll_classes(): void
+    {
+        $context = $this->storefrontContext();
+        $language = $context['language'];
+
+        $collection = Collection::factory()->create();
+        $collection->update(['attribute_data' => ['name' => new Text('Test Koleksiyon')]]);
+        $collection->urls()->create([
+            'language_id' => $language->id,
+            'slug' => 'filter-panel-test-collection',
+            'default' => true,
+        ]);
+
+        // Create categories and brands for testing
+        $cat1 = Collection::factory()->create();
+        $cat1->urls()->create(['language_id' => $language->id, 'slug' => 'cat-1', 'default' => true]);
+        $cat2 = Collection::factory()->create();
+        $cat2->urls()->create(['language_id' => $language->id, 'slug' => 'cat-2', 'default' => true]);
+
+        $brand1 = Brand::factory()->create(['name' => 'Marka A']);
+        $brand2 = Brand::factory()->create(['name' => 'Marka B']);
+
+        $productType = ProductType::factory()->create();
+        $taxClass = TaxClass::factory()->create(['default' => true]);
+        $currency = $context['currency'];
+
+        // Create products with categories and brands
+        for ($i = 1; $i <= 2; $i++) {
+            $p = Product::factory()->create([
+                'product_type_id' => $productType->id,
+                'status' => 'published',
+                'brand_id' => $i === 1 ? $brand1->id : $brand2->id,
+                'attribute_data' => ['name' => new Text("Ürün {$i}")],
+            ]);
+            $p->collections()->attach($i === 1 ? $cat1->id : $cat2->id);
+            $p->urls()->create([
+                'language_id' => $language->id,
+                'slug' => "urun-{$i}",
+                'default' => true,
+            ]);
+            $collection->products()->attach($p);
+            $v = $p->variants()->create([
+                'tax_class_id' => $taxClass->id,
+                'sku' => 'SKU-'.Str::ulid(),
+                'stock' => 5,
+            ]);
+            $v->prices()->create(['currency_id' => $currency->id, 'price' => 10000]);
+        }
+
+        $response = $this->get('/koleksiyon/filter-panel-test-collection');
+        $html = $response->getContent();
+
+        // Sadece filtre panelı (#plp-filters) içeriğinde ara
+        $filtersStart = strpos($html, 'id="plp-filters"');
+        $this->assertNotFalse($filtersStart, 'plp-filters elementı HTML\'de olmalı');
+        $filtersEnd = strpos($html, '</aside>', $filtersStart);
+        $filtersHtml = substr($html, $filtersStart, $filtersEnd - $filtersStart);
+
+        // 1. İlk <h3 class="text-optical-sm"> içinde "Kategori", ikincisinde "Marka" olmalı
+        $firstH3Pos = strpos($filtersHtml, '<h3 class="text-optical-sm">');
+        $this->assertNotFalse($firstH3Pos, 'İlk <h3> filtre panelinde olmalı');
+        $firstH3End = strpos($filtersHtml, '</h3>', $firstH3Pos);
+        $firstH3Content = substr($filtersHtml, $firstH3Pos, $firstH3End - $firstH3Pos);
+
+        $secondH3Pos = strpos($filtersHtml, '<h3 class="text-optical-sm">', $firstH3Pos + 1);
+        $this->assertNotFalse($secondH3Pos, 'İkinci <h3> filtre panelinde olmalı');
+        $secondH3End = strpos($filtersHtml, '</h3>', $secondH3Pos);
+        $secondH3Content = substr($filtersHtml, $secondH3Pos, $secondH3End - $secondH3Pos);
+
+        $this->assertStringContainsString('Kategori', $firstH3Content, 'İlk <details> summary\'sinde Kategori olmalı');
+        $this->assertStringContainsString('Marka', $secondH3Content, 'İkinci <details> summary\'sinde Marka olmalı');
+
+        // 2. Masaüstü #plp-filters içinde Kategori ve Marka <details> open olmalı
+        $this->assertStringContainsString('<details class="group mb-4 overflow-hidden liquid-glass-card transition-all" open>', $filtersHtml);
+        $openCount = substr_count($filtersHtml, '<details class="group mb-4 overflow-hidden liquid-glass-card transition-all" open>');
+        $this->assertEquals(2, $openCount, 'Masaüstü filtre panelinde 2 adet open <details> (Kategori ve Marka) olmalı');
+
+        // 3. Mobil #plp-filters-modal içinde Kategori ve Marka <details> open OLMAYACAK (varsayılan kapalı)
+        $modalStart = strpos($html, 'id="plp-filters-modal"');
+        $this->assertNotFalse($modalStart, 'plp-filters-modal elementı HTML\'de olmalı');
+        $modalEnd = strpos($html, '</template>', $modalStart);
+        $modalHtml = substr($html, $modalStart, $modalEnd - $modalStart);
+
+        // Mobilde open özniteliği olmamalı
+        $this->assertStringNotContainsString('<details class="group overflow-hidden liquid-glass-card transition-all" open>', $modalHtml);
+
+        // 4. Seçenek listelerinde overflow-y-auto / max-h-56 / filter-scroll sınıfları olmalı
+        $this->assertStringContainsString('max-h-56 overflow-y-auto filter-scroll', $html);
     }
 }

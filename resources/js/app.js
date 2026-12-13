@@ -450,4 +450,92 @@ document.addEventListener('alpine:init', () => {
             this.$store.cartDrawer.trigger = null;
         },
     }));
+
+    /**
+     * Storefront sıralama dropdown bileşeni.
+     * - Klavye navigasyonu: ArrowDown, ArrowUp, Enter, Space, Escape, Tab
+     * - role="listbox" / role="option" + aria-selected yönetimi
+     * - Tetikleyici buton odak yönetimi
+     * - @click.outside / @keydown.escape.window ile kapanış
+     */
+    Alpine.data('storefrontSortDropdown', () => ({
+        open: false,
+        highlightedIndex: -1,
+        currentSortBy: '',
+
+        init() {
+            // Seçili sıralama değerini Blade'den alır (data atributundan)
+            this.currentSortBy = this.$el.dataset.sortBy ?? 'default';
+
+            this.$watch('open', (value) => {
+                if (value) {
+                    this.highlightedIndex = this.getOptions().findIndex(
+                        (opt) => opt.dataset.value === this.currentSortBy
+                    );
+                } else {
+                    this.highlightedIndex = -1;
+                }
+            });
+        },
+
+        getOptions() {
+            return this.$refs.menu?.querySelectorAll('[role="option"]') ?? [];
+        },
+
+        highlightNext() {
+            const options = this.getOptions();
+            if (options.length === 0) return;
+            this.highlightedIndex = Math.min(this.highlightedIndex + 1, options.length - 1);
+            this.updateHighlight();
+        },
+
+        highlightPrev() {
+            const options = this.getOptions();
+            if (options.length === 0) return;
+            this.highlightedIndex = Math.max(this.highlightedIndex - 1, 0);
+            this.updateHighlight();
+        },
+
+        updateHighlight() {
+            const options = this.getOptions();
+            options.forEach((opt, i) => {
+                opt.setAttribute('aria-selected', i === this.highlightedIndex);
+                if (i === this.highlightedIndex) {
+                    opt.focus({ preventScroll: true });
+                }
+            });
+        },
+
+        selectHighlighted() {
+            const options = this.getOptions();
+            if (this.highlightedIndex >= 0 && options[this.highlightedIndex]) {
+                options[this.highlightedIndex].click();
+            }
+        },
+
+        handleKeydown(event) {
+            switch (event.key) {
+                case 'ArrowDown':
+                    event.preventDefault();
+                    this.highlightNext();
+                    break;
+                case 'ArrowUp':
+                    event.preventDefault();
+                    this.highlightPrev();
+                    break;
+                case 'Enter':
+                case ' ':
+                    event.preventDefault();
+                    this.selectHighlighted();
+                    break;
+                case 'Escape':
+                    this.open = false;
+                    this.$refs.trigger?.focus();
+                    break;
+                case 'Tab':
+                    this.open = false;
+                    break;
+            }
+        },
+    }));
 });

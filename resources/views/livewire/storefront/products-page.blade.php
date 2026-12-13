@@ -1,21 +1,11 @@
 <div x-data="{ mobileFiltersOpen: false, mobileSortOpen: false }" @keydown.escape.window="mobileFiltersOpen = false; mobileSortOpen = false">
-    {{-- Başlık şeridi --}}
+    {{-- Sayfa üst şeridi: sadece başlık ve açıklama (breadcrumb KALDIRILDI) --}}
     <section>
         <div class="anim-fade-up mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
-            <nav aria-label="Yol Haritası" class="mb-6">
-                <ol class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm" role="list">
-                    <li class="inline-flex items-center gap-2">
-                        <a href="{{ url('/') }}" wire:navigate class="text-slate-600 transition-colors hover:text-slate-900 dark:text-slate-300 dark:hover:text-white">Ana Sayfa</a>
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0 text-slate-400 dark:text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
-                    </li>
-                    <li aria-current="page" class="min-w-0 truncate font-medium text-slate-900 dark:text-white">Ürünler</li>
-                </ol>
-            </nav>
-
             <div>
-                <p class="mb-2 text-sm font-semibold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">Katalog</p>
-                <h1 class="text-3xl font-extrabold tracking-tight sm:text-4xl text-optical-lg text-slate-900 dark:text-white">Tüm Ürünler</h1>
-                <p class="mt-3 max-w-2xl text-slate-600 dark:text-slate-300">Tüm kategorilerdeki ürünlerimizi inceleyin, marka ve özelliklere göre filtreleyin.</p>
+                <p class="mb-2 text-sm font-semibold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">{{ __('storefront.products.subtitle_category') ?? 'Katalog' }}</p>
+                <h1 class="text-3xl font-extrabold tracking-tight sm:text-4xl text-optical-lg text-slate-900 dark:text-white">{{ __('storefront.products.title') }}</h1>
+                <p class="mt-3 max-w-2xl text-slate-600 dark:text-slate-300">{{ __('storefront.products.subtitle') }}</p>
             </div>
         </div>
     </section>
@@ -52,11 +42,11 @@
             <aside id="plp-filters" class="hidden lg:block lg:sticky lg:top-32 lg:self-start">
                 <div class="liquid-glass-card p-5">
                     <div class="mb-4 flex items-center justify-between">
-                        <h2 class="font-bold text-slate-900 dark:text-white text-optical-base">Filtreler</h2>
+                        <h2 class="font-bold text-slate-900 dark:text-white text-optical-base">{{ __('storefront.filters.label') }}</h2>
                         <button type="button"
                                 wire:click="clearFilters"
                                 class="text-xs font-semibold text-indigo-600 transition-colors hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300 motion-fast active:scale-95">
-                            Temizle
+                            {{ __('storefront.filters.clear') }}
                         </button>
                     </div>
 
@@ -66,8 +56,8 @@
                             <input id="plp-search"
                                    type="text"
                                    wire:model.live.debounce.300ms="searchTerm"
-                                   placeholder="Ürün ara..."
-                                   aria-label="Ürün ara"
+                                   placeholder="{{ __('storefront.filters.search_placeholder') }}"
+                                   aria-label="{{ __('storefront.filters.search_aria') }}"
                                    class="block w-full border-0 bg-transparent py-2.5 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-500 focus:border-0 focus:outline-none focus:ring-0 dark:text-slate-100 dark:placeholder:text-slate-400" />
                             <svg xmlns="http://www.w3.org/2000/svg" class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500 dark:text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
@@ -75,47 +65,24 @@
                         </div>
                     </div>
 
-                    {{-- Marka --}}
-                    @if (!empty($brands))
-                        <details class="group mb-4 overflow-hidden liquid-glass-card transition-all">
-                            <summary class="flex cursor-pointer select-none items-center justify-between px-3.5 py-2.5 text-sm font-bold text-slate-900 transition-colors hover:bg-white/40 hover:text-indigo-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500/40 dark:text-white dark:hover:bg-white/5 dark:hover:text-indigo-400 [&::-webkit-details-marker]:hidden">
-                                <h3 class="text-optical-sm">Marka</h3>
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0 text-slate-500 dark:text-slate-400 transition-transform group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-                                </svg>
-                            </summary>
-                            <div class="space-y-2 border-t border-white/50 px-3.5 py-3 dark:border-white/10">
-                                @foreach ($brands as $brand)
-                                    <label for="plp-brand-{{ $brand['key'] }}" class="flex cursor-pointer items-center gap-2.5 rounded-lg px-1 py-0.5 text-sm text-slate-700 transition-colors hover:text-indigo-600 dark:text-slate-300 dark:hover:text-indigo-400">
-                                        <input type="checkbox"
-                                               id="plp-brand-{{ $brand['key'] }}"
-                                               wire:model.live="brandFilters.{{ $brand['key'] }}"
-                                               class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 dark:border-slate-500 dark:bg-slate-800" />
-                                        <span>{{ $brand['name'] }}</span>
-                                    </label>
-                                @endforeach
-                            </div>
-                        </details>
-                    @endif
-
                     {{-- Kategori --}}
                     @if (!empty($categories))
-                        <details class="group mb-4 overflow-hidden liquid-glass-card transition-all">
+                        <details class="group mb-4 overflow-hidden liquid-glass-card transition-all" open>
                             <summary class="flex cursor-pointer select-none items-center justify-between px-3.5 py-2.5 text-sm font-bold text-slate-900 transition-colors hover:bg-white/40 hover:text-indigo-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500/40 dark:text-white dark:hover:bg-white/5 dark:hover:text-indigo-400 [&::-webkit-details-marker]:hidden">
-                                <h3 class="text-optical-sm">Kategori</h3>
+                                <h3 class="text-optical-sm">{{ __('storefront.filters.categories') }}</h3>
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0 text-slate-500 dark:text-slate-400 transition-transform group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
                                 </svg>
                             </summary>
-                            <fieldset class="space-y-2 border-t border-white/50 px-3.5 py-3 dark:border-white/10">
-                                <legend class="sr-only">Kategori</legend>
+                            <fieldset class="space-y-2 border-t border-white/50 px-3.5 py-3 dark:border-white/10 max-h-56 overflow-y-auto filter-scroll">
+                                <legend class="sr-only">{{ __('storefront.filters.categories') }}</legend>
                                 <label for="plp-category-all" class="flex cursor-pointer items-center gap-2.5 rounded-lg px-1 py-0.5 text-sm text-slate-700 transition-colors hover:text-indigo-600 dark:text-slate-300 dark:hover:text-indigo-400">
                                     <input type="radio"
                                            id="plp-category-all"
                                            wire:model.live="selectedCategoryId"
                                            value=""
                                            class="h-4 w-4 border-slate-300 text-indigo-600 focus:ring-indigo-500 dark:border-slate-500 dark:bg-slate-800" />
-                                    <span>Tüm Kategoriler</span>
+                                    <span>{{ __('storefront.filters.all_categories') }}</span>
                                 </label>
                                 @foreach ($categories as $category)
                                     <label for="plp-category-{{ $category['id'] }}" class="flex cursor-pointer items-center gap-2.5 rounded-lg px-1 py-0.5 text-sm text-slate-700 transition-colors hover:text-indigo-600 dark:text-slate-300 dark:hover:text-indigo-400">
@@ -131,16 +98,39 @@
                         </details>
                     @endif
 
-                    {{-- Etiketler --}}
-                    @if (!empty($tags))
-                        <details class="group mb-4 overflow-hidden liquid-glass-card transition-all">
+                    {{-- Marka --}}
+                    @if (!empty($brands))
+                        <details class="group mb-4 overflow-hidden liquid-glass-card transition-all" open>
                             <summary class="flex cursor-pointer select-none items-center justify-between px-3.5 py-2.5 text-sm font-bold text-slate-900 transition-colors hover:bg-white/40 hover:text-indigo-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500/40 dark:text-white dark:hover:bg-white/5 dark:hover:text-indigo-400 [&::-webkit-details-marker]:hidden">
-                                <h3 class="text-optical-sm">Etiketler</h3>
+                                <h3 class="text-optical-sm">{{ __('storefront.filters.brands') }}</h3>
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0 text-slate-500 dark:text-slate-400 transition-transform group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
                                 </svg>
                             </summary>
-                            <div class="space-y-2 border-t border-white/50 px-3.5 py-3 dark:border-white/10">
+                            <div class="space-y-2 border-t border-white/50 px-3.5 py-3 dark:border-white/10 max-h-56 overflow-y-auto filter-scroll">
+                                @foreach ($brands as $brand)
+                                    <label for="plp-brand-{{ $brand['key'] }}" class="flex cursor-pointer items-center gap-2.5 rounded-lg px-1 py-0.5 text-sm text-slate-700 transition-colors hover:text-indigo-600 dark:text-slate-300 dark:hover:text-indigo-400">
+                                        <input type="checkbox"
+                                               id="plp-brand-{{ $brand['key'] }}"
+                                               wire:model.live="brandFilters.{{ $brand['key'] }}"
+                                               class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 dark:border-slate-500 dark:bg-slate-800" />
+                                        <span>{{ $brand['name'] }}</span>
+                                    </label>
+                                @endforeach
+                            </div>
+                        </details>
+                    @endif
+
+                    {{-- Etiketler --}}
+                    @if (!empty($tags))
+                        <details class="group mb-4 overflow-hidden liquid-glass-card transition-all">
+                            <summary class="flex cursor-pointer select-none items-center justify-between px-3.5 py-2.5 text-sm font-bold text-slate-900 transition-colors hover:bg-white/40 hover:text-indigo-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500/40 dark:text-white dark:hover:bg-white/5 dark:hover:text-indigo-400 [&::-webkit-details-marker]:hidden">
+                                <h3 class="text-optical-sm">{{ __('storefront.filters.tags') }}</h3>
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0 text-slate-500 dark:text-slate-400 transition-transform group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </summary>
+                            <div class="space-y-2 border-t border-white/50 px-3.5 py-3 dark:border-white/10 max-h-56 overflow-y-auto filter-scroll">
                                 @foreach ($tags as $tag)
                                     <label for="plp-tag-{{ $tag['key'] }}" class="flex cursor-pointer items-center gap-2.5 rounded-lg px-1 py-0.5 text-sm text-slate-700 transition-colors hover:text-indigo-600 dark:text-slate-300 dark:hover:text-indigo-400">
                                         <input type="checkbox"
@@ -163,7 +153,7 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
                                 </svg>
                             </summary>
-                            <div class="space-y-2 border-t border-white/50 px-4 py-3 dark:border-white/10">
+                            <div class="space-y-2 border-t border-white/50 px-4 py-3 dark:border-white/10 max-h-56 overflow-y-auto filter-scroll">
                                 @foreach ($option['values'] as $value)
                                     <label for="plp-option-{{ $option['key'] }}-{{ $value['key'] }}"
                                            class="flex cursor-pointer items-center gap-2.5 rounded-lg px-1 py-0.5 text-sm text-slate-700 transition-colors hover:text-indigo-600 dark:text-slate-300 dark:hover:text-indigo-400">
@@ -181,14 +171,14 @@
                     {{-- Filterable ürün öznitelikleri --}}
                     @if (!empty($attributeFilterOptions))
                         <div class="mb-5">
-                            <h3 class="mb-1.5 text-sm font-medium text-slate-700 dark:text-slate-300 text-optical-sm">Öznitelikler</h3>
+                            <h3 class="mb-1.5 text-sm font-medium text-slate-700 dark:text-slate-300 text-optical-sm">{{ __('storefront.filters.attributes') }}</h3>
                             @foreach ($attributeFilterOptions as $attributeOption)
                                 <label for="plp-attr-{{ $attributeOption['handle'] }}" class="mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-400">{{ $attributeOption['name'] }}</label>
                                 <div class="liquid-glass-card mb-3">
                                     <select id="plp-attr-{{ $attributeOption['handle'] }}"
                                             wire:model.live="attributeFilters.{{ $attributeOption['handle'] }}"
                                             class="block w-full py-2.5 px-3.5 text-sm text-slate-900 transition-colors placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 dark:text-slate-100 last:mb-0">
-                                        <option value="">Tümü</option>
+                                        <option value="">{{ __('storefront.filters.all_categories') }}</option>
                                         @foreach ($attributeOption['values'] as $attributeValue)
                                             <option value="{{ $attributeValue }}">{{ $attributeValue }}</option>
                                         @endforeach
@@ -202,57 +192,68 @@
 
             {{-- Sağ: sonuçlar --}}
             <div class="min-w-0">
-                {{-- Başlık satırı: Ürünler + sayısı + mobil ikon butonlar + masaüstü sıralama --}}
-                <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                        <h2 class="text-2xl font-bold text-slate-900 dark:text-white text-optical-base">Ürünler</h2>
-                        <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">{{ $paginator->total() }} ürün listeleniyor</p>
-                    </div>
+                {{-- Breadcrumb + Başlık satırı: Ekmek kırıntısı + Ürünler + sayısı + mobil ikon butonlar + masaüstü sıralama --}}
+                <div class="mb-6">
+                    {{-- Ekmek Kırıntısı (Breadcrumb) - WCAG 2.4.8 --}}
+                    <nav aria-label="{{ __('storefront.breadcrumb.aria_label') ?? 'Yol Haritası' }}" class="mb-4">
+                        <ol class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm" role="list">
+                            <li class="inline-flex items-center gap-2">
+                                <a href="{{ url('/') }}" wire:navigate class="inline-flex items-center gap-1.5 text-slate-600 transition-colors hover:text-slate-900 dark:text-slate-300 dark:hover:text-white">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                                    </svg>
+                                    <span>{{ __('storefront.breadcrumb.home') }}</span>
+                                </a>
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0 text-slate-400 dark:text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+                            </li>
+                            <li aria-current="page" class="min-w-0 truncate font-medium text-slate-900 dark:text-white">{{ __('storefront.breadcrumb.products') }}</li>
+                        </ol>
+                    </nav>
 
-                    {{-- Mobil: Filtreler ve Sıralama ikon butonları --}}
-                    <div class="ml-auto flex shrink-0 items-center gap-2 lg:hidden">
-                        {{-- Filtreler İkon Butonu --}}
-                        <button type="button"
-                                @click="mobileFiltersOpen = true; mobileSortOpen = false"
-                                :aria-expanded="mobileFiltersOpen"
-                                aria-controls="plp-filters-modal"
-                                aria-label="Filtreler"
-                                class="relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl liquid-glass text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
-                            </svg>
-                            @if ($activeFilterCount > 0)
-                                <span class="absolute -top-1 -right-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-indigo-600 px-1.5 text-xs font-bold text-white">{{ $activeFilterCount }}</span>
-                            @endif
-                        </button>
+                    {{-- Başlık satırı --}}
+                    <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-baseline flex-wrap gap-2">
+                            <h2 class="text-2xl font-bold text-slate-900 dark:text-white text-optical-base">{{ __('storefront.products.title') }}</h2>
+                            <span class="font-normal text-base sm:text-lg text-slate-500 dark:text-slate-400">{{ __('storefront.products.count_inline', ['count' => $paginator->total()]) }}</span>
+                        </div>
 
-                        {{-- Sıralama İkon Butonu --}}
-                        <button type="button"
-                                @click="mobileSortOpen = true; mobileFiltersOpen = false"
-                                :aria-expanded="mobileSortOpen"
-                                aria-controls="plp-sort-modal"
-                                aria-label="Sıralama"
-                                class="relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl liquid-glass text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
-                            </svg>
-                            @if ($sortBy !== 'default')
-                                <span class="absolute -top-1 -right-1 h-2 w-2 rounded-full bg-indigo-600"></span>
-                            @endif
-                        </button>
-                    </div>
+                        {{-- Mobil: Filtreler ve Sıralama ikon butonları --}}
+                        <div class="ml-auto flex shrink-0 items-center gap-2 lg:hidden">
+                            {{-- Filtreler İkon Butonu --}}
+                            <button type="button"
+                                    @click="mobileFiltersOpen = true; mobileSortOpen = false"
+                                    :aria-expanded="mobileFiltersOpen"
+                                    aria-controls="plp-filters-modal"
+                                    aria-label="{{ __('storefront.filters.label') }}"
+                                    class="relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl liquid-glass text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                                </svg>
+                                @if ($activeFilterCount > 0)
+                                    <span class="absolute -top-1 -right-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-indigo-600 px-1.5 text-xs font-bold text-white">{{ $activeFilterCount }}</span>
+                                @endif
+                            </button>
 
-                    {{-- Masaüstü: Sıralama select --}}
-                    <div class="hidden lg:block">
-                        <label for="plp-sort" class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Sıralama</label>
-                        <select id="plp-sort"
-                                wire:model.live="sortBy"
-                                class="block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-sm transition-colors focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-indigo-400 sm:w-56">
-                            <option value="default">Önerilen sıralama</option>
-                            <option value="newest">En yeni</option>
-                            <option value="price_asc">Fiyat: düşükten yükseğe</option>
-                            <option value="price_desc">Fiyat: yüksekten düşüğe</option>
-                        </select>
+                            {{-- Sıralama İkon Butonu --}}
+                            <button type="button"
+                                    @click="mobileSortOpen = true; mobileFiltersOpen = false"
+                                    :aria-expanded="mobileSortOpen"
+                                    aria-controls="plp-sort-modal"
+                                    aria-label="{{ __('storefront.sort.aria_label') ?? 'Sıralama' }}"
+                                    class="relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl liquid-glass text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
+                                </svg>
+                                @if ($sortBy !== 'default')
+                                    <span class="absolute -top-1 -right-1 h-2 w-2 rounded-full bg-indigo-600"></span>
+                                @endif
+                            </button>
+                        </div>
+
+                        {{-- Masaüstü: Sıralama dropdown (yeni bileşen) --}}
+                        <div class="hidden lg:block">
+                            <x-storefront.sort-dropdown :sort-by="$sortBy" wire-model="sortBy" />
+                        </div>
                     </div>
                 </div>
 
@@ -366,7 +367,7 @@
              @click.self="mobileFiltersOpen = false"
              role="dialog"
              aria-modal="true"
-             aria-label="Filtreler"
+             aria-label="{{ __('storefront.filters.label') }}"
              class="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/60 px-4 pb-4 lg:hidden">
             <div x-show="mobileFiltersOpen"
                  x-cloak
@@ -375,14 +376,14 @@
                  class="w-full max-w-lg max-h-[85dvh] liquid-glass-card rounded-3xl border border-white/70 bg-white/95 dark:border-white/15 dark:bg-slate-900/95 shadow-2xl backdrop-blur-2xl flex flex-col">
                 {{-- Modal Header --}}
                 <div class="flex items-center justify-between p-4 border-b border-slate-200/70 dark:border-white/10">
-                    <h3 class="text-lg font-bold text-slate-900 dark:text-white">Filtreler</h3>
+                    <h3 class="text-lg font-bold text-slate-900 dark:text-white">{{ __('storefront.filters.label') }}</h3>
                     <div class="flex items-center gap-2">
                         @if ($activeFilterCount > 0)
                             <button type="button"
                                     wire:click="clearFilters"
                                     @click="mobileFiltersOpen = false"
                                     class="text-xs font-semibold text-indigo-600 transition-colors hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300 motion-fast active:scale-95 inline-flex">
-                                Temizle
+                                {{ __('storefront.filters.clear') }}
                             </button>
                         @endif
                         <button type="button"
@@ -403,55 +404,32 @@
                         <input id="plp-search-mobile"
                                type="text"
                                wire:model.live.debounce.300ms="searchTerm"
-                               placeholder="Ürün ara..."
-                               aria-label="Ürün ara"
+                               placeholder="{{ __('storefront.filters.search_placeholder') }}"
+                               aria-label="{{ __('storefront.filters.search_aria') }}"
                                class="block w-full border-0 bg-transparent py-2.5 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-500 focus:border-0 focus:outline-none focus:ring-0 dark:text-slate-100 dark:placeholder:text-slate-400" />
-                        <svg xmlns="http://www.w3.0" class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500 dark:text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500 dark:text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
                         </svg>
                     </div>
-
-                    {{-- Marka --}}
-                    @if (!empty($brands))
-                        <details class="group overflow-hidden liquid-glass-card transition-all">
-                            <summary class="flex cursor-pointer select-none items-center justify-between px-3.5 py-2.5 text-sm font-bold text-slate-900 transition-colors hover:bg-white/40 hover:text-indigo-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500/40 dark:text-white dark:hover:bg-white/5 dark:hover:text-indigo-400 [&::-webkit-details-marker]:hidden">
-                                <h3 class="text-optical-sm">Marka</h3>
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0 text-slate-500 dark:text-slate-400 transition-transform group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-                                </svg>
-                            </summary>
-                            <div class="space-y-2 border-t border-white/50 px-3.5 py-3 dark:border-white/10">
-                                @foreach ($brands as $brand)
-                                    <label for="plp-brand-mobile-{{ $brand['key'] }}" class="flex cursor-pointer items-center gap-2.5 rounded-lg px-1 py-0.5 text-sm text-slate-700 transition-colors hover:text-indigo-600 dark:text-slate-300 dark:hover:text-indigo-400">
-                                        <input type="checkbox"
-                                               id="plp-brand-mobile-{{ $brand['key'] }}"
-                                               wire:model.live="brandFilters.{{ $brand['key'] }}"
-                                               class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 dark:border-slate-500 dark:bg-slate-800" />
-                                        <span>{{ $brand['name'] }}</span>
-                                    </label>
-                                @endforeach
-                            </div>
-                        </details>
-                    @endif
 
                     {{-- Kategori --}}
                     @if (!empty($categories))
                         <details class="group overflow-hidden liquid-glass-card transition-all">
                             <summary class="flex cursor-pointer select-none items-center justify-between px-3.5 py-2.5 text-sm font-bold text-slate-900 transition-colors hover:bg-white/40 hover:text-indigo-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500/40 dark:text-white dark:hover:bg-white/5 dark:hover:text-indigo-400 [&::-webkit-details-marker]:hidden">
-                                <h3 class="text-optical-sm">Kategori</h3>
+                                <h3 class="text-optical-sm">{{ __('storefront.filters.categories') }}</h3>
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0 text-slate-500 dark:text-slate-400 transition-transform group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
                                 </svg>
                             </summary>
-                            <fieldset class="space-y-2 border-t border-white/50 px-3.5 py-3 dark:border-white/10">
-                                <legend class="sr-only">Kategori</legend>
+                            <fieldset class="space-y-2 border-t border-white/50 px-3.5 py-3 dark:border-white/10 max-h-56 overflow-y-auto filter-scroll">
+                                <legend class="sr-only">{{ __('storefront.filters.categories') }}</legend>
                                 <label for="plp-category-mobile-all" class="flex cursor-pointer items-center gap-2.5 rounded-lg px-1 py-0.5 text-sm text-slate-700 transition-colors hover:text-indigo-600 dark:text-slate-300 dark:hover:text-indigo-400">
                                     <input type="radio"
                                            id="plp-category-mobile-all"
                                            wire:model.live="selectedCategoryId"
                                            value=""
                                            class="h-4 w-4 border-slate-300 text-indigo-600 focus:ring-indigo-500 dark:border-slate-500 dark:bg-slate-800" />
-                                    <span>Tüm Kategoriler</span>
+                                    <span>{{ __('storefront.filters.all_categories') }}</span>
                                 </label>
                                 @foreach ($categories as $category)
                                     <label for="plp-category-mobile-{{ $category['id'] }}" class="flex cursor-pointer items-center gap-2.5 rounded-lg px-1 py-0.5 text-sm text-slate-700 transition-colors hover:text-indigo-600 dark:text-slate-300 dark:hover:text-indigo-400">
@@ -467,16 +445,39 @@
                         </details>
                     @endif
 
-                    {{-- Etiketler --}}
-                    @if (!empty($tags))
+                    {{-- Marka --}}
+                    @if (!empty($brands))
                         <details class="group overflow-hidden liquid-glass-card transition-all">
                             <summary class="flex cursor-pointer select-none items-center justify-between px-3.5 py-2.5 text-sm font-bold text-slate-900 transition-colors hover:bg-white/40 hover:text-indigo-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500/40 dark:text-white dark:hover:bg-white/5 dark:hover:text-indigo-400 [&::-webkit-details-marker]:hidden">
-                                <h3 class="text-optical-sm">Etiketler</h3>
+                                <h3 class="text-optical-sm">{{ __('storefront.filters.brands') }}</h3>
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0 text-slate-500 dark:text-slate-400 transition-transform group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
                                 </svg>
                             </summary>
-                            <div class="space-y-2 border-t border-white/50 px-3.5 py-3 dark:border-white/10">
+                            <div class="space-y-2 border-t border-white/50 px-3.5 py-3 dark:border-white/10 max-h-56 overflow-y-auto filter-scroll">
+                                @foreach ($brands as $brand)
+                                    <label for="plp-brand-mobile-{{ $brand['key'] }}" class="flex cursor-pointer items-center gap-2.5 rounded-lg px-1 py-0.5 text-sm text-slate-700 transition-colors hover:text-indigo-600 dark:text-slate-300 dark:hover:text-indigo-400">
+                                        <input type="checkbox"
+                                               id="plp-brand-mobile-{{ $brand['key'] }}"
+                                               wire:model.live="brandFilters.{{ $brand['key'] }}"
+                                               class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 dark:border-slate-500 dark:bg-slate-800" />
+                                        <span>{{ $brand['name'] }}</span>
+                                    </label>
+                                @endforeach
+                            </div>
+                        </details>
+                    @endif
+
+                    {{-- Etiketler --}}
+                    @if (!empty($tags))
+                        <details class="group overflow-hidden liquid-glass-card transition-all">
+                            <summary class="flex cursor-pointer select-none items-center justify-between px-3.5 py-2.5 text-sm font-bold text-slate-900 transition-colors hover:bg-white/40 hover:text-indigo-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500/40 dark:text-white dark:hover:bg-white/5 dark:hover:text-indigo-400 [&::-webkit-details-marker]:hidden">
+                                <h3 class="text-optical-sm">{{ __('storefront.filters.tags') }}</h3>
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0 text-slate-500 dark:text-slate-400 transition-transform group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </summary>
+                            <div class="space-y-2 border-t border-white/50 px-3.5 py-3 dark:border-white/10 max-h-56 overflow-y-auto filter-scroll">
                                 @foreach ($tags as $tag)
                                     <label for="plp-tag-mobile-{{ $tag['key'] }}" class="flex cursor-pointer items-center gap-2.5 rounded-lg px-1 py-0.5 text-sm text-slate-700 transition-colors hover:text-indigo-600 dark:text-slate-300 dark:hover:text-indigo-400">
                                         <input type="checkbox"
@@ -499,7 +500,7 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
                                 </svg>
                             </summary>
-                            <div class="space-y-2 border-t border-white/50 px-4 py-3 dark:border-white/10">
+                            <div class="space-y-2 border-t border-white/50 px-4 py-3 dark:border-white/10 max-h-56 overflow-y-auto filter-scroll">
                                 @foreach ($option['values'] as $value)
                                     <label for="plp-option-mobile-{{ $option['key'] }}-{{ $value['key'] }}"
                                            class="flex cursor-pointer items-center gap-2.5 rounded-lg px-1 py-0.5 text-sm text-slate-700 transition-colors hover:text-indigo-600 dark:text-slate-300 dark:hover:text-indigo-400">
@@ -517,14 +518,14 @@
                     {{-- Filterable ürün öznitelikleri --}}
                     @if (!empty($attributeFilterOptions))
                         <div>
-                            <h3 class="mb-1.5 text-sm font-medium text-slate-700 dark:text-slate-300 text-optical-sm">Öznitelikler</h3>
+                            <h3 class="mb-1.5 text-sm font-medium text-slate-700 dark:text-slate-300 text-optical-sm">{{ __('storefront.filters.attributes') }}</h3>
                             @foreach ($attributeFilterOptions as $attributeOption)
                                 <label for="plp-attr-mobile-{{ $attributeOption['handle'] }}" class="mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-400">{{ $attributeOption['name'] }}</label>
                                 <div class="liquid-glass-card mb-3">
                                     <select id="plp-attr-mobile-{{ $attributeOption['handle'] }}"
                                             wire:model.live="attributeFilters.{{ $attributeOption['handle'] }}"
                                             class="block w-full py-2.5 px-3.5 text-sm text-slate-900 transition-colors placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 dark:text-slate-100 last:mb-0">
-                                        <option value="">Tümü</option>
+                                        <option value="">{{ __('storefront.filters.all_categories') }}</option>
                                         @foreach ($attributeOption['values'] as $attributeValue)
                                             <option value="{{ $attributeValue }}">{{ $attributeValue }}</option>
                                         @endforeach
@@ -556,7 +557,7 @@
              @click.self="mobileSortOpen = false"
              role="dialog"
              aria-modal="true"
-             aria-label="Sıralama"
+             aria-label="{{ __('storefront.sort.aria_label') ?? 'Sıralama' }}"
              class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 px-4 lg:hidden">
             <div x-show="mobileSortOpen"
                  x-cloak
@@ -565,7 +566,7 @@
                  class="w-full max-w-lg liquid-glass-card rounded-3xl border border-white/70 bg-white/95 dark:border-white/15 dark:bg-slate-900/95 shadow-2xl backdrop-blur-2xl">
                 {{-- Modal Header --}}
                 <div class="flex items-center justify-between p-4 border-b border-slate-200/70 dark:border-white/10">
-                    <h3 class="text-lg font-bold text-slate-900 dark:text-white">Sıralama</h3>
+                    <h3 class="text-lg font-bold text-slate-900 dark:text-white">{{ __('storefront.sort.aria_label') ?? 'Sıralama' }}</h3>
                     <button type="button"
                             @click="mobileSortOpen = false"
                             aria-label="Sıralamayı kapat"
@@ -580,17 +581,17 @@
                 <div class="p-4 space-y-1">
                     @php
                         $sortOptions = [
-                            'default' => 'Önerilen sıralama',
-                            'newest' => 'En yeni',
-                            'price_asc' => 'Fiyat: düşükten yükseğe',
-                            'price_desc' => 'Fiyat: yüksekten düşüğe',
+                            'default' => __('storefront.sort.default'),
+                            'newest' => __('storefront.sort.newest'),
+                            'price_asc' => __('storefront.sort.price_asc'),
+                            'price_desc' => __('storefront.sort.price_desc'),
                         ];
                     @endphp
                     @foreach ($sortOptions as $value => $label)
                         <button type="button"
                                 wire:click="$set('sortBy', '{{ $value }}')"
                                 @click="mobileSortOpen = false"
-                                class="w-full min-h-11 flex items-center justify-between px-4 py-3 rounded-xl text-left text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800 {{ $sortBy === $value ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300' : '' }}">
+                                class="w-full min-h-11 flex items-center justify-between px-4 py-3 rounded-xl text-left text-sm font-medium text-slate-700 transition-colors motion-fast hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800 {{ $sortBy === $value ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300' : '' }}">
                             <span>{{ $label }}</span>
                             @if ($sortBy === $value)
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0 text-indigo-600 dark:text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
