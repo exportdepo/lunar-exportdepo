@@ -1,14 +1,4 @@
 <div x-data="{ mobileFiltersOpen: false, mobileSortOpen: false }" @keydown.escape.window="mobileFiltersOpen = false; mobileSortOpen = false">
-    {{-- Sayfa üst şeridi: sadece başlık ve açıklama (breadcrumb KALDIRILDI) --}}
-    <section>
-        <div class="anim-fade-up mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
-            <div>
-                <p class="mb-2 text-sm font-semibold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">{{ __('storefront.products.subtitle_category') ?? 'Katalog' }}</p>
-                <h1 class="text-3xl font-extrabold tracking-tight sm:text-4xl text-optical-lg text-slate-900 dark:text-white">{{ __('storefront.products.title') }}</h1>
-                <p class="mt-3 max-w-2xl text-slate-600 dark:text-slate-300">{{ __('storefront.products.subtitle') }}</p>
-            </div>
-        </div>
-    </section>
 
     {{-- Aktif filtre sayısını hesapla (başlık satırında rozet için) --}}
     @php
@@ -35,7 +25,7 @@
         $activeFilterCount = (int) filled($searchTerm) + (int) (bool) $selectedCategoryId + $activeBrandFilterCount + $activeTagFilterCount + $activeOptionFilterCount + count(array_filter($attributeFilters));
     @endphp
 
-    <div class="stagger-in mx-auto max-w-7xl px-4 pt-10 pb-4 sm:py-10 sm:px-6 lg:px-8">
+    <section class="stagger-in mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
 
         <div class="grid gap-8 lg:grid-cols-[15rem_minmax(0,1fr)]">
             {{-- Sol: filtre sütunu (sadece masaüstü) --}}
@@ -213,7 +203,7 @@
                     {{-- Başlık satırı --}}
                     <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
                         <div class="flex items-baseline flex-wrap gap-2">
-                            <h2 class="text-2xl font-bold text-slate-900 dark:text-white text-optical-base">{{ __('storefront.products.title') }}</h2>
+                            <h1 class="text-3xl font-extrabold text-optical-lg text-slate-900 dark:text-white sm:text-4xl">{{ __('storefront.products.title') }}</h1>
                             <span class="font-normal text-base sm:text-lg text-slate-500 dark:text-slate-400">{{ __('storefront.products.count_inline', ['count' => $paginator->total()]) }}</span>
                         </div>
 
@@ -356,7 +346,7 @@
                 @endif
             </div>
         </div>
-    </div>
+    </section>
 
     {{-- Filtreler Modalı (Mobil) --}}
     <template x-teleport="body">

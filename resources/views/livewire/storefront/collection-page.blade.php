@@ -1,37 +1,13 @@
 {{--
-    Kategori listeleme sayfası (PLP) — Phase 4b.
+    Koleksiyon listeleme sayfası (PLP) — Phase 4b.
 
-    Akış: kompakt koleksiyon başlığı -> sol sticky filtre sütunu + sağ ürün ızgarası.
+    Akış: breadcrumb + h1 başlık satırı -> sol sticky filtre sütunu + sağ ürün ızgarası.
     Filtreler (arama, kategori, varyant özellik/değer) mevcut Livewire API'leri
     (wire:model + clearFilters) ile çalışır; ürünler ortak `product-grid` partial'ı
     üzerinden Phase 2 ürün kartlarıyla çizilir.
     Mobilde filtreler Alpine paneliyle açılır/kapanır.
 --}}
 <div x-data="{ mobileFiltersOpen: false, mobileSortOpen: false }" @keydown.escape.window="mobileFiltersOpen = false; mobileSortOpen = false">
-    {{-- Koleksiyon başlık şeridi --}}
-    <section>
-        <div class="anim-fade-up mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
-            {{-- Breadcrumb (WCAG 2.4.8) - TAŞINDI: artık sonuçlar sütununda --}}
-
-            <div class="mt-4 grid gap-6 md:grid-cols-[minmax(0,1fr)_16rem] md:items-center">
-                <div>
-                    <p class="mb-2 text-sm font-semibold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">Koleksiyon</p>
-                    <h1 class="text-3xl font-extrabold tracking-tight sm:text-4xl text-optical-lg text-slate-900 dark:text-white">{{ $collection['name'] }}</h1>
-                    <p class="mt-3 max-w-2xl text-slate-600 dark:text-slate-300">{{ $collection['description'] }}</p>
-                </div>
-
-                @if ($collection['image_url'])
-                    <img src="{{ $collection['image_url'] }}"
-                         alt="{{ $collection['name'] }}"
-                         loading="lazy"
-                         decoding="async"
-                         width="800"
-                         height="600"
-                         class="aspect-4/3 w-full rounded-2xl object-cover shadow-2xl">
-                @endif
-            </div>
-        </div>
-    </section>
 
     {{-- Aktif filtre sayısını hesapla (başlık satırında rozet için) --}}
     @php
@@ -58,7 +34,7 @@
         $activeFilterCount = (int) filled($searchTerm) + (int) (bool) $selectedCategoryId + $activeBrandFilterCount + $activeTagFilterCount + $activeOptionFilterCount + count(array_filter($attributeFilters));
     @endphp
 
-    <div class="stagger-in mx-auto max-w-7xl px-4 pt-10 pb-4 sm:py-10 sm:px-6 lg:px-8">
+    <section class="stagger-in mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
 
         <div class="grid gap-8 lg:grid-cols-[15rem_minmax(0,1fr)]">
             {{-- Sol: filtre sütunu (sadece masaüstü) --}}
@@ -244,7 +220,7 @@
                     {{-- Başlık satırı --}}
                     <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
                         <div class="flex items-baseline flex-wrap gap-2">
-                            <h2 class="text-2xl font-bold text-slate-900 dark:text-white text-optical-base">{{ __('storefront.collection.products_title', ['name' => $collection['name']]) }}</h2>
+                            <h1 class="text-3xl font-extrabold text-optical-lg text-slate-900 dark:text-white sm:text-4xl">{{ __('storefront.collection.products_title', ['name' => $collection['name']]) }}</h1>
                             <span class="font-normal text-base sm:text-lg text-slate-500 dark:text-slate-400">{{ __('storefront.collection.count_inline', ['count' => count($products)]) }}</span>
                         </div>
 
@@ -381,7 +357,7 @@
                 @endif
             </div>
         </div>
-    </div>
+    </section>
 
     {{-- Filtreler Modalı (Mobil) --}}
     <template x-teleport="body">

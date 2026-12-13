@@ -583,4 +583,94 @@ class ProductsPageTest extends TestCase
         // 4. Seçenek listelerinde overflow-y-auto / max-h-56 / filter-scroll sınıfları olmalı
         $this->assertStringContainsString('max-h-56 overflow-y-auto filter-scroll', $html);
     }
+
+    /**
+     * Ürünler sayfasında üst hero şeridi (anim-fade-up section) kaldırıldığını,
+     * sayfada tam olarak 1 adet <h1> bulunduğunu ve içeriğin "Tüm Ürünler" olduğunu
+     * DOM ile doğrular (WCAG 1.3.1 başlık hiyerarşisi).
+     */
+    public function test_products_page_hero_removed_and_single_h1(): void
+    {
+        $language = Language::factory()->create(['code' => 'tr', 'default' => true]);
+        $currency = Currency::factory()->create(['code' => 'TRY', 'default' => true]);
+        $taxClass = TaxClass::factory()->create(['default' => true]);
+        $productType = ProductType::factory()->create();
+
+        // 3 ürün oluştur
+        for ($i = 1; $i <= 3; $i++) {
+            $p = Product::factory()->create([
+                'product_type_id' => $productType->id,
+                'status' => 'published',
+                'attribute_data' => ['name' => new Text("Ürün {$i}")],
+            ]);
+            $v = ProductVariant::factory()->create([
+                'product_id' => $p->id,
+                'tax_class_id' => $taxClass->id,
+                'stock' => 5,
+            ]);
+            $v->prices()->create([
+                'priceable_type' => $v->getMorphClass(),
+                'priceable_id' => $v->id,
+                'currency_id' => $currency->id,
+                'price' => 10000,
+            ]);
+            Url::factory()->create([
+                'element_type' => $p->getMorphClass(),
+                'element_id' => $p->id,
+                'language_id' => $language->id,
+                'slug' => "urun-{$i}",
+                'default' => true,
+            ]);
+        }
+
+        $response = $this->get('/urunler');
+        $response->assertStatus(200);
+
+        $html = $response->getContent();
+        $xpath = $this->parseHtml($html);
+
+        // 1. Üst hero şeridi (anim-fade-up section) ve üst açıklama bloğu artık render edilmemeli
+        $this->assertStringNotContainsString('anim-fade-up', $html, 'Üst hero section (anim-fade-up) kaldırılmalı');
+        $this->assertStringNotContainsString('storefront.products.subtitle', $html, 'Üst açıklama bloğu kaldırılmalı');
+
+        // 2. Sayfada tam olarak 1 adet <h1> olmalı
+        $h1Count = $this->countNodes($xpath, '//h1');
+        $this->assertSame(1, $h1Count, 'Sayfada tam olarak 1 adet <h1> bulunmalı');
+
+        // 3. <h1> içeriği "Tüm Ürünler" olmalı
+        $h1 = $this->firstNode($xpath, '//h1');
+        $this->assertNotNull($h1, '<h1> elementi bulunmalı');
+        $h1Text = trim($h1->textContent);
+        $this->assertSame('Tüm Ürünler', $h1Text, '<h1> "Tüm Ürünler" metnini içermeli');
+    }
+
+    // Helper methods for DOM parsing (copied from StorefrontProductAccessibilityTest)
+    private function parseHtml(string $html): \DOMXPath
+    {
+        $document = new \DOMDocument;
+        $previous = libxml_use_internal_errors(true);
+        $document->loadHTML('<?xml encoding="utf-8" ?>'.$html, LIBXML_NOWARNING | LIBXML_NOERROR);
+        libxml_clear_errors();
+        libxml_use_internal_errors($previous);
+
+        return new \DOMXPath($document);
+    }
+
+    private function firstNode(\DOMXPath $xpath, string $query, ?\DOMElement $context = null): ?\DOMElement
+    {
+        $nodes = $xpath->query($query, $context);
+        if ($nodes === false || $nodes->length === 0) {
+            return null;
+        }
+        $node = $nodes->item(0);
+
+        return $node instanceof \DOMElement ? $node : null;
+    }
+
+    private function countNodes(\DOMXPath $xpath, string $query, ?\DOMElement $context = null): int
+    {
+        $nodes = $xpath->query($query, $context);
+
+        return $nodes === false ? 0 : $nodes->length;
+    }
 }

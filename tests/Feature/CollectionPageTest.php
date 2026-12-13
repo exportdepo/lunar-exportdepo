@@ -996,4 +996,82 @@ class CollectionPageTest extends TestCase
         // 4. Seçenek listelerinde overflow-y-auto / max-h-56 / filter-scroll sınıfları olmalı
         $this->assertStringContainsString('max-h-56 overflow-y-auto filter-scroll', $html);
     }
+
+    /**
+     * Koleksiyon sayfasında üst hero şeridi (anim-fade-up section) kaldırıldığını,
+     * sayfada tam olarak 1 adet <h1> bulunduğunu ve içeriğin koleksiyon başlığını
+     * içerdiğini DOM ile doğrular (WCAG 1.3.1 başlık hiyerarşisi).
+     */
+    public function test_collection_page_hero_removed_and_single_h1(): void
+    {
+        $language = Language::factory()->create(['code' => 'tr-'.uniqid(), 'default' => true]);
+        $currency = Currency::factory()->create(['code' => 'TRY'.uniqid(), 'default' => true]);
+        $taxClass = TaxClass::factory()->create(['default' => true]);
+        $productType = ProductType::factory()->create();
+
+        $collection = Collection::factory()->create();
+        $collection->update(['attribute_data' => ['name' => new Text('Test Hero Koleksiyon')]]);
+        $collection->urls()->create(['language_id' => $language->id, 'slug' => 'hero-test-collection', 'default' => true]);
+
+        $product = Product::factory()->create([
+            'product_type_id' => $productType->id,
+            'status' => 'published',
+            'attribute_data' => ['name' => new Text('Test Ürün')],
+        ]);
+        $product->urls()->create(['language_id' => $language->id, 'slug' => 'test-urun', 'default' => true]);
+        $collection->products()->attach($product);
+        $variant = $product->variants()->create([
+            'tax_class_id' => $taxClass->id,
+            'sku' => 'SKU-'.Str::ulid(),
+            'stock' => 5,
+        ]);
+        $variant->prices()->create(['currency_id' => $currency->id, 'price' => 10000]);
+
+        $response = $this->get('/koleksiyon/hero-test-collection');
+        $response->assertStatus(200);
+
+        $html = $response->getContent();
+        $xpath = $this->parseHtml($html);
+
+        // 1. Üst hero şeridi (anim-fade-up section) artık render edilmemeli
+        $this->assertStringNotContainsString('anim-fade-up', $html, 'Üst hero section (anim-fade-up) kaldırılmalı');
+
+        // 2. Sayfada tam olarak 1 adet <h1> olmalı
+        $h1Count = $this->countNodes($xpath, '//h1');
+        $this->assertSame(1, $h1Count, 'Sayfada tam olarak 1 adet <h1> bulunmalı');
+
+        // 3. <h1> içeriği koleksiyon ürün başlığını içermeli ("Test Hero Koleksiyon ürünleri")
+        $h1 = $this->firstNode($xpath, '//h1');
+        $this->assertNotNull($h1, '<h1> elementi bulunmalı');
+        $h1Text = trim($h1->textContent);
+        $this->assertStringContainsString('Test Hero Koleksiyon', $h1Text, '<h1> koleksiyon adını içermeli');
+        $this->assertStringContainsString('ürünleri', $h1Text, '<h1> "ürünleri" metnini içermeli');
+    }
+
+    // Helper methods for DOM parsing
+    private function parseHtml(string $html): \DOMXPath
+    {
+        $document = new \DOMDocument;
+        $previous = libxml_use_internal_errors(true);
+        $document->loadHTML('<?xml encoding="utf-8" ?>'.$html, LIBXML_NOWARNING | LIBXML_NOERROR);
+        libxml_clear_errors();
+        libxml_use_internal_errors($previous);
+        return new \DOMXPath($document);
+    }
+
+    private function firstNode(\DOMXPath $xpath, string $query, ?\DOMElement $context = null): ?\DOMElement
+    {
+        $nodes = $xpath->query($query, $context);
+        if ($nodes === false || $nodes->length === 0) {
+            return null;
+        }
+        $node = $nodes->item(0);
+        return $node instanceof \DOMElement ? $node : null;
+    }
+
+    private function countNodes(\DOMXPath $xpath, string $query, ?\DOMElement $context = null): int
+    {
+        $nodes = $xpath->query($query, $context);
+        return $nodes === false ? 0 : $nodes->length;
+    }
 }
