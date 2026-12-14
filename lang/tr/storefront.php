@@ -64,4 +64,12 @@ return [
         'trust_delivery_title' => 'Hızlı Teslimat',
         'trust_delivery_desc' => 'Aynı gün kargo',
     ],
+    'footer' => [
+        'tabs' => [
+            'aria_label' => 'Alt bilgi bölümleri',
+            'trust' => 'Güvence',
+            'services' => 'Bülten & Takip',
+            'contact_menu' => 'İletişim & Menü',
+        ],
+    ],
 ];

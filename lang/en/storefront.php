@@ -64,4 +64,12 @@ return [
         'trust_delivery_title' => 'Fast Delivery',
         'trust_delivery_desc' => 'Same-day shipping',
     ],
+    'footer' => [
+        'tabs' => [
+            'aria_label' => 'Footer sections',
+            'trust' => 'Assurance',
+            'services' => 'News & Track',
+            'contact_menu' => 'Contact & Menu',
+        ],
+    ],
 ];
