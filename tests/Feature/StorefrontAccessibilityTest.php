@@ -70,7 +70,7 @@ class StorefrontAccessibilityTest extends TestCase
             ->assertOk()
             ->assertSee('id="mobile-search-trigger"', false)
             ->assertSee('id="mobile-menu-trigger"', false)
-            ->assertSee('id="cart-trigger-button"', false);
+            ->assertSee('id="cart-trigger-button-header"', false);
     }
 
     public function test_mobile_menu_is_controlled_by_its_trigger(): void
@@ -86,20 +86,29 @@ class StorefrontAccessibilityTest extends TestCase
      * Odak tuzağı ve odak geri yükleme, Alpine `x-ref` bağlantılarıyla
      * kurulur: modal kabukları kendi kapsamlarına, tetikleyiciler geri
      * yükleme hedeflerine bağlanır.
+     *
+     * Mevcut mimari:
+     * - Header `x-data="header"` (ana Alpine bileşeni)
+     * - Arama modalı: `x-ref="searchModal"`, `x-ref="searchInput"`, `x-ref="mobileSearchTrigger"` (header içinde)
+     * - Mobil menü: `x-ref="mobileMenu"`, `x-ref="mobileTrigger"` (header içinde)
+     * - Sepet önizleme (cart-indicator): anonim `x-data` (popup state), `x-ref="cartTrigger"` (tetikleyici)
+     * - Sepet çekmecesi (cart-drawer): anonim `x-data` (init watches `$store.cartDrawer.open`), `x-ref="panel"` (çekmece paneli)
+     * - Alpine store `$store.cartDrawer` (global drawer state: open, toggle, hide)
      */
     public function test_overlays_expose_alpine_focus_wiring(): void
     {
         $this->get('/')
             ->assertOk()
             ->assertSee('x-data="header"', false)
-            ->assertSee('x-data="cartDrawer"', false)
             ->assertSee('x-ref="searchModal"', false)
             ->assertSee('x-ref="searchInput"', false)
             ->assertSee('x-ref="mobileSearchTrigger"', false)
             ->assertSee('x-ref="mobileMenu"', false)
             ->assertSee('x-ref="mobileTrigger"', false)
             ->assertSee('x-ref="cartTrigger"', false)
-            ->assertSee('x-ref="panel"', false);
+            ->assertSee('x-ref="panel"', false)
+            // Alpine store cartDrawer kullanımı (cart-indicator ve cart-drawer paylaşır)
+            ->assertSee('$store.cartDrawer', false);
     }
 
     /**
