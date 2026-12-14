@@ -4,6 +4,7 @@ namespace App\Livewire\Storefront;
 
 use App\Livewire\Storefront\Concerns\InteractsWithCart;
 use App\Livewire\Storefront\Concerns\InteractsWithWishlist;
+use App\Models\HeroSlide;
 use App\Support\StorefrontPricing;
 use App\Support\StorefrontRatings;
 use App\Support\StorefrontSearch;
@@ -20,6 +21,9 @@ class HomePage extends Component
     use InteractsWithCart;
     use InteractsWithWishlist;
 
+    /** @var array<int, array<string, mixed>> */
+    public array $heroSlides = [];
+
     public array $products = [];
 
     public array $collections = [];
@@ -33,6 +37,19 @@ class HomePage extends Component
 
     public function mount()
     {
+        // Yalnızca arama terimi boşken hero slaytlarını yükle (gereksiz sorguyu önle)
+        if (trim($this->q) === '') {
+            $this->heroSlides = HeroSlide::query()
+                ->active()
+                ->ordered()
+                ->with(['product.media', 'product.urls.language', 'product.variants.prices.currency'])
+                ->get()
+                ->filter(fn (HeroSlide $slide): bool => $slide->isDisplayable())
+                ->map(fn (HeroSlide $slide): array => $slide->toStorefrontArray(app()->getLocale()))
+                ->values()
+                ->all();
+        }
+
         $products = Product::with([
             'media',
             'variants.prices.currency',
