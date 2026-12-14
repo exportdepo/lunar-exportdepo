@@ -538,4 +538,137 @@ document.addEventListener('alpine:init', () => {
             }
         },
     }));
+
+    /**
+     * Hero Carousel bileşeni.
+     * - Sıfır harici bağımlılık, yalnızca Alpine.js + CSS transition.
+     * - WCAG 2.2.2 (Pause, Stop, Hide): duraklat/oynat kontrolü.
+     * - prefers-reduced-motion: otomatik geçiş kapalı, geçişler anlık.
+     * - Klavye: ArrowLeft/ArrowRight, Tab sırası.
+     * - Dokunmatik: 40px+ yatay kaydırma ile slayt değiştirme.
+     * - wire:navigate sızıntı önleme: destroy() içinde timer temizliği.
+     */
+    Alpine.data('heroCarousel', (total = 1, intervalMs = 6000) => ({
+        activeIndex: 0,
+        total: Math.max(1, Number(total) || 1),
+        intervalMs: Math.max(3000, Number(intervalMs) || 6000),
+        paused: false,
+        interacting: false,
+        reducedMotion: false,
+        _timer: null,
+        _touchStartX: null,
+
+        init() {
+            // prefers-reduced-motion medya sorgusu
+            const mediaQuery = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+            this.reducedMotion = mediaQuery?.matches ?? false;
+
+            if (this.reducedMotion) {
+                this.paused = true;
+            } else if (this.total > 1) {
+                this.startTimer();
+            }
+
+            // Medya sorgusu dinamik değişirse (nadiren) tepki ver
+            mediaQuery?.addEventListener?.('change', (e) => {
+                this.reducedMotion = e.matches;
+                if (this.reducedMotion) {
+                    this.paused = true;
+                    this.stopTimer();
+                } else if (!this.paused && !this.interacting && this.total > 1) {
+                    this.startTimer();
+                }
+            });
+        },
+
+        destroy() {
+            this.stopTimer();
+        },
+
+        startTimer() {
+            this.stopTimer();
+            if (this.total <= 1 || this.paused || this.reducedMotion) {
+                return;
+            }
+            this._timer = setInterval(() => this.next(), this.intervalMs);
+        },
+
+        stopTimer() {
+            if (this._timer) {
+                clearInterval(this._timer);
+                this._timer = null;
+            }
+        },
+
+        next() {
+            if (this.total <= 1) return;
+            this.activeIndex = (this.activeIndex + 1) % this.total;
+            this.startTimer();
+        },
+
+        prev() {
+            if (this.total <= 1) return;
+            this.activeIndex = (this.activeIndex - 1 + this.total) % this.total;
+            this.startTimer();
+        },
+
+        goTo(index) {
+            const target = Math.max(0, Math.min(this.total - 1, Number(index) || 0));
+            if (target === this.activeIndex) return;
+            this.activeIndex = target;
+            this.startTimer();
+        },
+
+        togglePause() {
+            this.paused = !this.paused;
+            if (this.paused) {
+                this.stopTimer();
+            } else if (!this.reducedMotion && this.total > 1) {
+                this.startTimer();
+            }
+        },
+
+        pauseForInteraction() {
+            if (this.paused || this.reducedMotion) return;
+            this.interacting = true;
+            this.stopTimer();
+        },
+
+        resumeAfterInteraction() {
+            if (this.paused || this.reducedMotion) return;
+            this.interacting = false;
+            this.startTimer();
+        },
+
+        handleKeydown(event) {
+            if (event.key === 'ArrowLeft') {
+                event.preventDefault();
+                this.prev();
+            } else if (event.key === 'ArrowRight') {
+                event.preventDefault();
+                this.next();
+            }
+        },
+
+        onTouchStart(event) {
+            const touch = event.touches?.[0];
+            if (touch) {
+                this._touchStartX = touch.clientX;
+            }
+        },
+
+        onTouchEnd(event) {
+            if (this._touchStartX === null) return;
+            const touch = event.changedTouches?.[0];
+            if (!touch) return;
+            const deltaX = touch.clientX - this._touchStartX;
+            this._touchStartX = null;
+            if (Math.abs(deltaX) < 40) return; // 40px eşik
+            if (deltaX > 0) {
+                this.prev();
+            } else {
+                this.next();
+            }
+        },
+    }));
 });

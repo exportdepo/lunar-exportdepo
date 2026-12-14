@@ -1,7 +1,7 @@
 {{--
     Ana sayfa (Phase 4a).
 
-    Akış: tam ekran Hero -> Öne Çıkan Ürünler -> Kategoriler -> Tüm Ürünler.
+    Akış: Hero Carousel -> Öne Çıkan Ürünler -> Kategoriler -> Tüm Ürünler.
     Header arama kutusundan `?q=` geldiğinde hero/kategoriler gizlenir ve
     sayfa doğrudan arama sonuçlarıyla açılır (results-first).
 --}}
@@ -13,46 +13,51 @@
     @endphp
 
     @unless (filled($q))
-        {{-- Hero: sade arka plansız alan --}}
-        <section>
-            <div class="anim-fade-up mx-auto flex min-h-0 max-w-7xl flex-col items-center justify-center px-4 py-10 text-center sm:min-h-[65vh] sm:px-6 sm:py-16 lg:px-8 lg:py-20">
-                <span class="mb-4 inline-flex items-center gap-2 rounded-full border border-slate-200 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-widest text-slate-600 sm:mb-6 dark:border-slate-700 dark:text-slate-300">
-                    🇹🇷 Türkiye'nin yeni nesil e-ticaret deneyimi
-                </span>
+        {{-- Hero Carousel veya Fallback Hero --}}
+        @if (! empty($heroSlides))
+            <x-storefront.hero-carousel :slides="$heroSlides" />
+        @else
+            {{-- Fallback Hero: aktif slayt yokken mevcut karşılama hero'su --}}
+            <section>
+                <div class="anim-fade-up mx-auto flex min-h-0 max-w-7xl flex-col items-center justify-center px-4 py-10 text-center sm:min-h-[65vh] sm:px-6 sm:py-16 lg:px-8 lg:py-20">
+                    <span class="mb-4 inline-flex items-center gap-2 rounded-full border border-slate-200 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-widest text-slate-600 sm:mb-6 dark:border-slate-700 dark:text-slate-300">
+                        {{ __('storefront.hero.fallback_badge') }}
+                    </span>
 
-                <h1 class="text-3xl font-extrabold tracking-tight text-optical-lg text-slate-900 sm:text-5xl lg:text-6xl dark:text-white">
-                    ExportDepo'ya Hoş Geldiniz
-                </h1>
+                    <h1 class="text-3xl font-extrabold tracking-tight text-optical-lg text-slate-900 sm:text-5xl lg:text-6xl dark:text-white">
+                        {{ __('storefront.hero.fallback_title') }}
+                    </h1>
 
-                <p class="mx-auto mt-4 max-w-2xl text-sm text-slate-600 sm:mt-5 sm:text-lg dark:text-slate-300">
-                    Kaliteli ürünler, uygun fiyatlar ve hızlı teslimat. Aradığınız her şey tek bir yerde.
-                </p>
+                    <p class="mx-auto mt-4 max-w-2xl text-sm text-slate-600 sm:mt-5 sm:text-lg dark:text-slate-300">
+                        {{ __('storefront.hero.fallback_subtitle') }}
+                    </p>
 
-                <div class="mt-7 flex w-full flex-col items-center justify-center gap-3 sm:mt-9 sm:w-auto sm:flex-row">
-                    <x-button size="lg" variant="primary" href="#one-cikanlar" class="w-full sm:w-auto motion-fast active:scale-95">
-                        Alışverişe Başla
-                    </x-button>
-                    <x-button size="lg" variant="secondary" href="#kategoriler" class="w-full sm:w-auto motion-fast active:scale-95">
-                        Kategorileri Gör
-                    </x-button>
+                    <div class="mt-7 flex w-full flex-col items-center justify-center gap-3 sm:mt-9 sm:w-auto sm:flex-row">
+                        <x-button size="lg" variant="primary" href="#one-cikanlar" class="w-full sm:w-auto motion-fast active:scale-95">
+                            {{ __('storefront.hero.fallback_primary_cta') }}
+                        </x-button>
+                        <x-button size="lg" variant="secondary" href="#kategoriler" class="w-full sm:w-auto motion-fast active:scale-95">
+                            {{ __('storefront.hero.fallback_secondary_cta') }}
+                        </x-button>
+                    </div>
+
+                    <dl class="mt-8 grid w-full max-w-3xl grid-cols-1 gap-3 sm:mt-14 sm:grid-cols-3 sm:gap-4">
+                        <div class="rounded-2xl border border-slate-200 px-4 py-3 dark:border-slate-800">
+                            <dt class="text-sm font-semibold text-slate-900 dark:text-white">{{ __('storefront.hero.trust_shipping_title') }}</dt>
+                            <dd class="mt-1 text-xs text-slate-600 dark:text-slate-400">{{ __('storefront.hero.trust_shipping_desc') }}</dd>
+                        </div>
+                        <div class="rounded-2xl border border-slate-200 px-4 py-3 dark:border-slate-800">
+                            <dt class="text-sm font-semibold text-slate-900 dark:text-white">{{ __('storefront.hero.trust_payment_title') }}</dt>
+                            <dd class="mt-1 text-xs text-slate-600 dark:text-slate-400">{{ __('storefront.hero.trust_payment_desc') }}</dd>
+                        </div>
+                        <div class="rounded-2xl border border-slate-200 px-4 py-3 dark:border-slate-800">
+                            <dt class="text-sm font-semibold text-slate-900 dark:text-white">{{ __('storefront.hero.trust_delivery_title') }}</dt>
+                            <dd class="mt-1 text-xs text-slate-600 dark:text-slate-400">{{ __('storefront.hero.trust_delivery_desc') }}</dd>
+                        </div>
+                    </dl>
                 </div>
-
-                <dl class="mt-8 grid w-full max-w-3xl grid-cols-1 gap-3 sm:mt-14 sm:grid-cols-3 sm:gap-4">
-                    <div class="rounded-2xl border border-slate-200 px-4 py-3 dark:border-slate-800">
-                        <dt class="text-sm font-semibold text-slate-900 dark:text-white">🚚 Ücretsiz Kargo</dt>
-                        <dd class="mt-1 text-xs text-slate-600 dark:text-slate-400">Tüm siparişlerde</dd>
-                    </div>
-                    <div class="rounded-2xl border border-slate-200 px-4 py-3 dark:border-slate-800">
-                        <dt class="text-sm font-semibold text-slate-900 dark:text-white">🔒 Güvenli Ödeme</dt>
-                        <dd class="mt-1 text-xs text-slate-600 dark:text-slate-400">SSL korumalı altyapı</dd>
-                    </div>
-                    <div class="rounded-2xl border border-slate-200 px-4 py-3 dark:border-slate-800">
-                        <dt class="text-sm font-semibold text-slate-900 dark:text-white">⚡ Hızlı Teslimat</dt>
-                        <dd class="mt-1 text-xs text-slate-600 dark:text-slate-400">Aynı gün kargo</dd>
-                    </div>
-                </dl>
-            </div>
-        </section>
+            </section>
+        @endif
 
         {{-- Öne çıkan ürünler --}}
         <section id="one-cikanlar" class="mx-auto max-w-7xl px-4 pt-16 sm:px-6 lg:px-8">

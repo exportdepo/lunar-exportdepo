@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Filament\Resources\CollectionGroupResource;
 use App\Filament\Resources\ContactMessageResource;
 use App\Filament\Resources\CustomerResource;
+use App\Filament\Resources\HeroSlideResource;
 use App\Filament\Resources\LanguageResource;
 use App\Filament\Resources\ProductOptionResource;
 use App\Filament\Resources\ProductResource;
@@ -86,6 +87,7 @@ class CleanLunarPanelManager extends BaseLunarPanelManager
 
         // Uygulamaya özel (Lunar olmayan) kaynaklar panel listesine eklenir.
         return array_merge($mapped, [
+            HeroSlideResource::class,
             ProductReviewResource::class,
             ContactMessageResource::class,
         ]);
