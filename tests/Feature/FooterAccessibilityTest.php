@@ -452,16 +452,16 @@ class FooterAccessibilityTest extends TestCase
         }
     }
 
-    public function test_panel1_trust_badges_mobile_compact_2x2_grid(): void
+    public function test_panel1_trust_badges_mobile_compact_grid(): void
     {
         $xpath = $this->parseHtml($this->get('/')->assertOk()->getContent());
 
         $panel1 = $this->firstNode($xpath, "//footer//div[@role='tabpanel' and @id='footer-tabpanel-1']");
         $this->assertNotNull($panel1);
 
-        // İç grid: mobilde 2 sütun, lg: 4 sütun (grid-cols-2 lg:grid-cols-4)
-        $grid = $xpath->query('.//div[contains(@class, "grid") and contains(@class, "grid-cols-2") and contains(@class, "lg:grid-cols-4")]', $panel1);
-        $this->assertEquals(1, $grid->length, 'Panel 1 güven rozetleri mobilde 2×2 (grid-cols-2), lg: 4 sütun (lg:grid-cols-4) grid yapısında olmalı.');
+        // İç grid: mobilde tek sütun (grid-cols-1), lg: 4 sütun (lg:grid-cols-4)
+        $grid = $xpath->query('.//div[contains(@class, "grid") and contains(@class, "grid-cols-1") and contains(@class, "lg:grid-cols-4")]', $panel1);
+        $this->assertEquals(1, $grid->length, 'Panel 1 güven rozetleri mobilde tek sütun (grid-cols-1), lg: 4 sütun (lg:grid-cols-4) grid yapısında olmalı.');
 
         // Kartlar compact: p-3 sm:p-5, ikon kutusu h-9 w-9 sm:h-11 sm:w-11
         $cards = $xpath->query('.//div[contains(@class, "liquid-glass-card") and contains(@class, "p-3") and contains(@class, "sm:p-5")]', $panel1);
@@ -475,12 +475,12 @@ class FooterAccessibilityTest extends TestCase
             $this->assertEquals(1, $iconBox->length, 'Her kartta compact ikon kutusu (h-9 w-9 sm:h-11 sm:w-11) olmalı.');
         }
 
-        // Metinlerin ezilmemesi için truncate sınıfları
+        // Mobilde metinlerin tam okunabilmesi için truncate sınıfı yok
         $titles = $xpath->query('.//p[contains(@class, "font-semibold") and contains(@class, "truncate")]', $panel1);
-        $this->assertEquals(4, $titles->length, '4 kart başlığında truncate sınıfı olmalı.');
+        $this->assertEquals(0, $titles->length, 'Mobilde başlıklarda truncate sınıfı olmamalı.');
 
         $descs = $xpath->query('.//p[contains(@class, "text-xs") and contains(@class, "truncate")]', $panel1);
-        $this->assertEquals(4, $descs->length, '4 kart açıklamasında truncate sınıfı olmalı.');
+        $this->assertEquals(0, $descs->length, 'Mobilde açıklamalarda truncate sınıfı olmamalı.');
     }
 
     public function test_panel2_newsletter_tracking_padding_and_border(): void
