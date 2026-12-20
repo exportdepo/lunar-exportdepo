@@ -137,7 +137,7 @@
             >
                 {{-- Güven bandı: .liquid-glass-card Bento yüzeyleri --}}
                 <div class="p-3 sm:p-6 lg:p-8">
-                    <div class="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-4">
+                    <div class="grid grid-cols-1 gap-2.5 sm:gap-4 lg:grid-cols-4">
                         {{-- Hızlı Teslimat --}}
                         <div class="liquid-glass-card rounded-2xl p-3 sm:p-5 flex items-start gap-3">
                             <span class="inline-flex h-9 w-9 shrink-0 sm:h-11 sm:w-11 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-600 dark:bg-indigo-500/20 dark:text-indigo-400" aria-hidden="true">
@@ -146,8 +146,8 @@
                                 </svg>
                             </span>
                             <div class="min-w-0">
-                                <p class="text-sm font-semibold text-slate-900 dark:text-white truncate">Hızlı Teslimat</p>
-                                <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400 truncate">Tüm siparişlerde özenli kargo</p>
+                                <p class="text-sm font-semibold text-slate-900 dark:text-white">Hızlı Teslimat</p>
+                                <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">Tüm siparişlerde özenli kargo</p>
                             </div>
                         </div>
 
@@ -159,8 +159,8 @@
                                 </svg>
                             </span>
                             <div class="min-w-0">
-                                <p class="text-sm font-semibold text-slate-900 dark:text-white truncate">Güvenli Ödeme</p>
-                                <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400 truncate">Bilgileriniz SSL ile korunur</p>
+                                <p class="text-sm font-semibold text-slate-900 dark:text-white">Güvenli Ödeme</p>
+                                <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">Bilgileriniz SSL ile korunur</p>
                             </div>
                         </div>
 
@@ -172,8 +172,8 @@
                                 </svg>
                             </span>
                             <div class="min-w-0">
-                                <p class="text-sm font-semibold text-slate-900 dark:text-white truncate">14 Gün İade</p>
-                                <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400 truncate">Koşulsuz iade garantisi</p>
+                                <p class="text-sm font-semibold text-slate-900 dark:text-white">14 Gün İade</p>
+                                <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">Koşulsuz iade garantisi</p>
                             </div>
                         </div>
 
@@ -185,8 +185,8 @@
                                 </svg>
                             </span>
                             <div class="min-w-0">
-                                <p class="text-sm font-semibold text-slate-900 dark:text-white truncate">7/24 Destek</p>
-                                <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400 truncate">Sorularınızda yanınızdayız</p>
+                                <p class="text-sm font-semibold text-slate-900 dark:text-white">7/24 Destek</p>
+                                <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">Sorularınızda yanınızdayız</p>
                             </div>
                         </div>
                     </div>

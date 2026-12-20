@@ -17,8 +17,8 @@
       içindeki `fixed` çekmeceyi viewport yerine header'a göre konumlandırır.
 --}}
 <header class="sticky top-3 z-40 mx-auto mb-4 w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-    <div class="relative rounded-3xl">
-    <div aria-hidden="true" class="liquid-glass pointer-events-none absolute inset-0 -z-10 rounded-3xl"></div>
+    <div class="relative rounded-3xl isolate">
+    <div aria-hidden="true" x-data="{ scrolled: window.scrollY > 16 }" @scroll.window.passive="scrolled = window.scrollY > 16" class="liquid-glass pointer-events-none absolute inset-0 -z-10 rounded-3xl transition-all duration-200" :class="{ 'liquid-glass-scrolled': scrolled }"></div>
     <div x-data="header" @keydown.escape.window="mobileOpen = false; searchOpen = false" class="px-1.5 sm:px-3 lg:px-4">
         
         {{-- ÜST SATIR: Logo + Masaüstü Arama + Aksiyonlar — 3 sütunlu grid (md+) --}}
@@ -120,7 +120,7 @@
                              x-transition.opacity
                              @click.outside="open = false"
                              x-cloak
-                             class="motion-fast absolute right-0 mt-3 w-56 liquid-glass-card rounded-2xl p-2 shadow-xl">
+                             class="motion-fast absolute right-0 z-50 mt-3 w-56 liquid-glass liquid-glass-scrolled rounded-2xl p-2 shadow-xl">
                             <a href="{{ url('/hesabim') }}" wire:navigate class="block rounded-lg px-3 py-2 text-sm text-slate-700 transition-colors hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-700">👤 Hesabım</a>
                             <a href="{{ url('/hesabim/siparislerim') }}" wire:navigate class="block rounded-lg px-3 py-2 text-sm text-slate-700 transition-colors hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-700">📦 Siparişlerim</a>
                             <a href="{{ url('/istek-listesi') }}" wire:navigate class="block rounded-lg px-3 py-2 text-sm text-slate-700 transition-colors hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-700">❤️ İstek Listem</a>
@@ -158,7 +158,7 @@
                              x-transition.opacity
                              @click.outside="open = false"
                              x-cloak
-                             class="motion-fast absolute right-0 mt-3 w-64 liquid-glass-card rounded-2xl p-3 shadow-xl">
+                             class="motion-fast absolute right-0 z-50 mt-3 w-64 liquid-glass liquid-glass-scrolled rounded-2xl p-3 shadow-xl">
                             <p class="text-sm font-semibold text-slate-900 dark:text-white">Kayıt ol</p>
                             <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Üyelik ol, siparişlerinizi ve favorilerinizi takip edin.</p>
                             <div class="mt-3 flex flex-col gap-2">

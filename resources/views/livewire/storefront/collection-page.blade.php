@@ -218,14 +218,14 @@
                     </nav>
 
                     {{-- Başlık satırı --}}
-                    <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
-                        <div class="flex items-baseline flex-wrap gap-2">
-                            <h1 class="text-3xl font-extrabold text-optical-lg text-slate-900 dark:text-white sm:text-4xl">{{ __('storefront.collection.products_title', ['name' => $collection['name']]) }}</h1>
-                            <span class="font-normal text-base sm:text-lg text-slate-500 dark:text-slate-400">{{ __('storefront.collection.count_inline', ['count' => count($products)]) }}</span>
+                    <div class="mb-5 flex items-center justify-between gap-2 flex-nowrap">
+                        <div class="min-w-0 flex-1 flex items-baseline gap-2">
+                            <h1 class="min-w-0 text-xl font-extrabold text-optical-lg text-slate-900 dark:text-white sm:text-2xl lg:text-3xl leading-tight">{{ __('storefront.collection.products_title', ['name' => $collection['name']]) }}</h1>
+                            <span class="font-normal whitespace-nowrap shrink-0 text-xs sm:text-sm text-slate-500 dark:text-slate-400">{{ __('storefront.collection.count_inline', ['count' => count($products)]) }}</span>
                         </div>
 
                         {{-- Mobil: Filtreler ve Sıralama ikon butonları --}}
-                        <div class="ml-auto flex shrink-0 items-center gap-2 lg:hidden">
+                        <div class="flex shrink-0 items-center gap-1.5 sm:gap-2 lg:hidden">
                             {{-- Filtreler İkon Butonu --}}
                             <button type="button"
                                     @click="mobileFiltersOpen = true; mobileSortOpen = false"

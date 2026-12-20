@@ -1,5 +1,5 @@
 <div class="checkout-page">
-    <section class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-12">
+    <section class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 pt-8 pb-4 sm:py-12">
         @if ($orderReference)
             <x-cart-alert type="success" icon="✓">
                 <x-slot:header>
@@ -58,7 +58,7 @@
                     @enderror
                 </div>
 
-                <aside class="liquid-glass-card mb-24 p-6 lg:sticky lg:top-32 lg:self-start md:mb-0">
+                <aside class="liquid-glass-card p-6 lg:sticky lg:top-32 lg:self-start">
                     <h2 class="text-lg font-bold text-slate-900 dark:text-white text-balance text-optical-base">Sipariş özeti</h2>
                     <div class="mt-5 flex items-center justify-between text-sm text-slate-600 dark:text-slate-400"><span>{{ $summary['count'] }} ürün</span><span class="font-semibold text-slate-900 dark:text-white tabular-nums">₺</span></div>
                     <div class="mt-4 space-y-2 text-sm">

@@ -68,7 +68,7 @@
          @keydown="handleKeydown($event)"
          role="listbox"
          :aria-label="@js($ariaLabel)"
-         class="absolute right-0 z-50 mt-2 w-max min-w-52 max-w-[16rem] origin-top-right rounded-xl liquid-glass-card border border-white/70 dark:border-white/15 shadow-2xl backdrop-blur-2xl overflow-hidden py-1.5">
+         class="absolute right-0 z-30 mt-2 w-max min-w-52 max-w-[16rem] origin-top-right rounded-xl liquid-glass-card border border-white/70 dark:border-white/15 shadow-2xl backdrop-blur-2xl overflow-hidden py-1.5">
         @foreach ($sortOptions as $value => $label)
             <button type="button"
                     role="option"

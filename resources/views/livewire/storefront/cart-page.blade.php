@@ -9,7 +9,7 @@
     `cart-quantity-rejected` olayıyla sunucudaki adete geri döner.
 --}}
 <div class="overflow-x-clip">
-    <section class="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
+    <section class="mx-auto max-w-5xl px-4 pt-8 pb-4 sm:px-6 sm:py-12 lg:px-8">
         <div class="mb-8 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
             <div>
                 <p class="text-sm font-semibold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">ExportDepo</p>
@@ -131,7 +131,7 @@
                 </ul>
 
                 {{-- Sticky özet --}}
-                <aside class="liquid-glass-card min-w-0 mb-24 p-6 lg:sticky lg:top-32 md:mb-0">
+                <aside class="liquid-glass-card min-w-0 p-6 lg:sticky lg:top-32">
                     <h2 class="text-lg font-bold text-slate-900 dark:text-white text-optical-base">Sipariş özeti</h2>
 
                     <div class="mt-5 space-y-2 px-1 py-3 text-sm">
