@@ -124,9 +124,9 @@ class FooterAccessibilityTest extends TestCase
     {
         $xpath = $this->parseHtml($this->get('/')->assertOk()->getContent());
 
-        // tablist'i içeren wrapper div: px-3 pt-3 pb-0 md:hidden
-        $wrapper = $this->firstNode($xpath, '//footer//div[contains(@class, "px-3") and contains(@class, "pt-3") and contains(@class, "pb-0") and contains(@class, "md:hidden")]');
-        $this->assertNotNull($wrapper, 'tablist wrapper (px-3 pt-3 pb-0 md:hidden) bulunamadı.');
+        // tablist'i içeren wrapper div: px-2.5 pt-2.5 pb-0 md:hidden
+        $wrapper = $this->firstNode($xpath, '//footer//div[contains(@class, "px-2.5") and contains(@class, "pt-2.5") and contains(@class, "pb-0") and contains(@class, "md:hidden")]');
+        $this->assertNotNull($wrapper, 'tablist wrapper (px-2.5 pt-2.5 pb-0 md:hidden) bulunamadı.');
 
         // wrapper'ın içinde tablist olmalı
         $tablist = $this->firstNode($xpath, './/nav[@role="tablist"]', $wrapper);
@@ -463,9 +463,9 @@ class FooterAccessibilityTest extends TestCase
         $grid = $xpath->query('.//div[contains(@class, "grid") and contains(@class, "grid-cols-1") and contains(@class, "lg:grid-cols-4")]', $panel1);
         $this->assertEquals(1, $grid->length, 'Panel 1 güven rozetleri mobilde tek sütun (grid-cols-1), lg: 4 sütun (lg:grid-cols-4) grid yapısında olmalı.');
 
-        // Kartlar compact: p-3 sm:p-5, ikon kutusu h-9 w-9 sm:h-11 sm:w-11
-        $cards = $xpath->query('.//div[contains(@class, "liquid-glass-card") and contains(@class, "p-3") and contains(@class, "sm:p-5")]', $panel1);
-        $this->assertEquals(4, $cards->length, 'Panel 1\'de 4 adet compact kart olmalı (p-3 sm:p-5).');
+        // Kartlar compact: p-3 sm:p-3.5, ikon kutusu h-9 w-9 sm:h-11 sm:w-11
+        $cards = $xpath->query('.//div[contains(@class, "liquid-glass-card") and contains(@class, "p-3") and contains(@class, "sm:p-3.5")]', $panel1);
+        $this->assertEquals(4, $cards->length, 'Panel 1\'de 4 adet compact kart olmalı (p-3 sm:p-3.5).');
 
         foreach ($cards as $card) {
             if (! $card instanceof DOMElement) {
@@ -490,7 +490,7 @@ class FooterAccessibilityTest extends TestCase
         $panel2 = $this->firstNode($xpath, "//footer//div[@role='tabpanel' and @id='footer-tabpanel-2']");
         $this->assertNotNull($panel2);
 
-        // Dış wrapper div (panel2'nin ilk child'ı): p-3 sm:px-6 lg:px-8 md:pb-6 lg:pb-8 md:border-t md:border-white/20 dark:md:border-white/10
+        // Dış wrapper div (panel2'nin ilk child'ı): p-3 sm:p-6 lg:p-8 md:border-t md:border-white/20 dark:md:border-white/10
         $wrapper = $xpath->query('./div[1]', $panel2);
         $this->assertEquals(1, $wrapper->length, 'Panel 2 wrapper div bulunamadı.');
 
@@ -499,11 +499,9 @@ class FooterAccessibilityTest extends TestCase
             if ($wrapperEl instanceof DOMElement) {
                 $classAttr = $wrapperEl->getAttribute('class');
                 // Padding sınıfları
-                $this->assertStringContainsString('p-3', $classAttr, 'Wrapper p-3 padding taşımalı.');
-                $this->assertStringContainsString('sm:px-6', $classAttr, 'Wrapper sm:px-6 padding taşımalı.');
-                $this->assertStringContainsString('lg:px-8', $classAttr, 'Wrapper lg:px-8 padding taşımalı.');
-                $this->assertStringContainsString('md:pb-6', $classAttr, 'Wrapper md:pb-6 padding taşımalı.');
-                $this->assertStringContainsString('lg:pb-8', $classAttr, 'Wrapper lg:pb-8 padding taşımalı.');
+                $this->assertStringContainsString('p-2.5', $classAttr, 'Wrapper p-2.5 padding taşımalı.');
+                $this->assertStringContainsString('sm:p-3.5', $classAttr, 'Wrapper sm:p-3.5 padding taşımalı.');
+                $this->assertStringContainsString('lg:p-4', $classAttr, 'Wrapper lg:p-4 padding taşımalı.');
                 // Border sınıfları
                 $this->assertStringContainsString('md:border-t', $classAttr, 'Wrapper md:border-t taşımalı.');
                 $this->assertStringContainsString('md:border-white/20', $classAttr, 'Wrapper md:border-white/20 taşımalı.');
@@ -519,9 +517,9 @@ class FooterAccessibilityTest extends TestCase
         $panel3 = $this->firstNode($xpath, "//footer//div[@role='tabpanel' and @id='footer-tabpanel-3']");
         $this->assertNotNull($panel3);
 
-        // Dış wrapper: p-3 sm:p-6 lg:p-8
-        $wrapper = $xpath->query('.//div[contains(@class, "p-3") and contains(@class, "sm:p-6") and contains(@class, "lg:p-8")]', $panel3);
-        $this->assertEquals(1, $wrapper->length, 'Panel 3 wrapper p-3 sm:p-6 lg:p-8 padding sınıflarını taşımalı.');
+        // Dış wrapper: p-2.5 sm:p-3.5 lg:p-4
+        $wrapper = $xpath->query('.//div[contains(@class, "p-2.5") and contains(@class, "sm:p-3.5") and contains(@class, "lg:p-4")]', $panel3);
+        $this->assertEquals(1, $wrapper->length, 'Panel 3 wrapper p-2.5 sm:p-3.5 lg:p-4 padding sınıflarını taşımalı.');
 
         // İçerik tamamen korunmuş olmalı: "Bizi Takip Edin" metni
         $followText = $xpath->query('.//span[contains(text(), "Bizi Takip Edin")]', $panel3);
@@ -556,9 +554,9 @@ class FooterAccessibilityTest extends TestCase
             'Telif metni tabpanel içinde olmamalı (tüm sekmelerde görünmeli).'
         );
 
-        // Alt bant panellerin altında tam genişlikte (md:mt-6 ile ayrı)
-        $bottomBar = $this->firstNode($xpath, '//footer//div[contains(@class, "border-t") and contains(@class, "md:mt-6")]');
-        $this->assertNotNull($bottomBar, 'Alt bant panellerin altında md:mt-6 ile ayrı olmalı.');
+        // Alt bant panellerin altında tam genişlikte (border-t ile ayrı)
+        $bottomBar = $this->firstNode($xpath, '//footer//div[contains(@class, "border-t") and contains(@class, "border-white/20")]');
+        $this->assertNotNull($bottomBar, 'Alt bant panellerin altında border-t ile ayrı olmalı.');
     }
 
     /**

@@ -29,15 +29,15 @@
                     this.selectTab(next);
                 }
             }"
-            class="liquid-glass rounded-3xl overflow-hidden"
+            class="liquid-glass rounded-2xl overflow-hidden"
         >
             {{-- Mobil Üst Tam Genişlik Yatay Sekme Çubuğu (md:hidden) --}}
-            <div class="px-3 pt-3 pb-0 md:hidden">
+            <div class="px-2.5 pt-2.5 pb-0 md:hidden">
                 <nav
                     role="tablist"
                     aria-orientation="horizontal"
                     aria-label="{{ __('storefront.footer.tabs.aria_label') }}"
-                    class="liquid-glass-card grid w-full grid-cols-3 items-center gap-1 rounded-2xl p-1"
+                    class="liquid-glass-card grid w-full grid-cols-3 items-center gap-1 rounded-2xl p-1.5"
                 >
                     {{-- Tab 3: İletişim & Menü (Izgara/Menü) - soldaki ilk sekme --}}
                     <button
@@ -136,10 +136,10 @@
                 :class="{ 'block': activeTab === 1, 'hidden md:block': activeTab !== 1 }"
             >
                 {{-- Güven bandı: .liquid-glass-card Bento yüzeyleri --}}
-                <div class="p-3 sm:p-6 lg:p-8">
-                    <div class="grid grid-cols-1 gap-2.5 sm:gap-4 lg:grid-cols-4">
+                <div class="p-2.5 sm:p-3.5 lg:p-4">
+                    <div class="grid grid-cols-1 gap-2 sm:gap-3 lg:grid-cols-4">
                         {{-- Hızlı Teslimat --}}
-                        <div class="liquid-glass-card rounded-2xl p-3 sm:p-5 flex items-start gap-3">
+                        <div class="liquid-glass-card rounded-2xl p-3 sm:p-3.5 flex items-start gap-3">
                             <span class="inline-flex h-9 w-9 shrink-0 sm:h-11 sm:w-11 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-600 dark:bg-indigo-500/20 dark:text-indigo-400" aria-hidden="true">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0zM13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0" />
@@ -152,7 +152,7 @@
                         </div>
 
                         {{-- Güvenli Ödeme --}}
-                        <div class="liquid-glass-card rounded-2xl p-3 sm:p-5 flex items-start gap-3">
+                        <div class="liquid-glass-card rounded-2xl p-3 sm:p-3.5 flex items-start gap-3">
                             <span class="inline-flex h-9 w-9 shrink-0 sm:h-11 sm:w-11 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-600 dark:bg-indigo-500/20 dark:text-indigo-400" aria-hidden="true">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
@@ -165,7 +165,7 @@
                         </div>
 
                         {{-- 14 Gün İade --}}
-                        <div class="liquid-glass-card rounded-2xl p-3 sm:p-5 flex items-start gap-3">
+                        <div class="liquid-glass-card rounded-2xl p-3 sm:p-3.5 flex items-start gap-3">
                             <span class="inline-flex h-9 w-9 shrink-0 sm:h-11 sm:w-11 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-600 dark:bg-indigo-500/20 dark:text-indigo-400" aria-hidden="true">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a5 5 0 015 5v1M3 10l4-4M3 10l4 4" />
@@ -178,7 +178,7 @@
                         </div>
 
                         {{-- 7/24 Destek --}}
-                        <div class="liquid-glass-card rounded-2xl p-3 sm:p-5 flex items-start gap-3">
+                        <div class="liquid-glass-card rounded-2xl p-3 sm:p-3.5 flex items-start gap-3">
                             <span class="inline-flex h-9 w-9 shrink-0 sm:h-11 sm:w-11 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-600 dark:bg-indigo-500/20 dark:text-indigo-400" aria-hidden="true">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
@@ -201,17 +201,17 @@
                 :class="{ 'block': activeTab === 2, 'hidden md:block': activeTab !== 2 }"
             >
                 {{-- Üst Bento satırı: Bülten + Sipariş Takibi yan yana --}}
-                <div class="md:border-t md:border-white/20 md:dark:border-white/10 p-3 sm:px-6 lg:px-8 md:pb-6 lg:pb-8">
-                    <div class="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-6">
+                <div class="md:border-t md:border-white/20 md:dark:border-white/10 p-2.5 sm:p-3.5 lg:p-4">
+                    <div class="grid grid-cols-1 gap-2.5 sm:gap-3 lg:grid-cols-2 lg:gap-4">
                         {{-- Bülten Kartı --}}
-                        <div class="liquid-glass-card rounded-2xl p-4 sm:p-6">
+                        <div class="liquid-glass-card rounded-2xl p-3.5 sm:p-4">
                             <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Fırsatlardan ilk siz haberdar olun</h3>
                             <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Yeni ürünler, indirimler ve kampanyalar e-postanızda.</p>
                             <livewire:storefront.newsletter-subscription />
                         </div>
 
                         {{-- Sipariş Takibi Kartı --}}
-                        <div class="liquid-glass-card rounded-2xl p-4 sm:p-6">
+                        <div class="liquid-glass-card rounded-2xl p-3.5 sm:p-4">
                             <h4 class="mb-3 text-sm font-semibold text-slate-900 dark:text-white">Sipariş Takibi</h4>
                             <p class="mb-3 text-xs text-slate-500 dark:text-slate-400">Sipariş durumunu referans kodunuzla sorgulayın.</p>
                             <form x-data="{ reference: '' }"
@@ -248,10 +248,10 @@
                 :class="{ 'block': activeTab === 3, 'hidden md:block': activeTab !== 3 }"
             >
                 {{-- Orta Bento ızgarası: 4 sütun dengeli --}}
-                <div class="p-3 sm:p-6 lg:p-8">
-                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-[1.35fr_1fr_1fr_1fr] lg:gap-6">
+                <div class="p-2.5 sm:p-3.5 lg:p-4">
+                    <div class="grid grid-cols-1 gap-2.5 sm:gap-3 sm:grid-cols-2 lg:grid-cols-[1.35fr_1fr_1fr_1fr] lg:gap-4">
                         {{-- 1. Sütun: Marka, İletişim ve Sosyal Kanallar --}}
-                        <div class="liquid-glass-card rounded-2xl p-4 sm:p-5 space-y-6">
+                        <div class="liquid-glass-card rounded-2xl p-3.5 sm:p-4 space-y-4">
                             {{-- Logo ve Slogan --}}
                             <div>
                                 <a href="{{ url('/') }}" wire:navigate aria-label="ExportDepo ana sayfa" class="flex items-center gap-3 group">
@@ -311,7 +311,7 @@
                         </div>
 
                         {{-- 2. Sütun: Kategoriler --}}
-                        <div class="liquid-glass-card rounded-2xl p-4 sm:p-5">
+                        <div class="liquid-glass-card rounded-2xl p-3.5 sm:p-4">
                             <div x-data="{ open: false }" class="space-y-3">
                                 <button type="button"
                                         @click="open = !open"
@@ -330,7 +330,7 @@
                         </div>
 
                         {{-- 3. Sütun: Kurumsal --}}
-                        <div class="liquid-glass-card rounded-2xl p-4 sm:p-5">
+                        <div class="liquid-glass-card rounded-2xl p-3.5 sm:p-4">
                             <div x-data="{ open: false }" class="space-y-3">
                                 <button type="button"
                                         @click="open = !open"
@@ -350,7 +350,7 @@
                         </div>
 
                         {{-- 4. Sütun: Hesabım --}}
-                        <div class="liquid-glass-card rounded-2xl p-4 sm:p-5">
+                        <div class="liquid-glass-card rounded-2xl p-3.5 sm:p-4">
                             <div x-data="{ open: false }" class="space-y-3">
                                 <button type="button"
                                         @click="open = !open"
@@ -383,8 +383,8 @@
             </div>
 
             {{-- Alt bant: telif + ödeme yöntemleri (tüm sekmelerde görünür) --}}
-            <div class="border-t border-white/20 dark:border-white/10 px-4 sm:px-6 lg:px-8 pb-4 sm:pb-6 lg:pb-8 md:mt-6">
-                <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center sm:pt-4">
+            <div class="border-t border-white/20 dark:border-white/10 px-2.5 py-3 sm:px-3.5 sm:py-3.5 lg:px-4 lg:py-3.5">
+                <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                     <span class="text-xs text-slate-500 dark:text-slate-400">© {{ date('Y') }} ExportDepo. Tüm hakları saklıdır.</span>
                     <div class="flex flex-wrap items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
                         @php
@@ -394,10 +394,10 @@
                                 && filled(config('services.stripe.webhook_secret'));
                         @endphp
                         @if ($stripeEnabled)
-                            <span class="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white/50 px-2 py-1 dark:border-slate-700 dark:bg-slate-800/50">💳 Kart ile Ödeme (Stripe)</span>
+                            <span class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white/50 px-2 py-1 dark:border-slate-700 dark:bg-slate-800/50">💳 Kart ile Ödeme (Stripe)</span>
                         @endif
-                        <span class="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white/50 px-2 py-1 dark:border-slate-700 dark:bg-slate-800/50">💵 Kapıda Ödeme</span>
-                        <span class="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white/50 px-2 py-1 dark:border-slate-700 dark:bg-slate-800/50">🇹🇷 Türkiye — TRY</span>
+                        <span class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white/50 px-2 py-1 dark:border-slate-700 dark:bg-slate-800/50">💵 Kapıda Ödeme</span>
+                        <span class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white/50 px-2 py-1 dark:border-slate-700 dark:bg-slate-800/50">🇹🇷 Türkiye — TRY</span>
                     </div>
                 </div>
             </div>

@@ -66,7 +66,7 @@
                                     </p>
 
                                     {{-- Adet stepper ve silme butonu: mutlaka iç sol bloğun altında kalsın --}}
-                                    <div class="mt-3 flex items-center gap-2.5">
+                                    <div class="mt-3 flex items-center gap-2">
                                         {{-- Adet stepper: artırma/azaltma mantığı x-data
                                              metotlarında toplandı; tıklama ve ok tuşları aynı
                                              işlemi çağırır (WCAG 2.1.1). `x-model` ile giriş
@@ -77,13 +77,13 @@
                                              duyurulmamalı (WCAG 4.1.2). --}}
                                         <div x-data="{ qty: {{ (int) $line['quantity'] }}, increase() { this.qty = Math.min(99, (parseInt(this.qty) || 1) + 1); this.$wire.updateQuantity({{ $line['id'] }}, this.qty); }, decrease() { this.qty = Math.max(1, (parseInt(this.qty) || 1) - 1); this.$wire.updateQuantity({{ $line['id'] }}, this.qty); } }"
                                              x-on:cart-quantity-rejected.window="if ($event.detail.lineId === {{ $line['id'] }}) { qty = $event.detail.quantity; const ann = document.getElementById('cart-qty-announcement'); if (ann) { ann.textContent = 'Adet ' + $event.detail.quantity + ' olarak düzeltildi'; ann.removeAttribute('aria-hidden'); setTimeout(() => ann.setAttribute('aria-hidden', 'true'), 2000); } }"
-                                             class="inline-flex shrink-0 items-stretch overflow-hidden rounded-lg border border-slate-300 transition-colors focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/30 dark:border-slate-600 dark:focus-within:border-indigo-400 dark:focus-within:ring-indigo-400/30">
+                                             class="inline-flex h-11 shrink-0 items-stretch overflow-hidden rounded-xl border border-slate-300/80 bg-white/90 shadow-xs dark:border-white/15 dark:bg-slate-800/80 focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/30">
                                             <button type="button"
                                                     @click="decrease()"
                                                     @keydown.down.prevent="decrease()"
                                                     :disabled="(parseInt(qty) || 1) <= 1"
                                                     aria-label="{{ $line['name'] }} adet azalt"
-                                                    class="inline-flex h-10 w-9 shrink-0 items-center justify-center leading-none motion-fast active:scale-95 text-slate-600 transition-colors hover:bg-slate-100 disabled:opacity-40 dark:text-slate-300 dark:hover:bg-slate-800">−</button>
+                                                    class="inline-flex h-full w-9 sm:w-10 shrink-0 items-center justify-center border-0 bg-transparent text-base font-medium text-slate-700 transition-colors hover:bg-slate-100 active:bg-slate-200/80 disabled:opacity-40 dark:text-slate-200 dark:hover:bg-white/10">−</button>
                                             <input type="number"
                                                    wire:key="cart-qty-{{ $line['id'] }}"
                                                    data-line-id="{{ $line['id'] }}"
@@ -99,13 +99,13 @@
                                                    @if ($errors->has('cart') && $rejectedLineId === (int) $line['id']) aria-describedby="cart-error" aria-invalid="true" @endif
                                                    @change="$wire.updateQuantity({{ $line['id'] }}, $event.target.value)"
                                                    aria-label="{{ $line['name'] }} adet"
-                                                   class="qty-input h-10 w-11 text-center text-sm font-semibold text-slate-900 dark:bg-slate-800 dark:text-slate-100 tabular-nums" />
+                                                   class="h-full w-10 sm:w-12 min-w-0 appearance-none border-0 border-x border-slate-200/90 bg-transparent p-0 text-center text-sm font-semibold tabular-nums text-slate-900 focus:outline-none focus:ring-0 dark:border-white/10 dark:text-white [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none" />
                                             <button type="button"
                                                     @click="increase()"
                                                      wire:loading.attr="disabled"
                                                     @keydown.up.prevent="increase()"
                                                     aria-label="{{ $line['name'] }} adet artır"
-                                                    class="inline-flex h-10 w-9 shrink-0 items-center justify-center leading-none motion-fast active:scale-95 text-slate-600 transition-colors hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800">+</button>
+                                                    class="inline-flex h-full w-9 sm:w-10 shrink-0 items-center justify-center border-0 bg-transparent text-base font-medium text-slate-700 transition-colors hover:bg-slate-100 active:bg-slate-200/80 disabled:opacity-40 dark:text-slate-200 dark:hover:bg-white/10">+</button>
                                         </div>
 
                                         <button type="button"
@@ -113,8 +113,8 @@
                                                  wire:loading.attr="disabled"
                                                 title="Ürünü kaldır"
                                                 aria-label="{{ $line['name'] }} ürününü kaldır"
-                                                class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600 dark:text-slate-500 dark:hover:bg-rose-500/10 dark:hover:text-rose-400">
-                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                                class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl p-0 text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 disabled:opacity-50 dark:text-slate-500 dark:hover:bg-rose-500/10 dark:hover:text-rose-400">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3m-4 0h14" />
                                             </svg>
                                         </button>

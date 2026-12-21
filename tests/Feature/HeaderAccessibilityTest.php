@@ -199,7 +199,7 @@ class HeaderAccessibilityTest extends TestCase
 
         // Yalnızca görünen üst çubuk: arama modalı ile mobil menü paneli de
         // `<header>` içinde yer alır ama `x-show` ile gizlidir.
-        $bar = $this->firstNode($xpath, '//header//div[contains(concat(" ", normalize-space(@class), " "), " h-16 ")]');
+        $bar = $this->firstNode($xpath, '//header//div[contains(concat(" ", normalize-space(@class), " "), " h-14 ")]');
 
         $this->assertNotNull($bar, 'Header üst çubuğu bulunamadı.');
 

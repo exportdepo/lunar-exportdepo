@@ -17,16 +17,16 @@
       içindeki `fixed` çekmeceyi viewport yerine header'a göre konumlandırır.
 --}}
 <header class="sticky top-3 z-40 mx-auto mb-4 w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-    <div class="relative rounded-3xl isolate">
-    <div aria-hidden="true" x-data="{ scrolled: window.scrollY > 16 }" @scroll.window.passive="scrolled = window.scrollY > 16" class="liquid-glass pointer-events-none absolute inset-0 -z-10 rounded-3xl transition-all duration-200" :class="{ 'liquid-glass-scrolled': scrolled }"></div>
-    <div x-data="header" @keydown.escape.window="mobileOpen = false; searchOpen = false" class="px-1.5 sm:px-3 lg:px-4">
+    <div class="relative rounded-2xl isolate">
+    <div aria-hidden="true" x-data="{ scrolled: window.scrollY > 16 }" @scroll.window.passive="scrolled = window.scrollY > 16" class="liquid-glass pointer-events-none absolute inset-0 -z-10 rounded-2xl transition-all duration-200" :class="{ 'liquid-glass-scrolled': scrolled }"></div>
+    <div x-data="header" @keydown.escape.window="mobileOpen = false; searchOpen = false" class="px-2.5 sm:px-4 lg:px-5">
         
         {{-- ÜST SATIR: Logo + Masaüstü Arama + Aksiyonlar — 3 sütunlu grid (md+) --}}
-        <div class="relative flex h-16 md:h-[4.5rem] min-w-0 items-center gap-1.5 sm:gap-3 md:grid md:grid-cols-[auto_minmax(0,1fr)_auto] lg:grid-cols-[1fr_minmax(0,32rem)_1fr] md:gap-4">
+        <div class="relative flex h-14 md:h-16 min-w-0 items-center gap-1.5 sm:gap-3 md:grid md:grid-cols-[auto_minmax(0,1fr)_auto] lg:grid-cols-[1fr_minmax(0,32rem)_1fr] md:gap-4">
 
             {{-- Logo (1. sütun) --}}
             <div class="flex items-center min-w-0 md:justify-start shrink-0">
-                <a href="{{ url('/') }}" wire:navigate aria-label="ExportDepo ana sayfa" class="group flex min-w-0 items-center gap-1.5 sm:gap-2 pl-1.5 min-h-[44px]">
+                <a href="{{ url('/') }}" wire:navigate aria-label="ExportDepo ana sayfa" class="group flex min-w-0 items-center gap-1.5 sm:gap-2 min-h-[44px]">
                     {{-- Mobil: sitelogo.png — cam yüzeyde yüksek kontrast, dokunma alanı ≥44px --}}
                     <img src="{{ asset('images/sitelogo.png') }}" alt="ExportDepo" class="h-8 sm:h-9 w-auto max-w-[148px] sm:max-w-[176px] md:hidden object-contain shrink-0" loading="lazy" />
                     {{-- Masaüstü/Tablet: sitelogo.png — md ve üzeri, orantılı büyüme --}}
@@ -120,7 +120,7 @@
                              x-transition.opacity
                              @click.outside="open = false"
                              x-cloak
-                             class="motion-fast absolute right-0 z-50 mt-3 w-56 liquid-glass liquid-glass-scrolled rounded-2xl p-2 shadow-xl">
+                             class="motion-fast absolute right-0 z-50 mt-3 w-56 liquid-glass liquid-glass-scrolled rounded-2xl p-3 shadow-xl">
                             <a href="{{ url('/hesabim') }}" wire:navigate class="block rounded-lg px-3 py-2 text-sm text-slate-700 transition-colors hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-700">👤 Hesabım</a>
                             <a href="{{ url('/hesabim/siparislerim') }}" wire:navigate class="block rounded-lg px-3 py-2 text-sm text-slate-700 transition-colors hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-700">📦 Siparişlerim</a>
                             <a href="{{ url('/istek-listesi') }}" wire:navigate class="block rounded-lg px-3 py-2 text-sm text-slate-700 transition-colors hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-700">❤️ İstek Listem</a>
@@ -177,7 +177,7 @@
                         :aria-expanded="mobileOpen"
                         aria-controls="mobile-menu"
                         aria-label="Menüyü aç/kapat"
-                        class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800 md:hidden mr-1.5">
+                        class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800 md:hidden">
                     <svg x-show="!mobileOpen" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
                     </svg>
@@ -189,7 +189,7 @@
         </div>
 
         {{-- ALT SATIR: Kategori navigasyonu (sadece masaüstü) --}}
-        <nav aria-label="Kategori navigasyonu" class="hidden md:flex items-center justify-center gap-4 px-3 py-2 border-t border-slate-200/70 dark:border-white/10 text-sm font-medium text-slate-600 dark:text-slate-300">
+        <nav aria-label="Kategori navigasyonu" class="hidden md:flex items-center justify-center gap-4 px-2 py-1.5 border-t border-slate-200/70 dark:border-white/10 text-sm font-medium text-slate-600 dark:text-slate-300">
             <a href="{{ url('/urunler') }}" wire:navigate class="nav-underline transition-colors hover:text-indigo-600 dark:hover:text-indigo-400">Ürünler</a>
             <a href="{{ url('/koleksiyon/elektronik') }}" wire:navigate class="nav-underline transition-colors hover:text-indigo-600 dark:hover:text-indigo-400">Elektronik</a>
             <a href="{{ url('/koleksiyon/giyim') }}" wire:navigate class="nav-underline transition-colors hover:text-indigo-600 dark:hover:text-indigo-400">Giyim</a>
@@ -249,7 +249,7 @@
 
                 {{-- İçerik kartı: üstten açılan, yuvarlak köşeli cam kart --}}
                 <div @click.stop
-                     class="mx-3 mt-20 max-h-[calc(100dvh-7.5rem)] overflow-y-auto rounded-3xl border border-white/70 bg-white/92 p-4 shadow-2xl backdrop-blur-2xl dark:border-white/15 dark:bg-slate-900/92">
+                     class="mx-4 mt-20 max-h-[calc(100dvh-7.5rem)] overflow-y-auto rounded-2xl border border-white/70 bg-white/92 p-4 shadow-2xl backdrop-blur-2xl dark:border-white/15 dark:bg-slate-900/92">
                     
                     {{-- Başlık + Kapat butonu --}}
                     <div class="flex items-center justify-between mb-2">

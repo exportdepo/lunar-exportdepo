@@ -251,11 +251,11 @@
                     @php $inWishlist = $this->inWishlist($product['id']); @endphp
 
                     @if (($product['stock'] ?? 0) > 0)
-                        <form wire:submit="addToCart" class="flex flex-wrap items-stretch gap-3">
+                        <form wire:submit="addToCart" class="flex items-center gap-2 sm:gap-3 flex-nowrap">
                             {{-- Adet stepper'ı: artırma/azaltma mantığı x-data
                                  metotlarında toplandı; tıklama ve ok tuşları aynı
                                  işlemi çağırır (WCAG 2.1.1). --}}
-                            <div x-data="{ qty: @entangle('quantity'), increase() { this.qty = Math.min({{ $product['stock'] ?? 999 }}, (parseInt(this.qty) || 1) + 1); }, decrease() { this.qty = Math.max(1, (parseInt(this.qty) || 1) - 1); } }" class="flex items-stretch overflow-hidden rounded-lg border border-slate-300 transition-colors focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/30 dark:border-slate-600 dark:focus-within:border-indigo-400 dark:focus-within:ring-indigo-400/30">
+                            <div x-data="{ qty: @entangle('quantity'), increase() { this.qty = Math.min({{ $product['stock'] ?? 999 }}, (parseInt(this.qty) || 1) + 1); }, decrease() { this.qty = Math.max(1, (parseInt(this.qty) || 1) - 1); } }" class="inline-flex h-11 shrink-0 items-stretch overflow-hidden rounded-xl border border-slate-300/80 bg-white/90 shadow-xs dark:border-white/15 dark:bg-slate-800/80 focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/30">
                                 {{-- `aria-valuenow` yalnızca gerçek bir sayı varken
                                      bildirilir: kullanıcı alanı temizlediğinde
                                      "1" duyurmak yanlış olur (WCAG 4.1.2). Alpine,
@@ -268,7 +268,7 @@
                                         @keydown.down.prevent="decrease()"
                                         :disabled="(parseInt(qty) || 1) <= 1"
                                         aria-label="Adedi azalt"
-                                        class="px-3 text-slate-600 motion-fast active:scale-95 hover:bg-slate-100 disabled:opacity-40 dark:text-slate-300 dark:hover:bg-slate-800">−</button>
+                                        class="inline-flex h-full w-9 sm:w-10 shrink-0 items-center justify-center border-0 bg-transparent text-base font-medium text-slate-700 transition-colors hover:bg-slate-100 active:bg-slate-200/80 disabled:opacity-40 dark:text-slate-200 dark:hover:bg-white/10">−</button>
                                 <input id="quantity"
                                        x-model.number="qty"
                                        type="number"
@@ -282,12 +282,12 @@
                                        :aria-valuenow="qty !== null && qty !== '' && Number.isFinite(Number(qty)) ? Number(qty) : false"
                                        @error('quantity') aria-describedby="quantity-error" aria-invalid="true" @enderror
                                        aria-label="Adet"
-                                       class="qty-input w-14 py-3 text-center text-sm font-semibold text-slate-900 dark:bg-slate-800 dark:text-slate-100" />
+                                       class="h-full w-10 sm:w-12 min-w-0 appearance-none border-0 border-x border-slate-200/90 bg-transparent p-0 text-center text-sm font-semibold tabular-nums text-slate-900 focus:outline-none focus:ring-0 dark:border-white/10 dark:text-white [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none" />
                                 <button type="button"
                                         @click="increase()"
                                         @keydown.up.prevent="increase()"
                                         aria-label="Adedi artır"
-                                        class="px-3 text-slate-600 motion-fast active:scale-95 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800">+</button>
+                                        class="inline-flex h-full w-9 sm:w-10 shrink-0 items-center justify-center border-0 bg-transparent text-base font-medium text-slate-700 transition-colors hover:bg-slate-100 active:bg-slate-200/80 disabled:opacity-40 dark:text-slate-200 dark:hover:bg-white/10">+</button>
                             </div>
 
                             {{-- İkon-only istek listesi düğmesi: etiket yerine title/aria-label, --}}
@@ -298,7 +298,7 @@
                                     title="{{ $inWishlist ? 'İstek listesinden çıkar' : 'İstek listesine ekle' }}: {{ $product['name'] }}"
                                     aria-label="{{ $inWishlist ? 'İstek listesinden çıkar' : 'İstek listesine ekle' }}: {{ $product['name'] }}"
                                     aria-pressed="{{ $inWishlist ? 'true' : 'false' }}"
-                                    class="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border shadow-sm motion-fast active:scale-95
+                                    class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border shadow-sm motion-fast active:scale-95
                                            {{ $inWishlist
                                               ? 'border-rose-200 bg-rose-50 text-rose-600 dark:border-rose-500/40 dark:bg-rose-500/10 dark:text-rose-400'
                                               : 'border-slate-300 bg-white text-slate-500 hover:border-rose-200 hover:text-rose-500 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-400 dark:hover:text-rose-400' }}">
@@ -307,7 +307,7 @@
                                 </svg>
                             </button>
 
-                            <x-button type="submit" size="lg" wire:loading.attr="disabled" class="motion-fast active:scale-95">
+                            <x-button type="submit" wire:loading.attr="disabled" class="h-11 flex-1 min-w-0 px-3 sm:px-5 whitespace-nowrap motion-fast active:scale-95">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
                                 </svg>
@@ -339,7 +339,7 @@
                                     title="{{ $inWishlist ? 'İstek listesinden çıkar' : 'İstek listesine ekle' }}: {{ $product['name'] }}"
                                     aria-label="{{ $inWishlist ? 'İstek listesinden çıkar' : 'İstek listesine ekle' }}: {{ $product['name'] }}"
                                     aria-pressed="{{ $inWishlist ? 'true' : 'false' }}"
-                                    class="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border shadow-sm motion-fast active:scale-95
+                                    class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border shadow-sm motion-fast active:scale-95
                                            {{ $inWishlist
                                               ? 'border-rose-200 bg-rose-50 text-rose-600 dark:border-rose-500/40 dark:bg-rose-500/10 dark:text-rose-400'
                                               : 'border-slate-300 bg-white text-slate-500 hover:border-rose-200 hover:text-rose-500 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-400 dark:hover:text-rose-400' }}">
@@ -356,24 +356,24 @@
 
         {{-- Sekmeler --}}
         <div id="urun-sekmeleri" class="mt-16">
-            <div class="flex gap-1 overflow-x-auto border-b border-slate-200 dark:border-slate-800" role="tablist" aria-label="Ürün bilgileri">
+            <div class="flex items-center gap-1.5 sm:gap-2 mb-3 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden" role="tablist" aria-label="Ürün bilgileri">
                 <button type="button"
                         wire:click="selectTab('description')"
                         role="tab"
                         :aria-selected="$wire.activeTab === 'description' ? 'true' : 'false'"
-                        class="whitespace-nowrap px-5 py-3 text-sm font-semibold motion-fast active:scale-95 {{ $activeTab === 'description' ? 'border-b-2 border-indigo-600 text-indigo-600 dark:text-indigo-400' : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200' }}">
+                        class="whitespace-nowrap shrink-0 rounded-xl px-3.5 py-2 min-h-[44px] text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 {{ $activeTab === 'description' ? 'bg-indigo-500/15 text-indigo-600 dark:bg-indigo-500/25 dark:text-indigo-300' : 'text-slate-600 hover:bg-white/60 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-white' }}">
                     Ürün Açıklaması
                 </button>
                 <button type="button"
                         wire:click="selectTab('reviews')"
                         role="tab"
-                        class="whitespace-nowrap px-5 py-3 text-sm font-semibold motion-fast active:scale-95 {{ $activeTab === 'reviews' ? 'border-b-2 border-indigo-600 text-indigo-600 dark:text-indigo-400' : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200' }}">
+                        class="whitespace-nowrap shrink-0 rounded-xl px-3.5 py-2 min-h-[44px] text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 {{ $activeTab === 'reviews' ? 'bg-indigo-500/15 text-indigo-600 dark:bg-indigo-500/25 dark:text-indigo-300' : 'text-slate-600 hover:bg-white/60 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-white' }}">
                     Yorumlar <span class="text-slate-600 dark:text-slate-400">({{ $reviewsCount }})</span>
                 </button>
                 <button type="button"
                         wire:click="selectTab('returns')"
                         role="tab"
-                        class="whitespace-nowrap px-5 py-3 text-sm font-semibold motion-fast active:scale-95 {{ $activeTab === 'returns' ? 'border-b-2 border-indigo-600 text-indigo-600 dark:text-indigo-400' : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200' }}">
+                        class="whitespace-nowrap shrink-0 rounded-xl px-3.5 py-2 min-h-[44px] text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 {{ $activeTab === 'returns' ? 'bg-indigo-500/15 text-indigo-600 dark:bg-indigo-500/25 dark:text-indigo-300' : 'text-slate-600 hover:bg-white/60 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-white' }}">
                     İptal ve İade Koşulları
                 </button>
             </div>

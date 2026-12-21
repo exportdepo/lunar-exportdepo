@@ -81,7 +81,7 @@
          x-transition:leave="transition ease-in duration-150"
          x-transition:leave-start="opacity-100 translate-y-0"
          x-transition:leave-end="opacity-0 translate-y-1"
-         class="absolute right-0 top-full z-50 mt-2 hidden w-80 max-w-[calc(100vw-2rem)] rounded-2xl lg:block bg-white/85 dark:bg-slate-900/90 backdrop-blur-2xl border border-slate-200/80 dark:border-white/15 shadow-2xl p-4">
+         class="absolute right-0 top-full z-50 mt-2 hidden w-80 max-w-[calc(100vw-2rem)] rounded-2xl lg:block liquid-glass liquid-glass-scrolled shadow-xl p-4">
 
         {{-- Başlık --}}
         <div class="flex items-center justify-between border-b border-slate-200/60 dark:border-white/10 pb-3">
@@ -148,7 +148,7 @@
             </div>
 
             {{-- CTA'lar --}}
-            <div class="mt-4 grid grid-cols-2 gap-2 pb-24 md:pb-0">
+            <div class="mt-4 grid grid-cols-2 gap-2">
                 <x-button variant="outline" size="sm" href="{{ url('/sepet') }}">Sepeti Gör</x-button>
                 <x-button size="sm" href="{{ url('/checkout') }}">Ödemeye Geç</x-button>
             </div>
