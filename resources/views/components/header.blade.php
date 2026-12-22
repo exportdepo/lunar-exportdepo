@@ -16,10 +16,10 @@
     - Not: panelde `backdrop-blur` KULLANILMAZ; aksi halde backdrop-filter,
       içindeki `fixed` çekmeceyi viewport yerine header'a göre konumlandırır.
 --}}
-<header class="sticky top-3 z-40 mx-auto mb-4 w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-    <div class="relative rounded-2xl isolate">
-    <div aria-hidden="true" x-data="{ scrolled: window.scrollY > 16 }" @scroll.window.passive="scrolled = window.scrollY > 16" class="liquid-glass pointer-events-none absolute inset-0 -z-10 rounded-2xl transition-all duration-200" :class="{ 'liquid-glass-scrolled': scrolled }"></div>
-    <div x-data="header" @keydown.escape.window="mobileOpen = false; searchOpen = false" class="px-2.5 sm:px-4 lg:px-5">
+<header class="sticky top-0 z-40 mx-auto mb-4 w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="relative rounded-b-2xl rounded-t-none isolate">
+    <div aria-hidden="true" x-data="{ scrolled: window.scrollY > 16 }" @scroll.window.passive="scrolled = window.scrollY > 16" class="liquid-glass pointer-events-none absolute inset-0 -z-10 rounded-b-2xl rounded-t-none transition-all duration-200" :class="{ 'liquid-glass-scrolled': scrolled }"></div>
+    <div x-data="header" @keydown.escape.window="mobileOpen = false; searchOpen = false" @scroll.window.passive="handleScroll()" class="px-2.5 sm:px-3.5 lg:px-4">
         
         {{-- ÜST SATIR: Logo + Masaüstü Arama + Aksiyonlar — 3 sütunlu grid (md+) --}}
         <div class="relative flex h-14 md:h-16 min-w-0 items-center gap-1.5 sm:gap-3 md:grid md:grid-cols-[auto_minmax(0,1fr)_auto] lg:grid-cols-[1fr_minmax(0,32rem)_1fr] md:gap-4">
@@ -189,11 +189,20 @@
         </div>
 
         {{-- ALT SATIR: Kategori navigasyonu (sadece masaüstü) --}}
-        <nav aria-label="Kategori navigasyonu" class="hidden md:flex items-center justify-center gap-4 px-2 py-1.5 border-t border-slate-200/70 dark:border-white/10 text-sm font-medium text-slate-600 dark:text-slate-300">
-            <a href="{{ url('/urunler') }}" wire:navigate class="nav-underline transition-colors hover:text-indigo-600 dark:hover:text-indigo-400">Ürünler</a>
-            <a href="{{ url('/koleksiyon/elektronik') }}" wire:navigate class="nav-underline transition-colors hover:text-indigo-600 dark:hover:text-indigo-400">Elektronik</a>
-            <a href="{{ url('/koleksiyon/giyim') }}" wire:navigate class="nav-underline transition-colors hover:text-indigo-600 dark:hover:text-indigo-400">Giyim</a>
-            <a href="{{ url('/koleksiyon/ev-yasam') }}" wire:navigate class="nav-underline transition-colors hover:text-indigo-600 dark:hover:text-indigo-400">Ev &amp; Yaşam</a>
+        <nav
+            aria-label="Kategori navigasyonu"
+            @focusin="showSubNav = true"
+            :class="showSubNav ? 'grid-rows-[1fr]' : 'grid-rows-[0fr] pointer-events-none'"
+            class="hidden md:grid overflow-hidden transition-[grid-template-rows] duration-200 ease-out"
+        >
+            <div class="min-h-0 overflow-hidden">
+                <div class="flex items-center justify-center gap-4 border-t border-slate-200/70 px-2 py-2.5 dark:border-white/10 text-sm font-medium text-slate-600 dark:text-slate-300">
+                    <a href="{{ url('/urunler') }}" wire:navigate class="nav-underline transition-colors hover:text-indigo-600 dark:hover:text-indigo-400">Ürünler</a>
+                    <a href="{{ url('/koleksiyon/elektronik') }}" wire:navigate class="nav-underline transition-colors hover:text-indigo-600 dark:hover:text-indigo-400">Elektronik</a>
+                    <a href="{{ url('/koleksiyon/giyim') }}" wire:navigate class="nav-underline transition-colors hover:text-indigo-600 dark:hover:text-indigo-400">Giyim</a>
+                    <a href="{{ url('/koleksiyon/ev-yasam') }}" wire:navigate class="nav-underline transition-colors hover:text-indigo-600 dark:hover:text-indigo-400">Ev &amp; Yaşam</a>
+                </div>
+            </div>
         </nav>
 
         {{-- Arama popup: ikon ile açılır, ekran ortasında modal olarak belirir --}}
