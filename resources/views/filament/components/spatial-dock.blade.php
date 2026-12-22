@@ -475,7 +475,7 @@
                         x-transition:leave-start="opacity-100"
                         x-transition:leave-end="opacity-0"
                         :class="collapsed ? 'left-full ml-3 bottom-0 w-56' : 'bottom-full mb-2 left-0 w-full'"
-                        class="!absolute z-50 rounded-2xl border border-white/70 dark:border-white/15 bg-white/75 dark:bg-slate-900/75 shadow-2xl backdrop-blur-2xl p-2"
+                        class="!absolute z-50 rounded-2xl border border-white/80 dark:border-white/20 bg-white/95 dark:bg-slate-900/95 shadow-2xl p-2"
                         role="menu"
                     >
                         <div class="px-3 py-2 border-b border-slate-200/50 dark:border-white/10 mb-2">

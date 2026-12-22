@@ -73,7 +73,8 @@
         -webkit-backdrop-filter: blur(24px) saturate(180%);
         border: 1px solid rgb(255 255 255 / 0.7);
         box-shadow: 0 32px 64px -20px rgb(15 23 42 / 0.24);
-        overflow: clip;
+        overflow-x: clip;
+        overflow-y: visible;
         transition: margin-left 300ms var(--ed-ease-snappy);
     }
 
@@ -232,11 +233,9 @@
     background: linear-gradient(180deg, rgba(255,255,255,0.08) 0%, transparent 40%);
 }
 
-/* TÜM PANEL TABLOLARI, SEKMELER, FORMLAR VE AÇILIR PENCERELER İÇİN BİRLEŞİK LIQUID GLASS */
+/* Kalıcı panel yüzeyleri — sekmeler ve bölüm sekmeleri Spatial Cam tasarımında kalır. */
 .fi-tabs,
-.fi-fo-tabs,
-.fi-modal-window,
-.fi-dropdown-panel {
+.fi-fo-tabs {
     border-radius: 1.25rem !important;
     background: linear-gradient(145deg, rgb(255 255 255 / 0.72), rgb(255 255 255 / 0.38)) !important;
     backdrop-filter: blur(20px) saturate(180%);
@@ -246,12 +245,131 @@
 }
 
 .dark .fi-tabs,
-.dark .fi-fo-tabs,
-.dark .fi-modal-window,
-.dark .fi-dropdown-panel {
+.dark .fi-fo-tabs {
     background: linear-gradient(145deg, rgb(30 41 59 / 0.72), rgb(15 23 42 / 0.48)) !important;
     border: 1px solid rgb(255 255 255 / 0.14) !important;
     box-shadow: 0 18px 40px -12px rgb(0 0 0 / 0.6), inset 0 1px 0 0 rgb(255 255 255 / 0.14);
+}
+
+/* ============================================================
+   AÇILIR YÜZEYLER — OPAK KATMAN VE Z-INDEX (Filament 4.12.8)
+   -----------------------------------------------------------
+   Doğrulanmış DOM sınıfları:
+   - .fi-dropdown-panel            searchable/multi-select listbox paneli (select.js),
+                                   kullanıcı/bildirim/tablo eylem menüleri,
+                                   tablo filtre ve sütun yöneticisi popover'ları
+                                   (dropdown/index.blade.php + x-float)
+   - .fi-fo-date-time-picker-panel tarih / saat seçici paneli
+   - .fi-fo-color-picker-panel     renk seçici paneli
+   - .fi-global-search-results-ctn Ctrl+K küresel arama sonuçları
+   - #spatial-quick-popover        spatial-dock hızlı ekle açılır menüsü
+   - .fi-modal-window              modal penceresi
+
+   Kök hata: eski kural açılır panellere
+   linear-gradient(rgba..., 0.72 → 0.38) gibi yarı opak yüzeyler
+   yüklediği için, menünün altında kalan "Etiketler" başlığı,
+   "YENİ"/"ÇOK SATAN" rozetleri ve input kenarlıkları menü öğelerinin
+   ("Lunar", "Nordika", "Polat Dalkıran") içine sızıyordu. Aynı kural
+   backdrop-filter ile iç içe cam bozulması da yaratıyordu.
+
+   Düzeltme:
+   - Açılır panellerde backdrop-filter KULLANILMAZ (iç içe blur çakışması
+     ve alttekinkinin görünmesi engellenir).
+   - Yüksek opaklık + net kenarlık + derin gölge, iki temada da.
+   - Tüm açılır yüzeyler Katman 50 (z-index: 50) paylaşır: spatial-dock
+     kenar çubuğu (z-40) altında; alt çubuk ve modal penceresi (z-50)
+     ile aynı katta, DOM sırasıyla çözülür → modal katmanını bozmaz.
+   - .fi-layout dikey kırpımı kaldırıldı (overflow-y: visible): açık
+     menüler panel sınırlarının dışına doğru kırpılmaz; overflow-x
+     kırpısı yuvarlatılmış kenarlık koruması için devam eder.
+   ============================================================ */
+
+/* Ortak açılır yüzey — Açık Mod (Light Mode) */
+.fi-dropdown-panel,
+.fi-fo-date-time-picker-panel,
+.fi-fo-color-picker-panel,
+.fi-global-search-results-ctn,
+#spatial-quick-popover {
+    border-radius: 1rem !important;
+    background: rgb(255 255 255 / 0.97) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border: 1px solid rgb(15 23 42 / 0.10) !important;
+    box-shadow: 0 20px 40px -12px rgb(15 23 42 / 0.20) !important;
+    z-index: 50 !important;
+}
+
+/* Ortak açılır yüzey — Koyu Mod (Dark Mode, Spatial Koyu Cam) */
+.dark .fi-dropdown-panel,
+.dark .fi-fo-date-time-picker-panel,
+.dark .fi-fo-color-picker-panel,
+.dark .fi-global-search-results-ctn,
+.dark #spatial-quick-popover {
+    background: rgb(15 23 42 / 0.96) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border: 1px solid rgb(255 255 255 / 0.12) !important;
+    box-shadow: 0 24px 48px -16px rgb(0 0 0 / 0.70) !important;
+}
+
+/* Modal penceresi — opak yüzey, modal katmanını bozmaz (z-50) */
+.fi-modal-window {
+    background: rgb(255 255 255 / 0.97) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border: 1px solid rgb(15 23 42 / 0.10) !important;
+    box-shadow: 0 24px 48px -16px rgb(15 23 42 / 0.22) !important;
+}
+
+.dark .fi-modal-window {
+    background: rgb(15 23 42 / 0.96) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border: 1px solid rgb(255 255 255 / 0.12) !important;
+    box-shadow: 0 28px 56px -16px rgb(0 0 0 / 0.70) !important;
+}
+
+/* Açılır liste seçenekleri — metin, arama placeholder'ı, grup başlığı
+   ve klavyeli odak göstergesinde iki temada da yüksek kontrast (WCAG 2.2) */
+.fi-dropdown-list-item-label {
+    color: rgb(15 23 42 / 0.92) !important;
+}
+
+.dark .fi-dropdown-list-item-label {
+    color: rgb(255 255 255 / 0.95) !important;
+}
+
+.fi-dropdown-header {
+    color: rgb(94 114 130 / 0.95) !important;
+    font-weight: 600 !important;
+}
+
+.dark .fi-dropdown-header {
+    color: rgb(148 163 184 / 0.90) !important;
+}
+
+.fi-dropdown-list-item:focus-visible {
+    outline: 2px solid rgb(99 102 241 / 0.95) !important;
+    outline-offset: -1px;
+}
+
+/* Searchable select arama kutusu — opak arka plan, yüksek kontrast placeholder */
+.fi-select-input-search-ctn {
+    background: rgb(255 255 255 / 0.96) !important;
+    border-bottom: 1px solid rgb(15 23 42 / 0.08) !important;
+}
+
+.dark .fi-select-input-search-ctn {
+    background: rgb(15 23 42 / 0.96) !important;
+    border-bottom: 1px solid rgb(255 255 255 / 0.08) !important;
+}
+
+.fi-select-input-search-ctn .fi-input::placeholder {
+    color: rgb(107 114 128 / 0.80) !important;
+}
+
+.dark .fi-select-input-search-ctn .fi-input::placeholder {
+    color: rgb(148 163 184 / 0.75) !important;
 }
 
 .fi-ta-header-ctn,
