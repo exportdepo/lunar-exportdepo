@@ -10,7 +10,7 @@
     {{-- Yapılandırılmış veri: arama motorları için Product şeması --}}
     <script type="application/ld+json">{!! json_encode($this->getProductSchema(), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
 
-    <section class="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+    <section class="mx-auto max-w-7xl min-w-0 overflow-x-clip px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
         <nav aria-label="Ürün yolu" class="mb-6">
             <ol class="flex flex-wrap items-center gap-1.5 text-sm text-slate-500 dark:text-slate-400">
                 <li>
@@ -27,7 +27,7 @@
             </ol>
         </nav>
 
-        <div class="grid gap-10 lg:grid-cols-2 lg:items-start">
+        <div class="grid min-w-0 gap-10 lg:grid-cols-2 lg:items-start">
             {{-- Galeri --}}
             <div x-data="{ activeIndex: 0 }" id="product-gallery">
                 <div class="relative aspect-square overflow-hidden rounded-3xl border border-slate-200 bg-slate-100 shadow-sm dark:border-slate-800 dark:bg-slate-800">
@@ -82,7 +82,7 @@
             </div>
 
             {{-- Sağ panel --}}
-            <div class="liquid-glass-card p-6">
+            <div class="liquid-glass-card p-6 min-w-0">
                 @if ($product['collection'] && $product['collection_url'])
                     <a href="{{ url('/koleksiyon/' . $product['collection_url']) }}"
                        class="text-sm font-semibold uppercase tracking-widest text-indigo-600 transition-colors hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300">
@@ -251,7 +251,7 @@
                     @php $inWishlist = $this->inWishlist($product['id']); @endphp
 
                     @if (($product['stock'] ?? 0) > 0)
-                        <form wire:submit="addToCart" class="flex items-center gap-2 sm:gap-3 flex-nowrap">
+                        <form wire:submit="addToCart" class="flex flex-wrap items-center gap-2 sm:gap-3 sm:flex-nowrap">
                             {{-- Adet stepper'ı: artırma/azaltma mantığı x-data
                                  metotlarında toplandı; tıklama ve ok tuşları aynı
                                  işlemi çağırır (WCAG 2.1.1). --}}
@@ -268,7 +268,7 @@
                                         @keydown.down.prevent="decrease()"
                                         :disabled="(parseInt(qty) || 1) <= 1"
                                         aria-label="Adedi azalt"
-                                        class="inline-flex h-full w-9 sm:w-10 shrink-0 items-center justify-center border-0 bg-transparent text-base font-medium text-slate-700 transition-colors hover:bg-slate-100 active:bg-slate-200/80 disabled:opacity-40 dark:text-slate-200 dark:hover:bg-white/10">−</button>
+                                        class="inline-flex h-full w-10 shrink-0 items-center justify-center border-0 bg-transparent text-base font-medium text-slate-700 transition-colors hover:bg-slate-100 active:bg-slate-200/80 disabled:opacity-40 dark:text-slate-200 dark:hover:bg-white/10">−</button>
                                 <input id="quantity"
                                        x-model.number="qty"
                                        type="number"
@@ -287,7 +287,7 @@
                                         @click="increase()"
                                         @keydown.up.prevent="increase()"
                                         aria-label="Adedi artır"
-                                        class="inline-flex h-full w-9 sm:w-10 shrink-0 items-center justify-center border-0 bg-transparent text-base font-medium text-slate-700 transition-colors hover:bg-slate-100 active:bg-slate-200/80 disabled:opacity-40 dark:text-slate-200 dark:hover:bg-white/10">+</button>
+                                        class="inline-flex h-full w-10 shrink-0 items-center justify-center border-0 bg-transparent text-base font-medium text-slate-700 transition-colors hover:bg-slate-100 active:bg-slate-200/80 disabled:opacity-40 dark:text-slate-200 dark:hover:bg-white/10">+</button>
                             </div>
 
                             {{-- İkon-only istek listesi düğmesi: etiket yerine title/aria-label, --}}
@@ -356,7 +356,7 @@
 
         {{-- Sekmeler --}}
         <div id="urun-sekmeleri" class="mt-16">
-            <div class="flex items-center gap-1.5 sm:gap-2 mb-3 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden" role="tablist" aria-label="Ürün bilgileri">
+            <div class="flex items-center gap-1.5 sm:gap-2 mb-3 max-w-full min-w-0 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden" role="tablist" aria-label="Ürün bilgileri">
                 <button type="button"
                         wire:click="selectTab('description')"
                         role="tab"

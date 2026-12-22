@@ -292,6 +292,69 @@ class StorefrontProductAccessibilityTest extends TestCase
             ->assertSee('<li aria-current="page" class="max-w-full truncate font-medium text-slate-700 dark:text-slate-200">Erişilebilirlik Test Ürünü</li>', false);
     }
 
+    public function test_product_page_protects_against_horizontal_overflow(): void
+    {
+        $fixture = $this->publishedProductWithOptions();
+
+        $xpath = $this->parseHtml(
+            Livewire::test(ProductPage::class, ['slug' => $fixture['slug']])->html(),
+        );
+
+        // Sepete Ekle formu: mobilde tek satıra zorlanmamalı; 320-390px'de
+        // yatay taşmayı önlemek için flex-wrap kullanmalı, flex-nowrap
+        // içermemeli (sm:flex-nowrap sadece 640px+'de tek satıra darar).
+        // form üzerine quantity input'ıyla seçilir (@wire:submit içeriği
+        // DOMXPath'te isim alanı öneki olarak yorumlanabilir).
+        $form = $this->firstNode(
+            $xpath,
+            '//*[local-name()="form"][.//*[local-name()="input" and @id="quantity"]]',
+        );
+        $this->assertNotNull($form, 'Sepete Ekle formu bulunamadı.');
+        $this->assertTrue(
+            $this->hasClass($form, 'flex-wrap'),
+            'Sepete Ekle formunda mobilde flex-wrap olmalı (tek-satır zorlaması yok).',
+        );
+        $this->assertFalse(
+            $this->hasClass($form, 'flex-nowrap'),
+            'Sepete Ekle formunda flex-nowrap olmamalı (320-390px genişlikte yatay taşma riski).',
+        );
+
+        // Ürün sekme şeridi: gövdeyi genişletmeyecek, kendi içinde kaydırılmalı.
+        $tablist = $this->firstNode($xpath, '//div[@role="tablist"]');
+        $this->assertNotNull($tablist, 'Ürün sekme şeridi (tablist) bulunamadı.');
+        foreach (['overflow-x-auto', 'max-w-full', 'min-w-0'] as $class) {
+            $this->assertTrue(
+                $this->hasClass($tablist, $class),
+                "Sekme şeridi '{$class}' sınıfına sahip olmalı (mobil overflow koruması).",
+            );
+        }
+
+        // Ana bölüm: yatay taşma kırpılması ve daraltılabilirlik.
+        $section = $this->firstNode($xpath, '//section');
+        $this->assertNotNull($section, 'Ana bölüm (section) bulunamadı.');
+        foreach (['overflow-x-clip', 'min-w-0'] as $class) {
+            $this->assertTrue(
+                $this->hasClass($section, $class),
+                "Ana bölüm '{$class}' sınıfına sahip olmalı (yatay taşma koruması).",
+            );
+        }
+
+        // Miktar artır/azalt düğmeleri: en az 40px dokunma hedefi (w-10 × h-full
+        // üzerindeki h-11 stepper = 44px).
+        foreach (['Adedi azalt', 'Adedi artır'] as $label) {
+            $button = $this->firstNode($xpath, '//button[@aria-label="'.$label.'"]');
+            $this->assertNotNull($button, "Stepper düğmesi '{$label}' bulunamadı.");
+            $this->assertTrue(
+                $this->hasClass($button, 'w-10'),
+                "Stepper düğmesi '{$label}' en az 40px genişlikte (w-10) olmalı.",
+            );
+            $this->assertTrue(
+                $this->hasClass($button, 'h-full'),
+                "Stepper düğmesi '{$label}' stepper yüksekliğini doldurmalı (h-full, 44px).",
+            );
+        }
+    }
+
     /**
      * @return array{product: Product, slug: string}
      */
@@ -424,6 +487,18 @@ class StorefrontProductAccessibilityTest extends TestCase
         }
 
         return null;
+    }
+
+    /**
+     * Bir öğenin class niteliğinde verilen sınıfın tam olarak var olup
+     * olmadığını döndürür (boşlukla ayrılmış tam eşleşme; 'sm:flex-nowrap'
+     * gibi varyantlar 'flex-nowrap' olarak sayılmaz).
+     */
+    private function hasClass(DOMElement $element, string $class): bool
+    {
+        $classes = array_filter(explode(' ', $element->getAttribute('class') ?? ''));
+
+        return in_array($class, $classes, true);
     }
 
     /**
