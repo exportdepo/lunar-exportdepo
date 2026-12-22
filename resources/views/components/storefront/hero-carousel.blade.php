@@ -16,7 +16,7 @@
 <section
     aria-roledescription="carousel"
     aria-label="{{ __('storefront.hero.carousel_label') }}"
-    class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 pt-3 pb-2 sm:pt-6 sm:pb-4"
+    class="mx-auto w-full max-w-7xl px-4 pt-3 pb-2 sm:px-6 sm:pt-6 sm:pb-4 lg:px-8"
 >
     <div
         x-data="heroCarousel({{ $slideCount }}, 6000)"
@@ -33,10 +33,10 @@
     >
         {{-- Ana reklam sahnesi: Liquid Glass Kart --}}
         <div
-            class="liquid-glass-card w-full max-w-full min-w-0 overflow-hidden box-border rounded-2xl p-3.5 sm:rounded-3xl sm:p-6 lg:p-10"
+            class="liquid-glass-card w-full overflow-hidden rounded-2xl p-3.5 sm:rounded-3xl sm:p-6 lg:p-7"
         >
             {{-- Slayt Yığın Kapsayıcısı (track): tek sütun grid, tam genişlik --}}
-            <div class="grid grid-cols-1 w-full min-w-0">
+            <div class="grid grid-cols-1 w-full min-w-0 {{ $hasMultipleSlides ? 'pb-16' : '' }}">
                 @foreach ($slides as $index => $slide)
                     {{-- Her Slayt: grid yığını, aynı hücrede, data-active ile geçiş --}}
                     <article
@@ -170,11 +170,11 @@
             </div>
         </div>
 
-        {{-- Çoklu slayt kontrol çubuğu: tek kapsül içinde --}}
+        {{-- Oynatma / sayfalama kapsülü: relative slayt kapsayıcısının alt-ortasında .liquid-glass overlay (içerikle çakışmaz) --}}
         @if ($hasMultipleSlides)
-            <div class="mt-3 flex justify-center sm:mt-4">
+            <div class="absolute bottom-4 left-1/2 -translate-x-1/2 z-20">
                 <div
-                    class="liquid-glass inline-flex flex-wrap items-center justify-center gap-1 rounded-full px-1.5 py-1 motion-fast"
+                    class="liquid-glass inline-flex flex-nowrap items-center gap-1 rounded-full px-1.5 py-1"
                     role="tablist"
                     aria-label="{{ __('storefront.hero.carousel_label') }}"
                 >

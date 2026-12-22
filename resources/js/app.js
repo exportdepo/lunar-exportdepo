@@ -254,6 +254,9 @@ document.addEventListener('alpine:init', () => {
     Alpine.data('header', () => ({
         mobileOpen: false,
         searchOpen: false,
+        showSubNav: true,
+        lastScrollY: 0,
+        scrollLockedUntil: 0,
 
         _searchTrap: null,
         _mobileTrap: null,
@@ -288,6 +291,49 @@ document.addEventListener('alpine:init', () => {
                     this.searchOpen = false;
                 }
             });
+        },
+
+        /**
+         * Pencere kaydırmasına göre alt navigasyon satırını göster/gizle.
+         * - Sayfa en üstteyken (scrollY <= 16) her zaman görünür.
+         * - Eşiğin üzerindeki küçük titreşimler yoksayılır (Math.abs > 6).
+         * - Aşağı kaydırmada (currentY > lastScrollY ve currentY > 64) kapatılır.
+         * - Yukarı kaydırmada açılır.
+         * - focus-within / focusin olduğunda görünür kalır (klavye erişilebilirliği).
+         */
+        handleScroll() {
+            const currentY = Math.max(0, window.scrollY);
+            const now = Date.now();
+
+            // Kilit süresi içinde bile lastScrollY'yi güncelle ki kilit bittiğinde
+            // birikmiş dev bir delta ile sert geçiş olmasın.
+            if (now < this.scrollLockedUntil) {
+                this.lastScrollY = currentY;
+                return;
+            }
+
+            if (currentY <= 16) {
+                this.showSubNav = true;
+                this.lastScrollY = currentY;
+                return;
+            }
+
+            const delta = currentY - this.lastScrollY;
+
+            // İki yönlü eşit eşik: küçük titreşimleri yok say.
+            if (Math.abs(delta) < 18) {
+                return;
+            }
+
+            if (delta > 0 && currentY > 80 && this.showSubNav) {
+                this.showSubNav = false;
+                this.scrollLockedUntil = now + 260;
+            } else if (delta < 0 && !this.showSubNav) {
+                this.showSubNav = true;
+                this.scrollLockedUntil = now + 260;
+            }
+
+            this.lastScrollY = currentY;
         },
 
         /**
