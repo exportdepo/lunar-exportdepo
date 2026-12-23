@@ -16,10 +16,10 @@
     - Not: panelde `backdrop-blur` KULLANILMAZ; aksi halde backdrop-filter,
       içindeki `fixed` çekmeceyi viewport yerine header'a göre konumlandırır.
 --}}
-<header class="sticky top-0 z-40 mx-auto mb-4 w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-    <div class="relative rounded-b-2xl rounded-t-none isolate">
-    <div aria-hidden="true" x-data="{ scrolled: window.scrollY > 16 }" @scroll.window.passive="scrolled = window.scrollY > 16" class="liquid-glass pointer-events-none absolute inset-0 -z-10 rounded-b-2xl rounded-t-none transition-all duration-200" :class="{ 'liquid-glass-scrolled': scrolled }"></div>
-    <div x-data="header" @keydown.escape.window="mobileOpen = false; searchOpen = false" @scroll.window.passive="handleScroll()" class="px-2.5 sm:px-3.5 lg:px-4">
+<header class="sticky top-0 z-40 w-full">
+    <div class="relative isolate rounded-none">
+    <div aria-hidden="true" x-data="{ scrolled: window.scrollY > 16 }" @scroll.window.passive="scrolled = window.scrollY > 16" class="liquid-glass pointer-events-none absolute inset-0 -z-10 rounded-none transition-all duration-200" :class="{ 'liquid-glass-scrolled': scrolled }"></div>
+    <div x-data="header" @keydown.escape.window="mobileOpen = false; searchOpen = false" @scroll.window.passive="handleScroll()" class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         
         {{-- ÜST SATIR: Logo + Masaüstü Arama + Aksiyonlar — 3 sütunlu grid (md+) --}}
         <div class="relative flex h-14 md:h-16 min-w-0 items-center gap-1.5 sm:gap-3 md:grid md:grid-cols-[auto_minmax(0,1fr)_auto] lg:grid-cols-[1fr_minmax(0,32rem)_1fr] md:gap-4">
@@ -177,7 +177,7 @@
                         :aria-expanded="mobileOpen"
                         aria-controls="mobile-menu"
                         aria-label="Menüyü aç/kapat"
-                        class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800 md:hidden">
+                        class="inline-flex h-11 w-11 shrink-0 items-center justify-center -mr-3 rounded-lg text-slate-600 transition-colors hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800 md:hidden">
                     <svg x-show="!mobileOpen" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
                     </svg>
