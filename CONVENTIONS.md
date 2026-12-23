@@ -50,6 +50,7 @@ Comprehensive coding conventions for the ExportDepo e-commerce storefront.
 | **Design Tokens** | From `DESIGN_SYSTEM.md` — **single source of truth** | Indigo brand, Slate neutrals, Emerald/Rose/Amber semantic |
 | **Typography** | Inter font, specific scale classes | `text-3xl font-extrabold tracking-tight` |
 | **Spacing** | Base 4px unit, common patterns documented | `py-10 sm:py-12 lg:py-14`, `gap-4`, `p-6` |
+| **Mobil alt dock boşluğu** | Yalnızca `layouts/storefront.blade.php` `<main>` üzerinden `--mobile-dock-offset` / `env(safe-area-inset-bottom)` ile tek merkezden yönetilir; ürün, sepet, ödeme vb. sayfa ve bileşen dosyalarına manuel `pb-20` veya benzeri sabit alt boşluk eklenmez | `pb-[var(--mobile-dock-offset)] md:pb-0` |
 | **No tailwind.config.js** | Config via `vite.config.js` + `@tailwindcss/vite` | |
 
 ---

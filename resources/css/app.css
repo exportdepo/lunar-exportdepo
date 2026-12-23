@@ -212,6 +212,13 @@
     --ed-dur-fast: 180ms;
     --ed-dur-normal: 320ms;
     --ed-dur-slow: 460ms;
+
+    /* Mobil alt navigasyon dock'u için sayfa içeriğinin tek merkezi alt boşluğu.
+       Sayfa/bileşen dosyalarına manuel `pb-20` veya benzeri sabit alt boşluk
+       eklenmez; yalnızca layouts/storefront.blade.php içindeki <main> bu
+       değişkeni kullanır. Masaüstünde (md:) dock gizli olduğu için md:pb-0
+       ile ekstra boşluk bırakılmaz. */
+    --mobile-dock-offset: calc(4.5rem + env(safe-area-inset-bottom));
 }
 
 @media (prefers-reduced-motion: reduce) {

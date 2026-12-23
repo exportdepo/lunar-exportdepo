@@ -98,6 +98,7 @@ Base unit: **4px** (Tailwind default). Common patterns:
 | Element gaps | `gap-2` / `gap-3` / `gap-4` / `gap-6` / `gap-8` | Flex/grid gaps |
 | Inline gaps | `gap-1.5` / `gap-2` / `gap-2.5` / `gap-3` | Button groups, badge clusters |
 | Section margins | `mb-6` / `mb-8` / `mt-6` / `mt-8` | Between sections |
+| Mobil alt dock (bottom clearance) | `--mobile-dock-offset` = `calc(4.5rem + env(safe-area-inset-bottom))`; `<main>`'de `pb-[var(--mobile-dock-offset)] md:pb-0` | Yalnızca `layouts/storefront.blade.php` yönetir; ürün/sepet/ödeme dosyalarına manuel `pb-20` veya benzeri sabit alt boşluk eklenmez |
 
 ### 1.4 Border Radius
 
@@ -278,14 +279,14 @@ Similar to input, multi-line.
 ```blade
 <x-layouts.app :title="$title" :description="$description" :ogImage="$ogImage">
     <x-header />
-    <main id="main-content" tabindex="-1" class="flex-1 focus:outline-none">
+    <main id="main-content" tabindex="-1" class="flex-1 min-w-0 scroll-mt-20 focus:outline-none pb-[var(--mobile-dock-offset)] md:pb-0">
         {{ $slot }}
     </main>
     <x-footer />
 </x-layouts.app>
 ```
-- `flex-1` for sticky footer
-- `focus:outline-none` on main for skip-link accessibility
+- `flex-1` for sticky footer; `scroll-mt-20` skip-link/header overlap (WCAG 2.4.11)
+- `pb-[var(--mobile-dock-offset)] md:pb-0`: mobil alt dock boşluğu yalnızca burada, tek merkezden (`--mobile-dock-offset` / safe-area); masaüstünde ekstra boşluk yok
 
 #### Product Grid Partial (`livewire/storefront/partials/product-grid.blade.php`)
 **Props:** `gridProducts`, `wishlistIds`, `gridClasses`
