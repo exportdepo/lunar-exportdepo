@@ -315,8 +315,8 @@ class HeroCarouselTest extends TestCase
         // Dış section: mx-auto w-full max-w-7xl px-4 pt-3 pb-2 sm:px-6 sm:pt-6 sm:pb-4 lg:px-8 (footer/header dış kapsayıcı ile birebir aynı)
         $this->assertStringContainsString('mx-auto w-full max-w-7xl px-4 pt-3 pb-2 sm:px-6 sm:pt-6 sm:pb-4 lg:px-8', $html);
 
-        // Liquid glass card: liquid-glass-card w-full overflow-hidden rounded-2xl p-3.5 sm:rounded-3xl sm:p-6 lg:p-7
-        $this->assertStringContainsString('liquid-glass-card w-full overflow-hidden rounded-2xl p-3.5 sm:rounded-3xl sm:p-6 lg:p-7', $html);
+        // Liquid glass card: liquid-glass-card w-full overflow-hidden rounded-2xl p-3.5 sm:rounded-2xl sm:p-6 lg:p-7
+        $this->assertStringContainsString('liquid-glass-card w-full overflow-hidden rounded-2xl p-3.5 sm:rounded-2xl sm:p-6 lg:p-7', $html);
 
         // Slayt track: grid grid-cols-1 w-full
         $this->assertStringContainsString('grid grid-cols-1 w-full', $html);
