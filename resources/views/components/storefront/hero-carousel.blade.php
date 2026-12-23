@@ -33,7 +33,7 @@
     >
         {{-- Ana reklam sahnesi: Liquid Glass Kart --}}
         <div
-            class="liquid-glass-card w-full overflow-hidden rounded-2xl p-3.5 sm:rounded-3xl sm:p-6 lg:p-7"
+            class="liquid-glass-card w-full overflow-hidden rounded-2xl p-3.5 sm:rounded-2xl sm:p-6 lg:p-7"
         >
             {{-- Slayt Yığın Kapsayıcısı (track): tek sütun grid, tam genişlik --}}
             <div class="grid grid-cols-1 w-full min-w-0 {{ $hasMultipleSlides ? 'pb-16' : '' }}">

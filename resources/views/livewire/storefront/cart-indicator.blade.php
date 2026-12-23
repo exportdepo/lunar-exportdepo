@@ -84,7 +84,7 @@
          class="absolute right-0 top-full z-50 mt-2 hidden w-80 max-w-[calc(100vw-2rem)] rounded-2xl lg:block liquid-glass liquid-glass-scrolled shadow-xl p-4">
 
         {{-- Başlık --}}
-        <div class="flex items-center justify-between border-b border-slate-200/60 dark:border-white/10 pb-3">
+        <div class="flex items-center justify-between pb-3">
             <h2 class="text-base font-bold text-slate-900 dark:text-white">Sepetim</h2>
             <span class="text-xs text-slate-500 dark:text-slate-400">{{ $count }} ürün</span>
         </div>
@@ -132,7 +132,7 @@
             </ul>
 
             {{-- Toplamlar --}}
-            <div class="space-y-1 border-t border-slate-100 pt-3 text-sm dark:border-slate-800">
+            <div class="space-y-1 pt-3 text-sm">
                 <div class="flex items-center justify-between">
                     <span class="text-slate-600 dark:text-slate-400">Ara toplam (KDV hariç)</span>
                     <span class="font-semibold text-slate-900 dark:text-white">{{ number_format($subTotal / 100, 2, ',', '.') }} ₺</span>
