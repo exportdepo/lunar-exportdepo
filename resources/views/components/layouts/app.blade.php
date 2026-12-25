@@ -55,6 +55,11 @@
     {{-- Favicon --}}
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
 
+    {{-- PWA: manifest, tema rengi ve apple-touch-icon --}}
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#0f172a">
+    <link rel="apple-touch-icon" href="/icons/icon-192.png">
+
     {{-- Canonical & Open Graph / Twitter --}}
     <link rel="canonical" href="{{ $canonicalUrl }}">
     <meta property="og:site_name" content="{{ $appName }}">
@@ -71,8 +76,6 @@
     @if ($noindex)
         <meta name="robots" content="noindex, follow">
     @endif
-
-    <meta name="theme-color" content="#4f46e5">
 
     <title>{{ $pageTitle }}</title>
 
@@ -122,5 +125,12 @@
     <livewire:storefront.cart-drawer />
 
     @livewireScripts
+
+    {{-- PWA servis çalışanı kaydı — wire:navigate akışını bozmaz (Livewire kendi gezinmesini yönetir). --}}
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/sw.js');
+        }
+    </script>
 </body>
 </html>
