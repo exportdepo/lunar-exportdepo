@@ -75,8 +75,8 @@ return [
             'contact_menu' => 'İletişim & Menü',
         ],
         'download' => [
-            'title' => 'Android Uygulaması',
-            'apk' => 'APK İndir',
+            'eyebrow' => 'İndirebilirsin',
+            'label' => 'Android Uygulaması',
         ],
     ],
 ];

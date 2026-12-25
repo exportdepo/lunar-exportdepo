@@ -310,20 +310,6 @@
                             </div>
                         </div>
 
-                        {{-- Android APK İndirme --}}
-                        <a href="/downloads/exportdepo.apk"
-                           download="ExportDepo.apk"
-                           class="inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl border border-slate-200 bg-white/60 text-slate-900 font-semibold text-sm transition-colors hover:bg-white/80 dark:border-slate-700 dark:bg-slate-800/60 dark:text-white dark:hover:bg-slate-800/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/70 focus-visible:ring-offset-2">
-                            <span class="inline-flex h-5 w-5 shrink-0" aria-hidden="true">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <path d="M12 3c-2.5 0-4.5 1.5-4.5 4v2h9V7c0-2.5-2-4-4.5-4Z" />
-                                    <path d="M9 9h.01M15 9h.01" />
-                                    <rect x="6" y="12" width="12" height="9" rx="2" />
-                                </svg>
-                            </span>
-                            <span>{{ __('storefront.footer.download.title') }} {{ __('storefront.footer.download.apk') }}</span>
-                        </a>
-
                         {{-- 2. Sütun: Kategoriler --}}
                         <div class="liquid-glass-card rounded-2xl p-3.5 sm:p-4">
                             <div x-data="{ open: false }" class="space-y-3">
@@ -412,6 +398,20 @@
                         @endif
                         <span class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white/50 px-2 py-1 dark:border-slate-700 dark:bg-slate-800/50">💵 Kapıda Ödeme</span>
                         <span class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white/50 px-2 py-1 dark:border-slate-700 dark:bg-slate-800/50">🇹🇷 Türkiye — TRY</span>
+                        <a href="/downloads/exportdepo.apk"
+                           download="ExportDepo.apk"
+                           aria-label="{{ __('storefront.footer.download.label') }}"
+                           class="inline-flex items-center gap-2.5 min-h-[44px] rounded-full bg-slate-950 text-white border border-slate-700/90 dark:border-white/30 px-4 py-1.5 shadow-sm hover:bg-slate-900 hover:border-white/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2">
+                            <span class="inline-flex h-5 w-5 shrink-0" aria-hidden="true">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="#3DDC84" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M10 2c-3.9 0-7 2.1-7 5.5v1H3v1.5c0 .8.7 1.5 1.5 1.5h2v1.9c0 .8.7 1.4 1.4 1.4h1c.8 0 1.4-.6 1.4-1.4V11h1v1.4c0 .8.7 1.4 1.4 1.4h1c.8 0 1.4-.6 1.4-1.4V11h1v1.9c0 .8.7 1.4 1.4 1.4H18c.8 0 1.5-.7 1.5-1.5V11h1v-1.5c0-3.4-3.1-5.5-7-5.5zM9 11c0-.6-.4-1-1-1s-1 .4-1 1v.9h2V11zm5 0c0-.6-.4-1-1-1s-1 .4-1 1v.9h2V11zM7 7c0-1.7 1.3-3 3-3s3 1.3 3 3v1H7V7z" />
+                                </svg>
+                            </span>
+                            <div class="flex flex-col leading-tight text-left">
+                                <p class="text-[10px] font-normal text-slate-300">{{ __('storefront.footer.download.eyebrow') }}</p>
+                                <p class="text-xs font-semibold tracking-tight text-white">{{ __('storefront.footer.download.label') }}</p>
+                            </div>
+                        </a>
                     </div>
                 </div>
             </div>

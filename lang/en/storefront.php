@@ -75,8 +75,8 @@ return [
             'contact_menu' => 'Contact & Menu',
         ],
         'download' => [
-            'title' => 'Android App',
-            'apk' => 'Download APK',
+            'eyebrow' => 'Download now',
+            'label' => 'Android App',
         ],
     ],
 ];

@@ -162,6 +162,27 @@ class PwaManifestTest extends TestCase
             $attrNames,
             'APK indirme bağlantısında wire:navigate olmamalı.'
         );
+
+        $this->assertNotNull(
+            $this->firstNode($xpath, '//div[contains(@class, "flex-wrap") and contains(@class, "items-center") and contains(@class, "gap-2")]//a[@href="/downloads/exportdepo.apk" and @download="ExportDepo.apk"]'),
+            'APK indirme bağlantısı alt şeridin rozet grubunda (Kapıda Ödeme / Türkiye — TRY yanında) yer almalı.'
+        );
+
+        $this->assertNull(
+            $this->firstNode($xpath, '//div[@id="footer-tabpanel-3"]//a[@href="/downloads/exportdepo.apk"]'),
+            'APK bağlantısı artık orta Bento ızgarasındaki ayrı sütununda olmamalı.'
+        );
+
+        $this->assertStringContainsString(
+            __('storefront.footer.download.eyebrow'),
+            $link->textContent,
+            'İndirme rozetinde eyebrow metni ("'.__('storefront.footer.download.eyebrow').'") olmalı.'
+        );
+        $this->assertStringContainsString(
+            __('storefront.footer.download.label'),
+            $link->textContent,
+            'İndirme rozetinde label metni ("'.__('storefront.footer.download.label').'") olmalı.'
+        );
     }
 
     public function test_assetlinks_json_validates_android_twa(): void
