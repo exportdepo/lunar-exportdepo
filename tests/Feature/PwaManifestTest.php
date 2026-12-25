@@ -133,6 +133,32 @@ class PwaManifestTest extends TestCase
         );
     }
 
+    public function test_assetlinks_json_validates_android_twa(): void
+    {
+        $assetlinksPath = public_path('.well-known/assetlinks.json');
+
+        $this->assertFileExists($assetlinksPath, '.well-known/assetlinks.json dosyası mevcut olmalı.');
+
+        $assetlinks = json_decode(file_get_contents($assetlinksPath), true);
+
+        $this->assertIsArray($assetlinks, '.well-known/assetlinks.json geçerli bir JSON dizisi olmalı.');
+        $this->assertNotEmpty($assetlinks);
+
+        $target = $assetlinks[0]['target'] ?? null;
+
+        $this->assertIsArray($target, 'assetlinks içinde `target` nesnesi olmalı.');
+        $this->assertSame('android_app', $target['namespace']);
+        $this->assertSame('com.exportdepo.app', $target['package_name']);
+
+        $fingerprints = $target['sha256_cert_fingerprints'] ?? [];
+        $this->assertIsArray($fingerprints);
+        $this->assertContains(
+            'D6:46:F2:9B:86:13:85:C2:FF:D3:59:99:8E:42:3A:EC:77:AF:53:73:C5:39:7C:3F:D1:1B:B1:01:41:E7:E4:26',
+            $fingerprints,
+            'SHA-256 sertifika parmak izi eşleşmeli.'
+        );
+    }
+
     private function parseHtml(string $html): DOMXPath
     {
         $document = new DOMDocument;

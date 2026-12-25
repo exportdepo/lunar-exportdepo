@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.exportdepo.app",
+      "sha256_cert_fingerprints": [
+        "D6:46:F2:9B:86:13:85:C2:FF:D3:59:99:8E:42:3A:EC:77:AF:53:73:C5:39:7C:3F:D1:1B:B1:01:41:E7:E4:26"
+      ]
+    }
+  }
+]
