@@ -310,6 +310,20 @@
                             </div>
                         </div>
 
+                        {{-- Android APK İndirme --}}
+                        <a href="/downloads/exportdepo.apk"
+                           download="ExportDepo.apk"
+                           class="inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl border border-slate-200 bg-white/60 text-slate-900 font-semibold text-sm transition-colors hover:bg-white/80 dark:border-slate-700 dark:bg-slate-800/60 dark:text-white dark:hover:bg-slate-800/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/70 focus-visible:ring-offset-2">
+                            <span class="inline-flex h-5 w-5 shrink-0" aria-hidden="true">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M12 3c-2.5 0-4.5 1.5-4.5 4v2h9V7c0-2.5-2-4-4.5-4Z" />
+                                    <path d="M9 9h.01M15 9h.01" />
+                                    <rect x="6" y="12" width="12" height="9" rx="2" />
+                                </svg>
+                            </span>
+                            <span>{{ __('storefront.footer.download.title') }} {{ __('storefront.footer.download.apk') }}</span>
+                        </a>
+
                         {{-- 2. Sütun: Kategoriler --}}
                         <div class="liquid-glass-card rounded-2xl p-3.5 sm:p-4">
                             <div x-data="{ open: false }" class="space-y-3">

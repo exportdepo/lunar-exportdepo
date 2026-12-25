@@ -74,5 +74,9 @@ return [
             'services' => 'Bülten & Takip',
             'contact_menu' => 'İletişim & Menü',
         ],
+        'download' => [
+            'title' => 'Android Uygulaması',
+            'apk' => 'APK İndir',
+        ],
     ],
 ];

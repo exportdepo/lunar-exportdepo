@@ -133,6 +133,37 @@ class PwaManifestTest extends TestCase
         );
     }
 
+    public function test_android_apk_download_file_exists(): void
+    {
+        $this->assertFileExists(
+            public_path('downloads/exportdepo.apk'),
+            'public/downloads/exportdepo.apk dosyası mevcut olmalı.'
+        );
+    }
+
+    public function test_storefront_homepage_renders_android_apk_download_link(): void
+    {
+        $xpath = $this->parseHtml($this->get('/')->assertOk()->getContent());
+
+        $link = $this->firstNode($xpath, '//a[@href="/downloads/exportdepo.apk" and @download="ExportDepo.apk"]');
+
+        $this->assertNotNull(
+            $link,
+            'Anasayfada /downloads/exportdepo.apk indirme bağlantısı render edilmeli.'
+        );
+
+        $attrNames = [];
+        foreach ($link->attributes as $attr) {
+            $attrNames[] = $attr->nodeName;
+        }
+
+        $this->assertNotContains(
+            'wire:navigate',
+            $attrNames,
+            'APK indirme bağlantısında wire:navigate olmamalı.'
+        );
+    }
+
     public function test_assetlinks_json_validates_android_twa(): void
     {
         $assetlinksPath = public_path('.well-known/assetlinks.json');

@@ -74,5 +74,9 @@ return [
             'services' => 'News & Track',
             'contact_menu' => 'Contact & Menu',
         ],
+        'download' => [
+            'title' => 'Android App',
+            'apk' => 'Download APK',
+        ],
     ],
 ];
