@@ -39,6 +39,9 @@ return [
         'search' => 'Search: ":term"',
         'category' => 'Category: :name',
     ],
+    'cart' => [
+        'label' => 'Cart',
+    ],
     'hero' => [
         'carousel_label' => 'Featured products and promotions',
         'prev_slide' => 'Previous slide',

@@ -39,6 +39,9 @@ return [
         'search' => 'Arama: ":term"',
         'category' => 'Kategori: :name',
     ],
+    'cart' => [
+        'label' => 'Sepet',
+    ],
     'hero' => [
         'carousel_label' => 'Öne çıkan ürün ve kampanyalar',
         'prev_slide' => 'Önceki slayt',
