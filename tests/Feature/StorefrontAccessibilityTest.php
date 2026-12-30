@@ -50,8 +50,7 @@ class StorefrontAccessibilityTest extends TestCase
             ->assertOk()
             ->assertSee('id="header-search-modal"', false)
             ->assertSee('role="dialog"', false)
-            ->assertSee('aria-modal="true"', false)
-            ->assertSee('aria-controls="header-search-modal"', false);
+            ->assertSee('aria-modal="true"', false);
     }
 
     public function test_cart_drawer_exposes_dialog_semantics(): void
@@ -68,7 +67,6 @@ class StorefrontAccessibilityTest extends TestCase
     {
         $this->get('/')
             ->assertOk()
-            ->assertSee('id="mobile-search-trigger"', false)
             ->assertSee('id="mobile-menu-trigger"', false)
             ->assertSee('id="cart-trigger-button-header"', false);
     }
@@ -89,7 +87,8 @@ class StorefrontAccessibilityTest extends TestCase
      *
      * Mevcut mimari:
      * - Header `x-data="header"` (ana Alpine bileşeni)
-     * - Arama modalı: `x-ref="searchModal"`, `x-ref="searchInput"`, `x-ref="mobileSearchTrigger"` (header içinde)
+     * - Arama modalı: `x-ref="searchModal"`, `x-ref="searchInput"` (header içinde)
+     * - Mobil inline arama: `<input type="search" name="q">` (md:hidden, header içinde)
      * - Mobil menü: `x-ref="mobileMenu"`, `x-ref="mobileTrigger"` (header içinde)
      * - Sepet önizleme (cart-indicator): anonim `x-data` (popup state), `x-ref="cartTrigger"` (tetikleyici)
      * - Sepet çekmecesi (cart-drawer): anonim `x-data` (init watches `$store.cartDrawer.open`), `x-ref="panel"` (çekmece paneli)
@@ -102,11 +101,13 @@ class StorefrontAccessibilityTest extends TestCase
             ->assertSee('x-data="header"', false)
             ->assertSee('x-ref="searchModal"', false)
             ->assertSee('x-ref="searchInput"', false)
-            ->assertSee('x-ref="mobileSearchTrigger"', false)
             ->assertSee('x-ref="mobileMenu"', false)
             ->assertSee('x-ref="mobileTrigger"', false)
             ->assertSee('x-ref="cartTrigger"', false)
             ->assertSee('x-ref="panel"', false)
+            // Mobil inline arama formu (md:hidden)
+            ->assertSee('name="q"', false)
+            ->assertSee('placeholder="Ürün ara..."', false)
             // Alpine store cartDrawer kullanımı (cart-indicator ve cart-drawer paylaşır)
             ->assertSee('$store.cartDrawer', false);
     }

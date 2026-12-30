@@ -5,9 +5,11 @@ namespace App\Livewire\Storefront;
 use App\Livewire\Storefront\Concerns\InteractsWithCart;
 use App\Livewire\Storefront\Concerns\InteractsWithWishlist;
 use App\Models\HeroSlide;
+use App\Support\ProductCardStripResolver;
 use App\Support\StorefrontPricing;
 use App\Support\StorefrontRatings;
 use App\Support\StorefrontSearch;
+use App\Support\StorefrontSectionLoader;
 use App\Support\WishlistManager;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Url;
@@ -28,6 +30,9 @@ class HomePage extends Component
 
     public array $collections = [];
 
+    /** Aktif ana sayfa vitrin bölümleri (arama yokken gösterilir). */
+    public array $homeSections = [];
+
     /**
      * Header arama çubuğundan (`?q=`) gelen global arama terimi.
      * Ürün adı ve açıklamasında büyük/küçük harf duyarsız filtreleme yapar.
@@ -37,7 +42,7 @@ class HomePage extends Component
 
     public function mount()
     {
-        // Yalnızca arama terimi boşken hero slaytlarını yükle (gereksiz sorguyu önle)
+        // Yalnızca arama terimi boşken hero slaytlarını ve vitrin bölümlerini yükle (gereksiz sorguyu önle)
         if (trim($this->q) === '') {
             $this->heroSlides = HeroSlide::query()
                 ->active()
@@ -48,6 +53,8 @@ class HomePage extends Component
                 ->map(fn (HeroSlide $slide): array => $slide->toStorefrontArray(app()->getLocale()))
                 ->values()
                 ->all();
+
+            $this->homeSections = StorefrontSectionLoader::forHome(app()->getLocale());
         }
 
         $products = Product::with([
@@ -83,6 +90,7 @@ class HomePage extends Component
         foreach ($this->products as $index => $product) {
             $this->products[$index]['rating'] = $ratings[$product['id']]['rating'] ?? null;
             $this->products[$index]['reviews_count'] = $ratings[$product['id']]['reviews_count'] ?? 0;
+            $this->products[$index]['strip'] = (new ProductCardStripResolver)->resolve($product, app()->getLocale());
         }
 
         $collections = Collection::with(['media', 'urls'])

@@ -13,6 +13,15 @@
     @endphp
 
     @unless (filled($q))
+        {{-- 1) Yuvarlak hızlı erişim slider bölümleri (Hero Carousel'ın hemen üstünde) --}}
+        @if (! empty($homeSections))
+            @foreach ($homeSections as $section)
+                @if (($section['type'] ?? null) === 'circled_slider')
+                    <x-storefront.circled-slider :section="$section" :wishlist-ids="$wishlistIds" />
+                @endif
+            @endforeach
+        @endif
+
         {{-- Hero Carousel veya Fallback Hero --}}
         @if (! empty($heroSlides))
             <x-storefront.hero-carousel :slides="$heroSlides" />
@@ -57,6 +66,19 @@
                     </dl>
                 </div>
             </section>
+        @endif
+
+        {{-- 3) Kalan aktif bölümler (product_carousel, banner_grid_3, popular_categories) --}}
+        @if (! empty($homeSections))
+            @php
+                $nonCircledSections = array_values(array_filter(
+                    $homeSections,
+                    fn ($s): bool => (($s['type'] ?? null) !== 'circled_slider')
+                ));
+            @endphp
+            @if (! empty($nonCircledSections))
+                <x-storefront.section-renderer :sections="$nonCircledSections" :wishlist-ids="$wishlistIds" />
+            @endif
         @endif
 
         {{-- Öne çıkan ürünler --}}

@@ -11,6 +11,8 @@ use App\Filament\Resources\ProductOptionResource;
 use App\Filament\Resources\ProductResource;
 use App\Filament\Resources\ProductReviewResource;
 use App\Filament\Resources\ProductTypeResource;
+use App\Filament\Resources\StorefrontCollectionSettingResource;
+use App\Filament\Resources\StorefrontSectionResource;
 use App\Filament\Resources\TaxClassResource;
 use App\Filament\Widgets\OrderFulfilmentWidget;
 use App\Filament\Widgets\PendingApprovalsWidget;
@@ -90,6 +92,8 @@ class CleanLunarPanelManager extends BaseLunarPanelManager
             HeroSlideResource::class,
             ProductReviewResource::class,
             ContactMessageResource::class,
+            StorefrontSectionResource::class,
+            StorefrontCollectionSettingResource::class,
         ]);
     }
 }

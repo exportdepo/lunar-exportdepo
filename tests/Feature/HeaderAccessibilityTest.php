@@ -193,20 +193,53 @@ class HeaderAccessibilityTest extends TestCase
         }
     }
 
+    public function test_mobile_top_row_not_inside_hidden_ancestor(): void
+    {
+        $xpath = $this->parseHtml($this->get('/')->assertOk()->getContent());
+
+        // Mobil üst satır (lg:hidden) - logo, arama, hamburger
+        $mobileTopRow = $this->firstNode($xpath, '//header//div[contains(concat(" ", normalize-space(@class), " "), " lg:hidden ") and contains(concat(" ", normalize-space(@class), " "), " flex ") and .//button[@id="mobile-menu-trigger"]]');
+
+        $this->assertNotNull($mobileTopRow, 'Mobil üst satır (logo + arama + hamburger) bulunamadı.');
+
+        // Mobil üst satırın `hidden` sınıfı taşıyan bir atası (ancestor) OLMAYIYI doğrula.
+        // XPath: `lg:hidden` kapsayıcısının `hidden` sınıflı bir ebeveyni var mı?
+        $hasHiddenAncestor = $xpath->evaluate('boolean(//header//div[contains(concat(" ", normalize-space(@class), " "), " lg:hidden ") and contains(concat(" ", normalize-space(@class), " "), " flex ") and .//button[@id="mobile-menu-trigger"]]/ancestor::*[contains(concat(" ", normalize-space(@class), " "), " hidden ")][not(self::div[contains(concat(" ", normalize-space(@class), " "), " lg:hidden ")])])');
+
+        $this->assertFalse(
+            $hasHiddenAncestor,
+            'Mobil üst satır (lg:hidden) bir `hidden` atası içinde olmamalı; aksi halde mobilde gizlenir.'
+        );
+
+        // Mobil satır içinde logo, arama input'u ve hamburger butonu varsa doğru render edilmiş demektir.
+        // Logo link'i `url('/')` üretir, tam URL olabilir; aria-label ile bul.
+        $logo = $this->firstNode($xpath, '//header//div[contains(concat(" ", normalize-space(@class), " "), " lg:hidden ") and contains(concat(" ", normalize-space(@class), " "), " flex ") and .//button[@id="mobile-menu-trigger"]]//a[@aria-label="ExportDepo ana sayfa"]');
+        $this->assertNotNull($logo, 'Mobil üst satırda logo (link) bulunamadı.');
+
+        $searchInput = $this->firstNode($xpath, '//header//div[contains(concat(" ", normalize-space(@class), " "), " lg:hidden ") and contains(concat(" ", normalize-space(@class), " "), " flex ") and .//button[@id="mobile-menu-trigger"]]//input[@name="q"]');
+        $this->assertNotNull($searchInput, 'Mobil üst satırda satır içi arama input\'u bulunamadı.');
+
+        $hamburger = $this->firstNode($xpath, '//header//div[contains(concat(" ", normalize-space(@class), " "), " lg:hidden ") and contains(concat(" ", normalize-space(@class), " "), " flex ") and .//button[@id="mobile-menu-trigger"]]//button[@id="mobile-menu-trigger"]');
+        $this->assertNotNull($hamburger, 'Mobil üst satırda hamburger butonu bulunamadı.');
+    }
+
     public function test_header_tab_order_matches_visual_order(): void
     {
         $xpath = $this->parseHtml($this->get('/')->assertOk()->getContent());
 
-        // Yalnızca görünen üst çubuk: arama modalı ile mobil menü paneli de
-        // `<header>` içinde yer alır ama `x-show` ile gizlidir.
-        $bar = $this->firstNode($xpath, '//header//div[contains(concat(" ", normalize-space(@class), " "), " h-14 ")]');
+        // Masaüstü grid kapsayıcısı (hidden lg:grid ... - artık h-14 mobil satırda ayrı).
+        $grid = $this->firstNode($xpath, '//header//div[contains(concat(" ", normalize-space(@class), " "), " hidden ") and contains(concat(" ", normalize-space(@class), " "), " lg:grid ")]');
 
-        $this->assertNotNull($bar, 'Header üst çubuğu bulunamadı.');
+        $this->assertNotNull($grid, 'Masaüstü grid kapsayıcısı bulunamadı.');
 
-        $focusable = $xpath->query(
-            './/a[@href] | .//button[not(@disabled)] | .//*[@tabindex and @tabindex != "-1"]',
-            $bar,
-        );
+        // Masaüstü sekme sırası: yalnızca lg ve üzerinde görünen öğeler.
+        // Mobil özel öğeler (lg:hidden kapsayıcının içindekiler) hariç tutulur.
+        // XPath: odaklanabilir öğelerden, `lg:hidden` sınıflı bir atası OLMAYANları seç.
+        $focusableQuery = './/a[@href][not(ancestor::*[contains(concat(" ", normalize-space(@class), " "), " lg:hidden ")])]'
+            .' | .//button[not(@disabled)][not(ancestor::*[contains(concat(" ", normalize-space(@class), " "), " lg:hidden ")])]'
+            .' | .//*[@tabindex and @tabindex != "-1"][not(ancestor::*[contains(concat(" ", normalize-space(@class), " "), " lg:hidden ")])]';
+
+        $focusable = $xpath->query($focusableQuery, $grid);
 
         $labels = [];
 
@@ -230,21 +263,21 @@ class HeaderAccessibilityTest extends TestCase
             };
         }
 
-        // Beklenen sıra (masaüstü): logo → masaüstü arama submit butonu → mobil arama tetikleyici → tema →
-        // istek listesi → sepet → kullanıcı menüsü → mobil menü.
+        // Beklenen sıra (masaüstü): logo → masaüstü arama submit butonu → tema →
+        // istek listesi → sepet → kullanıcı menüsü.
+        // Not: mobil menü tetikleyicisi (hamburger) artık mobil üst satırda (lg:hidden)
+        // yer alıyor; masaüstünde görünmediği için sekme sırasına girmez.
         // İstek listesi ve sepet artık masaüstünde (md:inline-flex) tekrar header'da görünür.
         // Mobilde (md:hidden) gizli olurlar, mobil-dock'ta yer alırlar.
         // Masaüstü arama formu: <input type="search"> (tabindex yok, odaklanmaz) + submit butonu (büyüteç ikonlu, aria-label="Ara").
-        // Mobil arama tetikleyici (mobile-search-trigger) masaüstünde lg:hidden, mobilde görünür.
+        // Mobil inline arama formu (md:hidden) masaüstünde gizlidir, sekme sırasına girmez.
         $expected = [
             'ExportDepo ana sayfa',
             'Ara',                              // masaüstü arama submit butonu
-            'mobile-search-trigger',            // mobil arama tetikleyici
             'tema',
             'İstek Listem',                     // wishlist-indicator (md:inline-flex)
             'cart-trigger-button-header',       // cart-indicator uniqueId=header (md:inline-flex)
             'Giriş ve üyelik seçenekleri',
-            'mobile-menu-trigger',
         ];
 
         $this->assertSame(
