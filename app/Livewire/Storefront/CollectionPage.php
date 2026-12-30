@@ -2,11 +2,16 @@
 
 namespace App\Livewire\Storefront;
 
+use App\Enums\CollectionDisplayMode;
 use App\Livewire\Storefront\Concerns\InteractsWithCart;
+use App\Livewire\Storefront\Concerns\InteractsWithProductFilters;
 use App\Livewire\Storefront\Concerns\InteractsWithWishlist;
+use App\Models\StorefrontCollectionSetting;
+use App\Support\ProductCardStripResolver;
 use App\Support\StorefrontPricing;
 use App\Support\StorefrontRatings;
 use App\Support\StorefrontSearch;
+use App\Support\StorefrontSectionLoader;
 use App\Support\WishlistManager;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Str;
@@ -21,6 +26,7 @@ use Lunar\Models\Product;
 class CollectionPage extends Component
 {
     use InteractsWithCart;
+    use InteractsWithProductFilters;
     use InteractsWithWishlist;
 
     public string $slug;
@@ -29,37 +35,19 @@ class CollectionPage extends Component
 
     public array $products = [];
 
+    /** Koleksiyon hub görünümü için bölümler (display_mode === 'hub'). */
+    public array $hubSections = [];
+
+    public string $displayMode = 'plp';
+
+    /** Hızlı filtre çubuğu görünürlüğü (StorefrontCollectionSetting'ten okunur). */
+    public bool $showQuickFilters = true;
+
     #[Url(as: 'q', except: '')]
     public string $searchTerm = '';
 
     #[Url(as: 'category', except: null)]
     public ?int $selectedCategoryId = null;
-
-    /**
-     * Çoklu marka filtresi (OR): [brand_key => true, ...]; anahtar marka adının slug'ı.
-     */
-    #[Url(as: 'brand', except: [])]
-    public array $brandFilters = [];
-
-    /**
-     * Çoklu varyant seçeneği filtresi: [group_key => [value_key => true, ...]].
-     * Aynı grupta seçilenler OR, gruplar arası AND uygulanır.
-     * Örn. Renk=(siyah OR beyaz) AND Beden=m.
-     */
-    #[Url(as: 'options', except: [])]
-    public array $optionFilters = [];
-
-    /**
-     * Ürün seviyesinde filterable öznitelik filtresi: handle => değer.
-     */
-    #[Url(as: 'attrs', except: [])]
-    public array $attributeFilters = [];
-
-    /**
-     * Çoklu etiket filtresi (OR): [tag_key => true, ...]; anahtar etiket değerinin slug'ı.
-     */
-    #[Url(as: 'tags', except: [])]
-    public array $tagFilters = [];
 
     public array $categories = [];
 
@@ -72,9 +60,6 @@ class CollectionPage extends Component
 
     /** Filterable öznitelik seçenekleri (handle, ad, values). */
     public array $attributeFilterOptions = [];
-
-    #[Url(as: 'sort', except: 'default')]
-    public string $sortBy = 'default';
 
     public function mount(string $slug): void
     {
@@ -102,6 +87,14 @@ class CollectionPage extends Component
             'description' => (string) ($collection->translateAttribute('description') ?? ''),
             'image_url' => $image?->getUrl(),
         ];
+
+        $this->displayMode = StorefrontCollectionSetting::displayModeFor($collection->id)->value;
+        $this->showQuickFilters = StorefrontCollectionSetting::where('collection_id', $collection->id)
+            ->value('show_quick_filters') ?? true;
+
+        if ($this->displayMode === CollectionDisplayMode::Hub->value) {
+            $this->hubSections = StorefrontSectionLoader::forCollection($collection->id, app()->getLocale());
+        }
 
         $this->loadCategories($collection);
         $this->loadBrands($collection);
@@ -284,15 +277,15 @@ class CollectionPage extends Component
      * Lunar `filterable` ürün özniteliklerini (attribute_type=product) ve
      * koleksiyon ürünlerindeki distinct değerleri toplar.
      *
+     * StorefrontCollectionSetting.filterable_attribute_ids doluysa
+     * yalnızca o ID'lerdeki öznitelikleri, boşsa tüm filterable öznitelikleri kullanır.
+     *
      * Not: attribute_data Lunar FieldType JSON'u tuttuğu için SQL LIKE
      * güvenilir değildir; seçenek toplama ve filtreleme PHP'de yapılır.
      */
     protected function loadAttributeFilterOptions(Collection $collection): void
     {
-        $attributes = Attribute::query()
-            ->where('attribute_type', 'product')
-            ->where('filterable', true)
-            ->get(['id', 'handle', 'name']);
+        $attributes = $this->resolveAllowedFilterableAttributes($collection->id);
 
         if ($attributes->isEmpty()) {
             $this->attributeFilterOptions = [];
@@ -327,10 +320,9 @@ class CollectionPage extends Component
             $collection = Collection::whereHas('urls', fn ($query) => $query->where('slug', $this->slug))->first();
         }
 
-        // Her erişim yolunda (hook, URL hydration, clearFilters) kanonik biçimi garanti eder.
-        $this->optionFilters = $this->normalizeOptionFilters($this->optionFilters);
-        $this->brandFilters = $this->normalizeBrandFilters($this->brandFilters);
-        $this->tagFilters = $this->normalizeTagFilters($this->tagFilters);
+        // Tüm filtreleri normalize et (trait metodu).
+        $this->normalizeAllFilters();
+        $this->validateSortBy();
 
         $query = $collection->products()
             ->where('status', 'published')
@@ -410,18 +402,12 @@ class CollectionPage extends Component
             );
         }
 
-        $products = match ($this->sortBy) {
-            'price_asc' => $products->sortBy(fn (Product $product): float => $product->variants->first()
-                ? (float) (StorefrontPricing::forVariantInclTax($product->variants->first()) ?? PHP_FLOAT_MAX)
-                : PHP_FLOAT_MAX)->values(),
-            'price_desc' => $products->sortByDesc(fn (Product $product): float => $product->variants->first()
-                ? (float) (StorefrontPricing::forVariantInclTax($product->variants->first()) ?? 0)
-                : -1)->values(),
-            'newest' => $products->sortByDesc('created_at')->values(),
-            default => $products,
-        };
+        // Sıralama (trait metodu).
+        $products = $this->sortProducts($products, $this->sortBy);
 
+        // Hızlı filtreler (trait metodu) - rating verisi için önceden çek.
         $ratings = StorefrontRatings::forProducts($products->modelKeys());
+        $products = $this->applyQuickFilters($products, $ratings);
 
         $this->products = $products
             ->map(function (Product $product) use ($ratings): array {
@@ -430,7 +416,7 @@ class CollectionPage extends Component
                 $image = $product->media->first();
                 $url = $product->urls->first();
 
-                return [
+                $productData = [
                     'id' => $product->id,
                     'name' => (string) ($product->translateAttribute('name') ?? ''),
                     'description' => (string) ($product->translateAttribute('description') ?? ''),
@@ -442,6 +428,10 @@ class CollectionPage extends Component
                     'rating' => $ratings[$product->id]['rating'] ?? null,
                     'reviews_count' => $ratings[$product->id]['reviews_count'] ?? 0,
                 ];
+
+                $productData['strip'] = (new ProductCardStripResolver)->resolve($productData, app()->getLocale());
+
+                return $productData;
             })
             ->values()
             ->all();
@@ -493,73 +483,6 @@ class CollectionPage extends Component
         $this->loadProducts();
     }
 
-    /**
-     * Kanonik biçim: [group_key => [value_key => true, ...]].
-     * Checkbox (assoc: value_key => true/false) ve liste (URL: [key, ...])
-     * formlarını destekler; falsey girişleri atar.
-     */
-    protected function normalizeOptionFilters(array $filters): array
-    {
-        $normalized = [];
-        foreach ($filters as $groupKey => $values) {
-            $keys = [];
-
-            if (is_array($values)) {
-                if (array_is_list($values)) {
-                    foreach ($values as $valueKey) {
-                        if (filled($valueKey)) {
-                            $keys[(string) $valueKey] = true;
-                        }
-                    }
-                } else {
-                    foreach ($values as $valueKey => $checked) {
-                        if ($checked !== false && $checked !== null && $checked !== '') {
-                            $keys[(string) $valueKey] = true;
-                        }
-                    }
-                }
-            } elseif (filled($values)) {
-                $keys[(string) $values] = true;
-            }
-
-            if ($keys !== []) {
-                $normalized[(string) $groupKey] = $keys;
-            }
-        }
-
-        return $normalized;
-    }
-
-    /**
-     * Kanonik biçim: [brand_key => true, ...]; falsey girişleri atar.
-     */
-    protected function normalizeBrandFilters(array $filters): array
-    {
-        $normalized = [];
-        foreach ($filters as $brandKey => $checked) {
-            if ($checked !== false && $checked !== null && $checked !== '') {
-                $normalized[(string) $brandKey] = true;
-            }
-        }
-
-        return $normalized;
-    }
-
-    /**
-     * Kanonik biçim: [tag_key => true, ...]; falsey girişleri atar.
-     */
-    protected function normalizeTagFilters(array $filters): array
-    {
-        $normalized = [];
-        foreach ($filters as $tagKey => $checked) {
-            if ($checked !== false && $checked !== null && $checked !== '') {
-                $normalized[(string) $tagKey] = true;
-            }
-        }
-
-        return $normalized;
-    }
-
     public function clearFilters(): void
     {
         $this->searchTerm = '';
@@ -568,6 +491,7 @@ class CollectionPage extends Component
         $this->tagFilters = [];
         $this->optionFilters = [];
         $this->attributeFilters = [];
+        $this->quickFilters = [];
         $this->loadProducts();
     }
 

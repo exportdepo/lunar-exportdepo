@@ -3,7 +3,9 @@
 namespace App\Livewire\Storefront;
 
 use App\Livewire\Storefront\Concerns\InteractsWithCart;
+use App\Livewire\Storefront\Concerns\InteractsWithProductFilters;
 use App\Livewire\Storefront\Concerns\InteractsWithWishlist;
+use App\Support\ProductCardStripResolver;
 use App\Support\StorefrontPricing;
 use App\Support\StorefrontRatings;
 use App\Support\StorefrontSearch;
@@ -23,6 +25,7 @@ use Lunar\Models\Product;
 class ProductsPage extends Component
 {
     use InteractsWithCart;
+    use InteractsWithProductFilters;
     use InteractsWithWishlist;
     use WithPagination;
 
@@ -34,18 +37,6 @@ class ProductsPage extends Component
     #[Url(as: 'category', except: null)]
     public ?int $selectedCategoryId = null;
 
-    #[Url(as: 'brand', except: [])]
-    public array $brandFilters = [];
-
-    #[Url(as: 'options', except: [])]
-    public array $optionFilters = [];
-
-    #[Url(as: 'attrs', except: [])]
-    public array $attributeFilters = [];
-
-    #[Url(as: 'tags', except: [])]
-    public array $tagFilters = [];
-
     public array $categories = [];
 
     public array $brands = [];
@@ -55,9 +46,6 @@ class ProductsPage extends Component
     public array $options = [];
 
     public array $attributeFilterOptions = [];
-
-    #[Url(as: 'sort', except: 'default')]
-    public string $sortBy = 'default';
 
     public function mount(): void
     {
@@ -230,10 +218,7 @@ class ProductsPage extends Component
 
     protected function loadAttributeFilterOptions(): void
     {
-        $attributes = Attribute::query()
-            ->where('attribute_type', 'product')
-            ->where('filterable', true)
-            ->get(['id', 'handle', 'name']);
+        $attributes = $this->resolveAllowedFilterableAttributes($this->selectedCategoryId);
 
         if ($attributes->isEmpty()) {
             $this->attributeFilterOptions = [];
@@ -320,9 +305,8 @@ class ProductsPage extends Component
 
     protected function filteredProducts(): Collection
     {
-        $this->optionFilters = $this->normalizeOptionFilters($this->optionFilters);
-        $this->brandFilters = $this->normalizeBrandFilters($this->brandFilters);
-        $this->tagFilters = $this->normalizeTagFilters($this->tagFilters);
+        $this->normalizeAllFilters();
+        $this->validateSortBy();
 
         $query = Product::query()
             ->where('status', 'published')
@@ -390,16 +374,14 @@ class ProductsPage extends Component
             );
         }
 
-        return match ($this->sortBy) {
-            'price_asc' => $products->sortBy(fn (Product $product): float => $product->variants->first()
-                ? (float) (StorefrontPricing::forVariantInclTax($product->variants->first()) ?? PHP_FLOAT_MAX)
-                : PHP_FLOAT_MAX)->values(),
-            'price_desc' => $products->sortByDesc(fn (Product $product): float => $product->variants->first()
-                ? (float) (StorefrontPricing::forVariantInclTax($product->variants->first()) ?? 0)
-                : -1)->values(),
-            'newest' => $products->sortByDesc('created_at')->values(),
-            default => $products->values(),
-        };
+        // Sıralama (trait metodu).
+        $products = $this->sortProducts($products, $this->sortBy);
+
+        // Hızlı filtreler (trait metodu) - rating verisi için önceden çek.
+        $ratings = StorefrontRatings::forProducts($products->modelKeys());
+        $products = $this->applyQuickFilters($products, $ratings);
+
+        return $products;
     }
 
     public function updatedSearchTerm(): void
@@ -447,60 +429,6 @@ class ProductsPage extends Component
         $this->resetPage();
     }
 
-    protected function normalizeOptionFilters(array $filters): array
-    {
-        $normalized = [];
-        foreach ($filters as $groupKey => $values) {
-            $keys = [];
-            if (is_array($values)) {
-                if (array_is_list($values)) {
-                    foreach ($values as $valueKey) {
-                        if (filled($valueKey)) {
-                            $keys[(string) $valueKey] = true;
-                        }
-                    }
-                } else {
-                    foreach ($values as $valueKey => $checked) {
-                        if ($checked !== false && $checked !== null && $checked !== '') {
-                            $keys[(string) $valueKey] = true;
-                        }
-                    }
-                }
-            } elseif (filled($values)) {
-                $keys[(string) $values] = true;
-            }
-            if ($keys !== []) {
-                $normalized[(string) $groupKey] = $keys;
-            }
-        }
-
-        return $normalized;
-    }
-
-    protected function normalizeBrandFilters(array $filters): array
-    {
-        $normalized = [];
-        foreach ($filters as $brandKey => $checked) {
-            if ($checked !== false && $checked !== null && $checked !== '') {
-                $normalized[(string) $brandKey] = true;
-            }
-        }
-
-        return $normalized;
-    }
-
-    protected function normalizeTagFilters(array $filters): array
-    {
-        $normalized = [];
-        foreach ($filters as $tagKey => $checked) {
-            if ($checked !== false && $checked !== null && $checked !== '') {
-                $normalized[(string) $tagKey] = true;
-            }
-        }
-
-        return $normalized;
-    }
-
     public function clearFilters(): void
     {
         $this->searchTerm = '';
@@ -509,6 +437,7 @@ class ProductsPage extends Component
         $this->tagFilters = [];
         $this->optionFilters = [];
         $this->attributeFilters = [];
+        $this->quickFilters = [];
         $this->reloadFacetOptions();
         $this->resetPage();
     }
@@ -528,7 +457,7 @@ class ProductsPage extends Component
                 $image = $product->media->first();
                 $url = $product->urls->first();
 
-                return [
+                $productData = [
                     'id' => $product->id,
                     'name' => (string) ($product->translateAttribute('name') ?? ''),
                     'description' => (string) ($product->translateAttribute('description') ?? ''),
@@ -540,6 +469,10 @@ class ProductsPage extends Component
                     'rating' => $ratings[$product->id]['rating'] ?? null,
                     'reviews_count' => $ratings[$product->id]['reviews_count'] ?? 0,
                 ];
+
+                $productData['strip'] = (new ProductCardStripResolver)->resolve($productData, app()->getLocale());
+
+                return $productData;
             })
             ->values()
             ->all();

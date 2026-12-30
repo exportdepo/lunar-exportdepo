@@ -295,45 +295,51 @@ document.addEventListener('alpine:init', () => {
 
         /**
          * Pencere kaydırmasına göre alt navigasyon satırını göster/gizle.
-         * - Sayfa en üstteyken (scrollY <= 16) her zaman görünür.
-         * - Eşiğin üzerindeki küçük titreşimler yoksayılır (Math.abs > 6).
-         * - Aşağı kaydırmada (currentY > lastScrollY ve currentY > 64) kapatılır.
-         * - Yukarı kaydırmada açılır.
-         * - focus-within / focusin olduğunda görünür kalır (klavye erişilebilirliği).
+         * Hem masaüstü hem mobilde çalışır (genişlik kısıtı yok).
+         * - Sayfa en üstteyken (y <= 16) her zaman görünür.
+         * - Eşiğin üzerindeki küçük titreşimler yoksayılır (|delta| > 6).
+         * - Aşağı kaydırmada (y - lastY > 6 ve y > 48) kapatılır.
+         * - Yukarı kaydırmada (lastY - y > 6) açılır.
+         * - livewire:navigated ile sayfa değişiminde sıfırlanır.
          */
         handleScroll() {
-            const currentY = Math.max(0, window.scrollY);
+            const y = Math.max(window.scrollY || 0, document.documentElement.scrollTop || 0);
             const now = Date.now();
 
-            // Kilit süresi içinde bile lastScrollY'yi güncelle ki kilit bittiğinde
-            // birikmiş dev bir delta ile sert geçiş olmasın.
             if (now < this.scrollLockedUntil) {
-                this.lastScrollY = currentY;
+                this.lastScrollY = y;
                 return;
             }
 
-            if (currentY <= 16) {
+            if (y <= 16) {
                 this.showSubNav = true;
-                this.lastScrollY = currentY;
+                this.lastScrollY = y;
                 return;
             }
 
-            const delta = currentY - this.lastScrollY;
+            const delta = y - this.lastScrollY;
 
-            // İki yönlü eşit eşik: küçük titreşimleri yok say.
-            if (Math.abs(delta) < 18) {
+            if (Math.abs(delta) < 6) {
                 return;
             }
 
-            if (delta > 0 && currentY > 80 && this.showSubNav) {
+            if (delta > 6 && y > 48 && this.showSubNav) {
                 this.showSubNav = false;
                 this.scrollLockedUntil = now + 260;
-            } else if (delta < 0 && !this.showSubNav) {
+            } else if (delta < -6 && !this.showSubNav) {
                 this.showSubNav = true;
                 this.scrollLockedUntil = now + 260;
             }
 
-            this.lastScrollY = currentY;
+            this.lastScrollY = y;
+        },
+
+        /**
+         * Livewire sayfa geçişinde scroll durumunu sıfırla.
+         */
+        onLivewireNavigated() {
+            this.lastScrollY = 0;
+            this.showSubNav = true;
         },
 
         /**

@@ -1,5 +1,5 @@
 {{--
-    Ürün detay sayfası (PDP) — Phase 4c.
+    Ürün detay sayfası (PDP) — Phase 4.
 
     Akış: galeri (Alpine aktif görsel) + sağ panel (başlık, puan, fiyat, stok,
     varyant seçici, tek satırda adet + istek listesi kalbi + CTA) -> özellikler -> sekmeler.
@@ -10,16 +10,29 @@
     {{-- Yapılandırılmış veri: arama motorları için Product şeması --}}
     <script type="application/ld+json">{!! json_encode($this->getProductSchema(), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
 
+    {{-- Yapılandırılmış veri: BreadcrumbList şeması --}}
+    <script type="application/ld+json">{!! json_encode($this->getBreadcrumbSchema(), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
+
     <section class="mx-auto max-w-7xl min-w-0 overflow-x-clip px-4 pt-8 sm:pt-12 sm:pb-12 sm:px-6 lg:px-8">
-        <nav aria-label="Ürün yolu" class="mb-6">
+        <nav aria-label="{{ __('storefront.breadcrumb.aria_label') }}" class="mb-6">
             <ol class="flex flex-wrap items-center gap-1.5 text-sm text-slate-500 dark:text-slate-400">
                 <li>
-                    <a href="{{ url('/') }}" class="transition-colors hover:text-indigo-600 dark:hover:text-indigo-400">Anasayfa</a>
+                    <a href="{{ url('/') }}" class="transition-colors hover:text-indigo-600 dark:hover:text-indigo-400">{{ __('storefront.breadcrumb.home') }}</a>
                 </li>
                 <li aria-hidden="true">/</li>
                 @if ($product['collection'] && $product['collection_url'])
                     <li>
-                        <a href="{{ url('/koleksiyon/' . $product['collection_url']) }}" class="transition-colors hover:text-indigo-600 dark:hover:text-indigo-400">{{ $product['collection'] }}</a>
+                        @php
+                            $collectionUrl = url('/koleksiyon/' . $product['collection_url']);
+                            if ($brandName && $brandKey) {
+                                $collectionUrl .= '?brand['.$brandKey.']=1';
+                            }
+                        @endphp
+                        <a href="{{ $collectionUrl }}"
+                           wire:navigate
+                           class="transition-colors hover:text-indigo-600 dark:hover:text-indigo-400">
+                            {{ $brandName ? $brandName.' '.$product['collection'] : $product['collection'] }}
+                        </a>
                     </li>
                     <li aria-hidden="true">/</li>
                 @endif
@@ -52,6 +65,11 @@
                         <span class="absolute left-4 top-4 rounded-full bg-rose-600 px-3 py-1.5 text-sm font-bold text-white shadow-lg">Tükendi</span>
                     @elseif ($product['stock'] !== null && $product['stock'] <= 5 && $product['stock'] > 0)
                         <span class="absolute left-4 top-4 rounded-full bg-amber-500 px-3 py-1.5 text-sm font-bold text-white shadow-lg">Son {{ $product['stock'] }} ürün</span>
+                    @endif
+
+                    {{-- Phase 4 — Öncelikli şerit rozeti (galeri üstünde kompakt) --}}
+                    @if ($strip)
+                        <x-storefront.product-card-strip :strip="$strip" />
                     @endif
                 </div>
 
@@ -121,7 +139,7 @@
                 <div class="mt-4 flex items-end gap-2">
                     @if ($product['price'] !== null)
                         <span class="text-3xl font-extrabold text-optical-lg text-slate-900 dark:text-white">{{ number_format($product['price'] / 100, 2, ',', '.') }} ₺</span>
-                        <span class="pb-1 text-sm text-slate-500 dark:text-slate-400">KDV dahil</span>
+                        <span class="pb-1 text-sm text-slate-500 dark:text-slate-400">{{ __('storefront.hero.vat_included') }}</span>
                     @else
                         <span class="text-3xl font-extrabold text-optical-lg text-slate-900 dark:text-white">—</span>
                     @endif
@@ -255,7 +273,7 @@
                             {{-- Adet stepper'ı: artırma/azaltma mantığı x-data
                                  metotlarında toplandı; tıklama ve ok tuşları aynı
                                  işlemi çağırır (WCAG 2.1.1). --}}
-                                <div x-data="{ qty: @entangle('quantity'), increase() { this.qty = Math.min({{ $product['stock'] ?? 999 }}, (parseInt(this.qty) || 1) + 1); }, decrease() { this.qty = Math.max(1, (parseInt(this.qty) || 1) - 1); } }" class="inline-flex h-11 shrink-0 items-stretch overflow-hidden rounded-xl border border-slate-300/80 bg-white/90 shadow-xs dark:border-white/15 dark:bg-slate-800/80 focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/30">
+                            <div x-data="{ qty: @entangle('quantity'), increase() { this.qty = Math.min({{ $product['stock'] ?? 999 }}, (parseInt(this.qty) || 1) + 1); }, decrease() { this.qty = Math.max(1, (parseInt(this.qty) || 1) - 1); } }" class="inline-flex h-11 shrink-0 items-stretch overflow-hidden rounded-xl border border-slate-300/80 bg-white/90 shadow-xs dark:border-white/15 dark:bg-slate-800/80 focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/30">
                                 {{-- `aria-valuenow` yalnızca gerçek bir sayı varken
                                      bildirilir: kullanıcı alanı temizlediğinde
                                      "1" duyurmak yanlış olur (WCAG 4.1.2). Alpine,
@@ -314,6 +332,20 @@
                                 <span class="inline sm:hidden">{{ __('storefront.cart.label') }}</span>
                                 <span class="hidden sm:inline">Sepete Ekle</span>
                             </x-button>
+
+                            {{-- Phase 4 — Şimdi Al butonu --}}
+                            @if ($product['variant_id'] && ($product['stock'] ?? null) !== 0)
+                                <x-button type="button"
+                                          wire:click="buyNow"
+                                          variant="outline"
+                                          wire:loading.attr="disabled"
+                                          class="h-11 min-h-[44px] min-w-fit sm:w-auto px-5 sm:px-6 text-sm sm:text-base inline-flex items-center justify-center gap-2 whitespace-nowrap motion-fast active:scale-95">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="shrink-0 w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 3h4.586a1 1 0 01.707.293l4.414 4.414a1 1 0 01.293.707V21a2 2 0 01-2 2H7a2 2 0 01-2-2V8a1 1 0 011-1h4M15 3v18m0 0l-4-4m4 4l4-4" />
+                                    </svg>
+                                    <span>{{ __('storefront.pdp.buy_now') }}</span>
+                                </x-button>
+                            @endif
                         </form>
 
                         @error('quantity')
@@ -366,6 +398,13 @@
                     Ürün Açıklaması
                 </button>
                 <button type="button"
+                        wire:click="selectTab('specs')"
+                        role="tab"
+                        :aria-selected="$wire.activeTab === 'specs' ? 'true' : 'false'"
+                        class="shrink-0 whitespace-nowrap min-h-[44px] px-4 py-2 rounded-xl text-sm font-medium transition-all shadow-none! hover:shadow-none! focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 liquid-glass border border-slate-200/60 hover:border-indigo-400/70 dark:border-slate-700/60 dark:hover:border-indigo-500/70 {{ $activeTab === 'specs' ? 'bg-indigo-500/20 text-indigo-700 dark:bg-indigo-500/35 dark:text-indigo-300 border-indigo-500/60 dark:border-indigo-400/60' : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-white/50 dark:hover:bg-white/10' }}">
+                    {{ __('storefront.pdp.specifications') }}
+                </button>
+                <button type="button"
                         wire:click="selectTab('reviews')"
                         role="tab"
                         :aria-selected="$wire.activeTab === 'reviews' ? 'true' : 'false'"
@@ -397,6 +436,20 @@
                             </div>
                         @endif
                     </div>
+                @elseif ($activeTab === 'specs')
+                    {{-- Phase 4 — Teknik Özellikler Tablosu --}}
+                    @if (! empty($specifications))
+                        <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4 max-w-3xl" aria-label="{{ __('storefront.pdp.specifications') }}">
+                            @foreach ($specifications as $spec)
+                                <div class="flex flex-col sm:flex-row sm:items-center gap-1">
+                                    <dt class="text-sm font-medium text-slate-600 dark:text-slate-400 w-full sm:w-1/3 shrink-0">{{ $spec['label'] }}</dt>
+                                    <dd class="text-sm text-slate-900 dark:text-white w-full sm:w-2/3">{{ $spec['value'] }}</dt>
+                                </div>
+                            @endforeach
+                        </dl>
+                    @else
+                        <p class="text-slate-500 dark:text-slate-400">Bu ürün için teknik özellik bilgisi bulunmuyor.</p>
+                    @endif
                 @elseif ($activeTab === 'reviews')
                     <div class="grid items-start gap-10 lg:grid-cols-2">
                         <div>
@@ -525,5 +578,22 @@
                 @endif
             </div>
         </div>
+
+        {{-- Phase 4 — Benzer Ürünler Yatay Karuseli --}}
+        @if (! empty($relatedProducts))
+            <section class="mt-16 mx-auto max-w-7xl min-w-0 overflow-x-clip px-4 sm:px-6 lg:px-8" aria-labelledby="related-products-heading">
+                <x-storefront.product-carousel
+                    :section="[
+                        'type' => 'product_carousel',
+                        'title' => __('storefront.pdp.related_products'),
+                        'subtitle' => null,
+                        'cta_label' => null,
+                        'cta_url' => null,
+                        'ends_at' => null,
+                        'products' => $relatedProducts
+                    ]"
+                    :wishlist-ids="$wishlistIds" />
+            </section>
+        @endif
     </section>
 </div>

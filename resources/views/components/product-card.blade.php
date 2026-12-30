@@ -52,7 +52,7 @@
     <a href="{{ $href }}" wire:navigate class="relative block overflow-hidden motion-fast" aria-label="{{ $name }}">
         {{-- Görsel kart kenarına yapışmasın: üstte ve yanda 6px nefes payı, altta yok.
              Köşeler kartın rounded-2xl'ine uyumlu olsun diye rounded-xl. --}}
-        <div class="mx-1.5 mt-1.5 aspect-square overflow-hidden rounded-xl bg-slate-100 dark:bg-slate-800">
+        <div class="mx-1.5 mt-1.5 aspect-square relative overflow-hidden rounded-xl bg-slate-100 dark:bg-slate-800">
             @if (filled($image))
             <img src="{{ $image }}"
                  alt="{{ $name }}"
@@ -66,6 +66,8 @@
             <span class="flex h-full w-full items-center justify-center text-5xl text-slate-300 dark:text-slate-600" aria-hidden="true">📦</span>
             @endif
 
+            {{-- Görsel altı tekil öncelikli şerit (flash, ranking, kampanya, kargo vb.) --}}
+            <x-storefront.product-card-strip :strip="$product['strip'] ?? null" />
         </div>
         @if ($soldOut)
             <span class="absolute top-2 right-2 rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-rose-700 shadow-md ring-1 ring-rose-200 dark:text-rose-700">Tükendi</span>

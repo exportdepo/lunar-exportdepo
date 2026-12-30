@@ -260,6 +260,16 @@
         will-change: transform, opacity;
     }
 
+    /* Yatay kaydırmalı rayların kaydırma çubuğunu gizler (dokunmatik / fare tekerleğiyla kaydırılmaya devam eder). */
+    .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+        display: none;
+    }
+
     .text-optical-sm {
         font-optical-sizing: auto;
         letter-spacing: -0.01em;

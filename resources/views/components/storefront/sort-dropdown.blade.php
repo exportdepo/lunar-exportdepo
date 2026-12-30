@@ -42,15 +42,18 @@
             class="relative inline-flex items-center justify-between gap-2.5 rounded-xl liquid-glass px-4 py-2.5 text-sm font-medium text-slate-900 transition-all motion-fast hover:bg-white/50 dark:text-white dark:hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950"
             aria-controls="sort-dropdown-menu">
         <span>{{ $selectedLabel }}</span>
+        {{-- Heroicons outline: o-chevron-down.svg --}}
         <svg xmlns="http://www.w3.org/2000/svg"
              class="h-4 w-4 shrink-0 text-slate-500 dark:text-slate-400 transition-transform motion-fast"
              :class="{ 'rotate-180': open }"
              fill="none"
              viewBox="0 0 24 24"
              stroke="currentColor"
-             stroke-width="2"
+             stroke-width="1.5"
+             stroke-linecap="round"
+             stroke-linejoin="round"
              aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
+            <path d="m19.5 8.25-7.5 7.5-7.5-7.5" />
         </svg>
     </button>
 
@@ -84,9 +87,11 @@
                          fill="none"
                          viewBox="0 0 24 24"
                          stroke="currentColor"
-                         stroke-width="2"
+                         stroke-width="2.25"
+                         stroke-linecap="round"
+                         stroke-linejoin="round"
                          aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                        <path d="M4.5 12.75l6 6 9-13.5" />
                     </svg>
                 @endif
             </button>

@@ -4,13 +4,17 @@ namespace App\Livewire\Storefront;
 
 use App\Livewire\Storefront\Concerns\InteractsWithWishlist;
 use App\Models\ProductReview;
+use App\Models\StorefrontCollectionSetting;
+use App\Support\ProductCardStripResolver;
 use App\Support\StorefrontPricing;
+use App\Support\StorefrontRatings;
 use App\Support\WishlistManager;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Lunar\Facades\CartSession;
+use Lunar\Models\Attribute;
 use Lunar\Models\Channel;
 use Lunar\Models\Product;
 use Lunar\Models\ProductOption;
@@ -93,6 +97,24 @@ class ProductPage extends Component
 
     public bool $reviewSubmitted = false;
 
+    // Phase 4 — Marka ve Koleksiyon kırılımı
+    public ?string $brandName = null;
+
+    public ?string $brandKey = null;
+
+    public ?int $collectionId = null;
+
+    // Phase 4 — Ortak Öznitelik Teknik Özellikler Tablosu
+    /** @var array<int, array{label: string, value: string}> */
+    public array $specifications = [];
+
+    // Phase 4 — Öncelikli şerit rozeti
+    public ?array $strip = null;
+
+    // Phase 4 — Benzer Ürünler
+    /** @var array<int, array<string, mixed>> */
+    public array $relatedProducts = [];
+
     public function mount(string $slug): void
     {
         $this->slug = $slug;
@@ -103,6 +125,7 @@ class ProductPage extends Component
             'urls',
             'collections.urls',
             'tags',
+            'brand',
         ])
             ->where('status', 'published')
             ->whereHas('urls', fn ($query) => $query->where('slug', $slug))
@@ -111,6 +134,8 @@ class ProductPage extends Component
         if (! $product) {
             throw (new ModelNotFoundException)->setModel(Product::class, [$slug]);
         }
+
+        $primaryCollection = $product->collections->first();
 
         $media = $product->media()->orderBy('order_column')->get();
 
@@ -123,9 +148,18 @@ class ProductPage extends Component
             'price' => null,
             'stock' => null,
             'variant_id' => null,
-            'collection' => $product->collections->first()?->translateAttribute('name'),
-            'collection_url' => $product->collections->first()?->urls->first()?->slug,
+            'collection' => $primaryCollection?->translateAttribute('name'),
+            'collection_url' => $primaryCollection?->urls->first()?->slug,
         ];
+
+        // Marka ve Koleksiyon kırılımı
+        if ($product->brand) {
+            $this->brandName = (string) $product->brand->name;
+            $this->brandKey = Str::slug($product->brand->name);
+        }
+        if ($primaryCollection) {
+            $this->collectionId = $primaryCollection->id;
+        }
 
         $this->images = $media
             ->map(fn ($item) => ['url' => $item->getUrl()])
@@ -163,6 +197,15 @@ class ProductPage extends Component
             $this->updateSelectedVariant($product->variants->first());
         }
 
+        // Phase 4 — Teknik Özellikler Tablosu
+        $this->buildSpecifications($product, $primaryCollection?->id);
+
+        // Phase 4 — Öncelikli şerit rozeti
+        $this->strip = $this->resolveStrip($product);
+
+        // Phase 4 — Benzer Ürünler
+        $this->loadRelatedProducts($primaryCollection?->id, $product->id);
+
         $this->wishlistIds = WishlistManager::ids();
     }
 
@@ -171,7 +214,7 @@ class ProductPage extends Component
      */
     public function selectTab(string $tab): void
     {
-        $this->activeTab = in_array($tab, ['description', 'reviews', 'returns'], true)
+        $this->activeTab = in_array($tab, ['description', 'reviews', 'returns', 'specs'], true)
             ? $tab
             : 'description';
     }
@@ -230,6 +273,26 @@ class ProductPage extends Component
         $this->reset('reviewTitle', 'reviewBody');
         $this->reviewRating = 5;
         $this->reviewSubmitted = true;
+    }
+
+    /**
+     * Phase 4 — Hızlı satın alma aksiyonu.
+     *
+     * Mevcut addToCart() doğrulama ve sepete ekleme mantığını çalıştırır;
+     * hata yoksa doğrudan /checkout'a yönlendirir.
+     */
+    public function buyNow(): void
+    {
+        // addToCart doğrulama mantığını tekrarla (DRY: addToCart'ı çağırıp
+        // hataları yakala, sonra yönlendir)
+        $this->addToCart();
+
+        // Hata varsa Livewire hata mesajlarını gösterecek ve redirect yapmayacak.
+        if ($this->getErrorBag()->any()) {
+            return;
+        }
+
+        $this->redirect(route('checkout'), navigate: true);
     }
 
     protected function getProductVariants(Product $product): array
@@ -621,9 +684,146 @@ class ProductPage extends Component
     }
 
     /**
+     * Phase 4 — Ortak Öznitelik Teknik Özellikler Tablosu.
+     *
+     * StorefrontCollectionSetting::filterableAttributeIdsFor($collectionId) doluysa
+     * yalnızca o ID'lerdeki (attribute_type='product', filterable=true),
+     * boş/null ise tüm filterable Lunar Attribute kayıtlarını alır.
+     * Üründe dolu olan değerleri ['label' => ..., 'value' => ...] olarak doldurur.
+     * Ürünün markası varsa en başa Marka satırını ekler.
+     */
+    protected function buildSpecifications(Product $product, ?int $collectionId): void
+    {
+        $this->specifications = [];
+
+        // Marka varsa en başa ekle
+        if ($this->brandName) {
+            $this->specifications[] = [
+                'label' => __('storefront.pdp.brand'),
+                'value' => $this->brandName,
+            ];
+        }
+
+        // İzin verilen filterable öznitelikleri çöz
+        if ($collectionId !== null) {
+            $allowedIds = StorefrontCollectionSetting::filterableAttributeIdsFor($collectionId);
+
+            if ($allowedIds !== null && $allowedIds !== []) {
+                $attributes = Attribute::query()
+                    ->where('attribute_type', 'product')
+                    ->where('filterable', true)
+                    ->whereIn('id', $allowedIds)
+                    ->get(['id', 'handle', 'name']);
+            } else {
+                $attributes = Attribute::query()
+                    ->where('attribute_type', 'product')
+                    ->where('filterable', true)
+                    ->get(['id', 'handle', 'name']);
+            }
+        } else {
+            $attributes = Attribute::query()
+                ->where('attribute_type', 'product')
+                ->where('filterable', true)
+                ->get(['id', 'handle', 'name']);
+        }
+
+        foreach ($attributes as $attribute) {
+            $value = $product->translateAttribute($attribute->handle);
+
+            if ($value !== null && $value !== '') {
+                $this->specifications[] = [
+                    'label' => (string) $attribute->translate('name'),
+                    'value' => (string) $value,
+                ];
+            }
+        }
+    }
+
+    /**
+     * Phase 4 — Öncelikli şerit rozeti.
+     *
+     * ProductCardStripResolver::resolve() ile ürünün tekil öncelikli şeridini hesaplar.
+     */
+    protected function resolveStrip(Product $product): ?array
+    {
+        $productData = [
+            'tags' => $product->tags->pluck('value')->all(),
+            'strip_labels' => [],
+            'strip_labels_tr' => [],
+            'strip_labels_en' => [],
+            'flash_ends_at' => null,
+        ];
+
+        return (new ProductCardStripResolver)->resolve($productData, app()->getLocale());
+    }
+
+    /**
+     * Phase 4 — Benzer Ürünler.
+     *
+     * Aynı koleksiyondaki mevcut ürün hariç, status='published' en fazla 8 ürünü
+     * (media, variants.prices.currency, urls, tags) yükler; StorefrontPricing,
+     * StorefrontRatings ve ProductCardStripResolver::resolve() ile 'strip' ekleyerek doldurur.
+     */
+    protected function loadRelatedProducts(?int $collectionId, int $currentProductId): void
+    {
+        if (! $collectionId) {
+            $this->relatedProducts = [];
+
+            return;
+        }
+
+        $products = Product::with([
+            'media',
+            'variants.prices.currency',
+            'urls',
+            'tags',
+        ])
+            ->where('status', 'published')
+            ->whereHas('collections', fn ($query) => $query->where('lunar_collections.id', $collectionId))
+            ->where('id', '!=', $currentProductId)
+            ->limit(8)
+            ->get();
+
+        if ($products->isEmpty()) {
+            $this->relatedProducts = [];
+
+            return;
+        }
+
+        $productIds = $products->pluck('id')->all();
+        $ratings = StorefrontRatings::forProducts($productIds);
+
+        $this->relatedProducts = $products->map(function (Product $product) use ($ratings) {
+            $primaryMedia = $product->media()->orderBy('order_column')->first();
+            $variant = $product->variants->first();
+
+            $price = $variant ? StorefrontPricing::forVariantInclTax($variant) : null;
+            $rating = $ratings[$product->id] ?? null;
+
+            $productData = [
+                'id' => $product->id,
+                'name' => (string) ($product->translateAttribute('name') ?? ''),
+                'description' => (string) ($product->translateAttribute('description') ?? ''),
+                'image_url' => $primaryMedia?->getUrl(),
+                'price' => $price,
+                'stock' => $variant?->stock,
+                'url' => $product->urls->first()?->slug,
+                'tags' => $product->tags->pluck('value')->all(),
+                'reviews_count' => $rating['reviews_count'] ?? 0,
+                'rating' => $rating['rating'] ?? null,
+            ];
+
+            $productData['strip'] = (new ProductCardStripResolver)->resolve($productData, app()->getLocale());
+
+            return $productData;
+        })->values()->all();
+    }
+
+    /**
      * Arama motorları için Product şeması (JSON-LD). Fiyat, kullanıcıya
      * gösterilen KDV dahil tutar ile tutarlıdır.
      * Onaylı yorumlar varsa AggregateRating dahil edilir.
+     * Marka varsa Brand şeması eklenir.
      */
     public function getProductSchema(): array
     {
@@ -645,6 +845,14 @@ class ProductPage extends Component
             if ($variant && $variant->sku) {
                 $schema['sku'] = (string) $variant->sku;
             }
+        }
+
+        // Brand
+        if ($this->brandName) {
+            $schema['brand'] = [
+                '@type' => 'Brand',
+                'name' => $this->brandName,
+            ];
         }
 
         if (filled($price)) {
@@ -671,6 +879,55 @@ class ProductPage extends Component
         }
 
         return array_filter($schema, fn ($value) => $value !== null && $value !== []);
+    }
+
+    /**
+     * Phase 4 — BreadcrumbList şeması (JSON-LD).
+     *
+     * Ana Sayfa -> Koleksiyon -> (varsa Marka+Koleksiyon) -> Ürün
+     * için geçerli schema.org BreadcrumbList dizisini üretir.
+     */
+    public function getBreadcrumbSchema(): array
+    {
+        $items = [
+            [
+                '@type' => 'ListItem',
+                'position' => 1,
+                'name' => __('storefront.breadcrumb.home'),
+                'item' => url('/'),
+            ],
+        ];
+
+        $position = 2;
+
+        if ($this->product['collection'] && $this->product['collection_url']) {
+            $collectionUrl = url('/koleksiyon/'.$this->product['collection_url']);
+
+            // Eğer marka varsa, "Marka Koleksiyon" birleşik adıyla birleşik URL
+            if ($this->brandName && $this->brandKey) {
+                $collectionUrl .= '?brand['.$this->brandKey.']=1';
+            }
+
+            $items[] = [
+                '@type' => 'ListItem',
+                'position' => $position++,
+                'name' => $this->brandName ? $this->brandName.' '.$this->product['collection'] : $this->product['collection'],
+                'item' => $collectionUrl,
+            ];
+        }
+
+        $items[] = [
+            '@type' => 'ListItem',
+            'position' => $position,
+            'name' => (string) $this->product['name'],
+            'item' => url()->current(),
+        ];
+
+        return [
+            '@context' => 'https://schema.org',
+            '@type' => 'BreadcrumbList',
+            'itemListElement' => $items,
+        ];
     }
 
     public function render()
