@@ -11,6 +11,7 @@ use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
 use Livewire\Mechanisms\ComponentRegistry;
@@ -67,6 +68,13 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Force HTTPS scheme for asset URLs and signed routes in production
+        // or when app.url is explicitly configured with https://
+        // Local development (http://localhost) and PHPUnit tests remain on HTTP.
+        if ($this->app->isProduction() || str_starts_with((string) config('app.url'), 'https://')) {
+            URL::forceScheme('https');
+        }
+
         $this->registerMediaRelationManagerComponent();
 
         Payments::extend('stripe', fn ($app) => $app->make(StripePayment::class));
