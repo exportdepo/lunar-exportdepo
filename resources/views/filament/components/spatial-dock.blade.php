@@ -12,6 +12,8 @@
     $collectionsUrl = route('filament.lunar.resources.collection-groups.index');
     $heroSlidesUrl = route('filament.lunar.resources.hero-slides.index');
     $heroSlidesCreateUrl = route('filament.lunar.resources.hero-slides.create');
+    $storefrontSectionsUrl = route('filament.lunar.resources.storefront-sections.index');
+    $storefrontSectionsCreateUrl = route('filament.lunar.resources.storefront-sections.create');
     $customersUrl = route('filament.lunar.resources.customers.index');
     $reviewsUrl = route('filament.lunar.resources.product-reviews.index');
     $messagesUrl = route('filament.lunar.resources.contact-messages.index');
@@ -30,6 +32,7 @@
         ['label' => 'Ürünler', 'href' => $productsUrl, 'path' => parse_url($productsUrl, PHP_URL_PATH), 'exact' => false, 'icon' => 'M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4'],
         ['label' => 'Koleksiyonlar', 'href' => $collectionsUrl, 'path' => parse_url($collectionsUrl, PHP_URL_PATH), 'exact' => false, 'icon' => 'M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10'],
         ['label' => 'Vitrin Slaytları', 'href' => $heroSlidesUrl, 'path' => parse_url($heroSlidesUrl, PHP_URL_PATH), 'exact' => false, 'icon' => 'M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z'],
+        ['label' => 'Vitrin Blokları', 'href' => $storefrontSectionsUrl, 'path' => parse_url($storefrontSectionsUrl, PHP_URL_PATH), 'exact' => false, 'icon' => 'M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z'],
         ['label' => 'Müşteriler', 'href' => $customersUrl, 'path' => parse_url($customersUrl, PHP_URL_PATH), 'exact' => false, 'icon' => 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z'],
         ['label' => 'Yorumlar', 'badge' => $pendingReviewsCount, 'href' => $reviewsUrl, 'path' => parse_url($reviewsUrl, PHP_URL_PATH), 'exact' => false, 'icon' => 'M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976-2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z'],
         ['label' => 'Mesajlar', 'badge' => $unreadMessagesCount, 'href' => $messagesUrl, 'path' => parse_url($messagesUrl, PHP_URL_PATH), 'exact' => false, 'icon' => 'M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z'],
@@ -37,12 +40,13 @@
     ];
 
     $tabs = array_slice($railItems, 0, 3);
-    $tabs[] = $railItems[4]; // Vitrin Slaytları (index 4 after insertion)
+    $tabs[] = $railItems[4]; // Vitrin Slaytları (index 4)
 
     $quickActions = [
         ['label' => 'Yeni Ürün', 'href' => $productsUrl, 'icon' => 'M12 4v16m8-8H4'],
         ['label' => 'Yeni Müşteri', 'href' => $customerCreateUrl, 'icon' => 'M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z'],
         ['label' => 'Yeni Slayt', 'href' => $heroSlidesCreateUrl, 'icon' => 'M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z'],
+        ['label' => 'Yeni Vitrin Bloğu', 'href' => $storefrontSectionsCreateUrl, 'icon' => 'M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z'],
         ['label' => 'Ürün Yorumları', 'href' => $reviewsUrl, 'icon' => 'M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z'],
     ];
 
@@ -108,7 +112,10 @@
             this.applyBodyClass();
             this.$nextTick(() => {
                 const input = document.querySelector('.fi-global-search-field input');
-                if (input) input.focus();
+                if (input) {
+                    input.focus();
+                    input.dispatchEvent(new Event('focus', { bubbles: true }));
+                }
             });
         },
         openGlobalSearchResult() {
@@ -116,7 +123,12 @@
             this.applyBodyClass();
             this.$nextTick(() => {
                 const input = document.querySelector('.fi-global-search-field input');
-                if (input) input.focus();
+                if (input) {
+                    input.focus();
+                    input.dispatchEvent(new Event('focus', { bubbles: true }));
+                }
+                // Also trigger Filament's global search results open event
+                document.dispatchEvent(new CustomEvent('open-global-search-results'));
             });
         },
         toggleTheme() {
@@ -235,41 +247,18 @@
                 </button>
             </div>
 
-            {{-- Expanded: Full Search Input --}}
+            {{-- Expanded: Filament Global Search --}}
             <div
                 x-show="!collapsed"
                 x-transition:enter="transition-all duration-200 ease-out delay-50"
-                x-transition:enter-start="opacity-0 translate-y-2 max-h-0"
-                x-transition:enter-end="opacity-100 translate-y-0 max-h-24"
+                x-transition:enter-start="opacity-0 translate-y-2"
+                x-transition:enter-end="opacity-100 translate-y-0"
                 x-transition:leave="transition-all duration-150 ease-in"
-                x-transition:leave-start="opacity-100 translate-y-0 max-h-24"
-                x-transition:leave-end="opacity-0 translate-y-2 max-h-0"
-                class="px-2 py-2"
+                x-transition:leave-start="opacity-100 translate-y-0"
+                x-transition:leave-end="opacity-0 translate-y-2"
+                class="px-2 py-2 overflow-visible"
             >
-                <div class="relative flex items-center gap-2 w-full focus-within:ring-2 focus-within:ring-amber-400/60 rounded-xl liquid-glass-card p-2 transition-shadow duration-200">
-                    <svg class="h-5 w-5 text-slate-400 dark:text-slate-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                    </svg>
-                    <input
-                        type="search"
-                        x-model="searchQuery"
-                        @keydown.enter="openGlobalSearchResult()"
-                        placeholder="Panelde ara..."
-                        class="min-w-0 flex-1 w-full bg-transparent text-[13px] text-slate-900 dark:text-white placeholder-slate-500 dark:placeholder-slate-400 outline-none"
-                    />
-                    <template x-if="searchQuery.length > 0">
-                        <button @click="searchQuery = ''" class="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300" aria-label="Temizle">
-                            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-                            </svg>
-                        </button>
-                    </template>
-                    <template x-if="searchQuery.length === 0">
-                        <kbd class="shrink-0 whitespace-nowrap inline-flex items-center gap-1 rounded bg-white/50 dark:bg-white/10 px-1.5 py-0.5 text-[10px] font-mono font-medium text-slate-500 dark:text-slate-400 border border-white/10 dark:border-white/5">
-                            <span class="text-[10px] font-mono font-medium">Ctrl K</span>
-                        </kbd>
-                    </template>
-                </div>
+                @livewire(\Filament\Livewire\GlobalSearch::class)
             </div>
 
             {{-- ===== NAVIGATION ===== --}}
@@ -578,10 +567,23 @@
 <script>
 // Global event listener for Filament's global search keybinding
 document.addEventListener('open-global-search', () => {
-    const input = document.querySelector('.fi-global-search-field input');
-    if (input) {
-        input.focus();
+    // Ensure sidebar is expanded when global search is triggered
+    const dockRoot = document.getElementById('spatial-dock-root');
+    if (dockRoot && dockRoot.__x) {
+        const alpine = dockRoot.__x.getUnobservedData();
+        if (alpine.collapsed) {
+            alpine.collapsed = false;
+            alpine.applyBodyClass();
+        }
     }
+    // Use setTimeout to allow Alpine to update the DOM
+    setTimeout(() => {
+        const input = document.querySelector('.fi-global-search-field input');
+        if (input) {
+            input.focus();
+            input.dispatchEvent(new Event('focus', { bubbles: true }));
+        }
+    }, 0);
 });
 
 // Sync theme on load

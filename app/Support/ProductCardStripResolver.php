@@ -32,15 +32,12 @@ class ProductCardStripResolver
      *     ends_at: string|null,
      * }|null
      */
-    public function resolve(array $productData, ?string $locale = null): ?array
+    public function resolve(array $productData): ?array
     {
-        $locale = $locale ?? app()->getLocale();
-
         $texts = array_merge(
             array_map('strtolower', array_map('trim', (array) ($productData['tags'] ?? []))),
             array_map('strtolower', array_map('trim', (array) ($productData['strip_labels'] ?? []))),
-            array_map('strtolower', array_map('trim', (array) ($productData['strip_labels_tr'] ?? []))),
-            array_map('strtolower', array_map('trim', (array) ($productData['strip_labels_en'] ?? [])))
+            array_map('strtolower', array_map('trim', (array) ($productData['strip_labels_tr'] ?? [])))
         );
 
         // 1) Flash (en yüksek öncelik)
@@ -50,7 +47,7 @@ class ProductCardStripResolver
             if ($endsAt instanceof Carbon && $endsAt->isFuture()) {
                 return [
                     'type' => 'flash',
-                    'label' => __('storefront.strip.flash', [], $locale),
+                    'label' => __('storefront.strip.flash'),
                     'variant' => 'flash',
                     'ends_at' => $endsAt->toIso8601String(),
                 ];
@@ -62,7 +59,7 @@ class ProductCardStripResolver
             if (in_array($text, ['en-cok-satan', 'best-seller', 'best_seller', 'ranking'], true)) {
                 return [
                     'type' => 'ranking',
-                    'label' => __('storefront.strip.ranking', [], $locale),
+                    'label' => __('storefront.strip.ranking'),
                     'variant' => 'ranking',
                     'ends_at' => null,
                 ];
@@ -74,7 +71,7 @@ class ProductCardStripResolver
             if (in_array($text, ['kampanya', 'kupon', 'campaign', 'coupon'], true)) {
                 return [
                     'type' => 'campaign',
-                    'label' => __('storefront.strip.campaign', [], $locale),
+                    'label' => __('storefront.strip.campaign'),
                     'variant' => 'campaign',
                     'ends_at' => null,
                 ];
@@ -86,7 +83,7 @@ class ProductCardStripResolver
             if (in_array($text, ['yarin-kargoda', 'hizli-teslimat', 'hızlı-teslimat', 'fast-shipping', 'quick-shipping'], true)) {
                 return [
                     'type' => 'shipping',
-                    'label' => __('storefront.strip.shipping', [], $locale),
+                    'label' => __('storefront.strip.shipping'),
                     'variant' => 'shipping',
                     'ends_at' => null,
                 ];
@@ -98,7 +95,7 @@ class ProductCardStripResolver
             if (in_array($text, ['ucretsiz-kargo', 'kargo-bedava', 'free-shipping', 'free_shipping', 'free shipping'], true)) {
                 return [
                     'type' => 'free_shipping',
-                    'label' => __('storefront.strip.free_shipping', [], $locale),
+                    'label' => __('storefront.strip.free_shipping'),
                     'variant' => 'free_shipping',
                     'ends_at' => null,
                 ];

@@ -16,15 +16,9 @@ enum CollectionDisplayMode: string
 
     public function label(): string
     {
-        return match (app()->getLocale()) {
-            'en' => match ($this) {
-                self::Plp => 'PLP',
-                self::Hub => 'Hub',
-            },
-            default => match ($this) {
-                self::Plp => 'PLP (Kategori Listesi)',
-                self::Hub => 'Hub (Vitrin)',
-            },
+        return match ($this) {
+            self::Plp => 'PLP (Kategori Listesi)',
+            self::Hub => 'Hub (Vitrin)',
         };
     }
 }

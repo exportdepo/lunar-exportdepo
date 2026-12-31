@@ -153,22 +153,20 @@ class StorefrontPhaseOneArchitectureTest extends TestCase
             'collection_id' => null,
             'type' => StorefrontSectionType::CircledSlider,
             'title_tr' => 'Başlık TR',
-            'title_en' => 'Title EN',
             'cta_url' => 'javascript:alert(1)',
             'is_active' => true,
         ]);
 
-        $this->assertEquals('Başlık TR', $section->toStorefrontArray('tr')['title']);
-        $this->assertEquals('Title EN', $section->toStorefrontArray('en')['title']);
-        $this->assertSame('circled_slider', $section->toStorefrontArray('tr')['type']);
-        $this->assertSame('Yuvarlak Slider', $section->toStorefrontArray('tr')['type_label']);
+        $this->assertEquals('Başlık TR', $section->toStorefrontArray()['title']);
+        $this->assertSame('circled_slider', $section->toStorefrontArray()['type']);
+        $this->assertSame('Yuvarlak Slider', $section->toStorefrontArray()['type_label']);
 
         // Güvenli olmayan javascript: URL reddedilir (null'a düşer)
-        $this->assertNull($section->toStorefrontArray('tr')['cta_url']);
+        $this->assertNull($section->toStorefrontArray()['cta_url']);
 
         // Görelis URL güvenlidir ve mutlak URL'ye çevrilir
         $section->update(['cta_url' => '/ozel-sayfa']);
-        $this->assertEquals(url('/ozel-sayfa'), $section->fresh()->toStorefrontArray('tr')['cta_url']);
+        $this->assertEquals(url('/ozel-sayfa'), $section->fresh()->toStorefrontArray()['cta_url']);
     }
 
     public function test_section_item_scopes_and_localization(): void
@@ -186,9 +184,7 @@ class StorefrontPhaseOneArchitectureTest extends TestCase
             'product_id' => $product->id,
             'collection_id' => null,
             'label_tr' => 'Ürün Başlığı TR',
-            'label_en' => 'Product Title EN',
             'badge_tr' => 'Yeni',
-            'badge_en' => 'New',
             'is_active' => true,
             'sort_order' => 1,
         ]);
@@ -197,10 +193,8 @@ class StorefrontPhaseOneArchitectureTest extends TestCase
         $this->assertCount(1, $items);
         $this->assertTrue($items->contains('id', $item->id));
 
-        $this->assertEquals('Ürün Başlığı TR', $item->toStorefrontArray('tr')['title']);
-        $this->assertEquals('Product Title EN', $item->toStorefrontArray('en')['title']);
-        $this->assertEquals('Yeni', $item->toStorefrontArray('tr')['badge']);
-        $this->assertEquals('New', $item->toStorefrontArray('en')['badge']);
+        $this->assertEquals('Ürün Başlığı TR', $item->toStorefrontArray()['title']);
+        $this->assertEquals('Yeni', $item->toStorefrontArray()['badge']);
     }
 
     public function test_section_item_falls_back_to_linked_entity_name(): void
@@ -275,21 +269,8 @@ class StorefrontPhaseOneArchitectureTest extends TestCase
         $this->assertSame('Hızlı Teslimat', $result['label']);
 
         // Ücretsiz kargo
-        $result = $resolver->resolve(['tags' => ['ucretsiz-kargo']], 'tr');
+        $result = $resolver->resolve(['tags' => ['ucretsiz-kargo']]);
         $this->assertSame('free_shipping', $result['variant']);
         $this->assertSame('Ücretsiz Kargo', $result['label']);
-    }
-
-    public function test_product_card_strip_resolver_english_labels(): void
-    {
-        $resolver = new ProductCardStripResolver;
-
-        $result = $resolver->resolve(['tags' => ['ucretsiz-kargo']], 'en');
-        $this->assertSame('free_shipping', $result['variant']);
-        $this->assertSame('Free Shipping', $result['label']);
-
-        $result = $resolver->resolve(['tags' => ['en-cok-satan']], 'en');
-        $this->assertSame('ranking', $result['variant']);
-        $this->assertSame('Best Seller', $result['label']);
     }
 }

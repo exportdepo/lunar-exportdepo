@@ -20,6 +20,7 @@
     'addToCart' => true,
     'showWishlist' => false,
     'inWishlist' => null,
+    'disableHoverShadow' => false,
 ])
 
 @php
@@ -35,6 +36,18 @@
             : (string) $product['price'];
     }
 
+    $comparePrice = null;
+    $discountPercent = null;
+    if (isset($product['compare_price']) && $product['compare_price'] !== null && isset($product['price']) && $product['price'] !== null) {
+        // Sadece compare_price > price olduğunda indirim göster
+        if ($product['compare_price'] > $product['price']) {
+            $comparePrice = is_numeric($product['compare_price'])
+                ? number_format($product['compare_price'] / 100, 2, ',', '.').' ₺'
+                : (string) $product['compare_price'];
+            $discountPercent = (int) round((1 - ($product['price'] / $product['compare_price'])) * 100);
+        }
+    }
+
     $stock = $product['stock'] ?? null;
     $image = $product['image_url'] ?? null;
     $soldOut = $stock !== null && $stock <= 0;
@@ -47,7 +60,7 @@
     };
 @endphp
 
-<article wire:key="product-card-{{ $productId }}" class="group relative flex h-full flex-col overflow-hidden liquid-glass-card motion-normal hover:-translate-y-1 hover:shadow-xl">
+<article wire:key="product-card-{{ $productId }}" class="group relative flex h-full flex-col overflow-hidden liquid-glass-card motion-normal hover:-translate-y-1 {{ $disableHoverShadow ? '' : 'hover:shadow-xl' }}">
     {{-- Ürün görseli: hover'da hafifçe büyür --}}
     <a href="{{ $href }}" wire:navigate class="relative block overflow-hidden motion-fast" aria-label="{{ $name }}">
         {{-- Görsel kart kenarına yapışmasın: üstte ve yanda 6px nefes payı, altta yok.
@@ -126,14 +139,22 @@
         @if ($tagBadges->isNotEmpty())
             <div class="mb-1.5 flex flex-wrap gap-1" data-testid="card-tags">
                 @foreach ($tagBadges as $tag)
-                    <span class="rounded bg-white px-1.5 py-0.5 text-[10px] font-medium lowercase tracking-wide text-slate-600 shadow-md ring-1 ring-slate-200 dark:text-slate-700">{{ $tag }}</span>
+                    <span class="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium lowercase tracking-wide text-slate-600 ring-1 ring-slate-200 dark:bg-white/10 dark:text-slate-300 dark:ring-white/15">{{ $tag }}</span>
                 @endforeach
             </div>
         @endif
 
         <div class="mt-auto flex flex-wrap items-end justify-between gap-x-2 gap-y-2 border-t border-slate-100 pt-2.5 dark:border-slate-800">
             <div>
-                <span class="text-sm font-bold text-slate-900 dark:text-white tabular-nums text-optical-sm">{{ $price ?? '—' }}</span>
+                @if ($comparePrice && $discountPercent)
+                    <div class="flex items-baseline gap-1.5 mb-0.5">
+                        <span class="text-xs text-slate-400 dark:text-slate-500 line-through tabular-nums">{{ $comparePrice }}</span>
+                        <span data-testid="card-discount" class="rounded-full bg-rose-500/15 px-1.5 py-0.5 text-[10px] font-bold text-rose-600 dark:text-rose-300">-%{{ $discountPercent }}</span>
+                    </div>
+                    <span class="text-base font-extrabold text-slate-900 dark:text-white tabular-nums">{{ $price }}</span>
+                @else
+                    <span class="text-sm font-bold text-slate-900 dark:text-white tabular-nums text-optical-sm">{{ $price ?? '—' }}</span>
+                @endif
                 <span class="block text-xs text-slate-500 dark:text-slate-400">{{ $stockLabel }}</span>
             </div>
 

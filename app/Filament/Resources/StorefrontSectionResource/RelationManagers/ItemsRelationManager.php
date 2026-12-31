@@ -50,34 +50,19 @@ class ItemsRelationManager extends RelationManager
                 ->helperText('Ürün seçilmediğinde Koleksiyon bazlı bağlantı kullanılır.'),
 
             TextInput::make('label_tr')
-                ->label('Etiket (tr)')
+                ->label('Etiket')
                 ->maxLength(120)
-                ->placeholder('Özel etiket (Türkçe)'),
-
-            TextInput::make('label_en')
-                ->label('Etiket (en)')
-                ->maxLength(120)
-                ->placeholder('Custom label (English)'),
+                ->placeholder('Özel etiket'),
 
             TextInput::make('badge_tr')
-                ->label('Rozet (tr)')
+                ->label('Rozet')
                 ->maxLength(60)
-                ->placeholder('Rozet (Türkçe)'),
-
-            TextInput::make('badge_en')
-                ->label('Rozet (en)')
-                ->maxLength(60)
-                ->placeholder('Badge (English)'),
+                ->placeholder('Rozet'),
 
             TextInput::make('cta_label_tr')
-                ->label('Buton Etiketi (tr)')
+                ->label('Buton Etiketi')
                 ->maxLength(60)
-                ->placeholder('Buton etiketi (Türkçe)'),
-
-            TextInput::make('cta_label_en')
-                ->label('Buton Etiketi (en)')
-                ->maxLength(60)
-                ->placeholder('Button label (English)'),
+                ->placeholder('Buton etiketi'),
 
             TextInput::make('cta_url')
                 ->label('CTA Bağlantısı')

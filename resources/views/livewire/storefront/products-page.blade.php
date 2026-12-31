@@ -1,6 +1,7 @@
 <div x-data="{}">
+    <div class="plp-wrapper">
 
-    {{-- Aktif filtre sayısını hesapla (başlık satırında rozet için) --}}
+        {{-- Aktif filtre sayısını hesapla (başlık satırında rozet için) --}}
     @php
         $activeOptionFilterCount = 0;
         foreach ($optionFilters as $activeValues) {
@@ -331,7 +332,21 @@
                 @endif
             </div>
         </div>
+
+        {{-- SSS (Sıkça Sorulan Sorular) — Ürünler sayfasında her zaman göster --}}
+        <x-storefront.home-faq
+            :title="$faqData['title']"
+            :description="$faqData['description']"
+            :product-count="$faqData['productCount']"
+            :min-price="$faqData['minPrice']"
+            :max-price="$faqData['maxPrice']"
+            :sample-products="$faqData['sampleProducts']"
+            :category-names="$faqData['categoryNames']"
+        />
     </section>
+
+    {{-- Filtreler Bottom Sheet (Mobil) --}}
+</div>
 
     {{-- Filtreler Bottom Sheet (Mobil) --}}
     <x-mobile.bottom-sheet name="mobile-filters" title="Filtrele" id="plp-filters-modal">
@@ -535,4 +550,5 @@
             @endforeach
         </div>
     </x-mobile.bottom-sheet>
+    </div>
 </div>

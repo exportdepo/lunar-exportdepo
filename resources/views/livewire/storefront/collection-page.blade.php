@@ -8,6 +8,7 @@
     Mobilde filtreler Alpine paneliyle açılır/kapanır.
 --}}
 <div>
+    <div class="plp-wrapper">
 
     {{-- Aktif filtre sayısını hesapla (başlık satırında rozet için) --}}
     @php
@@ -356,9 +357,21 @@
                 @endif
             </div>
         </div>
+
+        {{-- SSS (Sıkça Sorulan Sorular) — Koleksiyon sayfasında her zaman göster --}}
+        <x-storefront.home-faq
+            :title="$faqData['title']"
+            :description="$faqData['description']"
+            :product-count="$faqData['productCount']"
+            :min-price="$faqData['minPrice']"
+            :max-price="$faqData['maxPrice']"
+            :sample-products="$faqData['sampleProducts']"
+            :category-names="$faqData['categoryNames']"
+        />
     </section>
 
     {{-- Filtreler Bottom Sheet (Mobil) — yalnızca PLP modunda --}}
+</div>
     @if (! ($displayMode === 'hub' && ! empty($hubSections)))
     <x-mobile.bottom-sheet name="mobile-filters" title="{{ __('storefront.filters.label') }}" id="plp-filters-modal">
         {{-- Modal Header --}}
@@ -562,4 +575,5 @@
         </div>
     </x-mobile.bottom-sheet>
     @endif
+    </div>
 </div>

@@ -10,7 +10,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
-use Lunar\Models\Language;
 use Lunar\Models\Product;
 
 /**
@@ -91,16 +90,11 @@ class HeroSlide extends Model
     }
 
     /**
-     * Get the localized string for a given field, with fallback to Turkish.
+     * Get the Turkish string for a given field.
      */
     protected function getLocalized(string $fieldTr, string $fieldEn, ?string $locale = null): ?string
     {
-        $locale = $locale ?? app()->getLocale();
-
-        $value = match ($locale) {
-            'en' => $this->{$fieldEn} ?? $this->{$fieldTr},
-            default => $this->{$fieldTr} ?? $this->{$fieldEn},
-        };
+        $value = $this->{$fieldTr} ?? $this->{$fieldEn};
 
         return $value !== '' ? $value : null;
     }
@@ -110,7 +104,7 @@ class HeroSlide extends Model
      */
     public function isDisplayable(): bool
     {
-        if ($this->title_tr || $this->title_en) {
+        if ($this->title_tr) {
             return true;
         }
 
@@ -125,7 +119,6 @@ class HeroSlide extends Model
     /**
      * Resolve the slide data for storefront rendering.
      *
-     * @param  string|null  $locale  'tr' or 'en' (default: app locale)
      * @return array{
      *     id: int,
      *     title: string|null,
@@ -140,35 +133,30 @@ class HeroSlide extends Model
      *     product_slug: string|null,
      * }
      */
-    public function toStorefrontArray(?string $locale = null): array
+    public function toStorefrontArray(): array
     {
-        $locale = $locale ?? app()->getLocale();
-
         $product = $this->product;
         $publishedProduct = $product && $product->status === 'published' ? $product : null;
 
-        // Title: localized override -> product name -> null
-        $title = $this->getLocalized('title_tr', 'title_en', $locale);
+        // Title: Turkish override -> product name -> null
+        $title = $this->getLocalized('title_tr', 'title_en');
         if (! $title && $publishedProduct) {
             $title = (string) $publishedProduct->translateAttribute('name');
         }
 
-        // Subtitle: localized override -> product description -> null
-        $subtitle = $this->getLocalized('subtitle_tr', 'subtitle_en', $locale);
+        // Subtitle: Turkish override -> product description -> null
+        $subtitle = $this->getLocalized('subtitle_tr', 'subtitle_en');
         if (! $subtitle && $publishedProduct) {
             $subtitle = (string) $publishedProduct->translateAttribute('description');
         }
 
-        // Badge: localized override
-        $badge = $this->getLocalized('badge_tr', 'badge_en', $locale);
+        // Badge: Turkish override
+        $badge = $this->getLocalized('badge_tr', 'badge_en');
 
-        // CTA label: localized override -> default based on product presence
-        $ctaLabel = $this->getLocalized('cta_label_tr', 'cta_label_en', $locale);
+        // CTA label: Turkish override -> default based on product presence
+        $ctaLabel = $this->getLocalized('cta_label_tr', 'cta_label_en');
         if (! $ctaLabel) {
-            $ctaLabel = match ($locale) {
-                'en' => $publishedProduct ? 'View Product' : 'Explore',
-                default => $publishedProduct ? 'Ürünü İncele' : 'Keşfet',
-            };
+            $ctaLabel = $publishedProduct ? 'Ürünü İncele' : 'Keşfet';
         }
 
         // CTA URL: custom -> product slug -> fallback
@@ -182,15 +170,8 @@ class HeroSlide extends Model
                 $ctaUrl = url($ctaUrl);
             }
         } elseif ($publishedProduct) {
-            // Get URL for current locale, fallback to first URL
-            $language = Language::where('code', $locale)->first();
-            $slug = null;
-            if ($language) {
-                $slug = $publishedProduct->urls
-                    ->where('language_id', $language->id)
-                    ->first()?->slug;
-            }
-            $slug ??= $publishedProduct->urls->first()?->slug;
+            // Get first available product URL (Turkish default)
+            $slug = $publishedProduct->urls->first()?->slug;
             $ctaUrl = $slug ? url('/urun/'.$slug) : url('/urunler');
         } else {
             $ctaUrl = url('/urunler');

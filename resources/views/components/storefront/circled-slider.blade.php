@@ -59,7 +59,7 @@
                     $itemUrl = $item['cta_url'] ?? '#';
                 @endphp
 
-                <div class="shrink-0 snap-start flex flex-col items-center gap-1.5 min-w-[96px] sm:min-w-[116px]">
+                <div role="listitem" class="shrink-0 snap-start flex flex-col items-center gap-1.5 min-w-[96px] sm:min-w-[116px]">
                     <a href="{{ $itemUrl }}"
                        wire:navigate
                        class="relative block h-[68px] w-[68px] rounded-full liquid-glass p-0.5 overflow-hidden shrink-0 motion-normal

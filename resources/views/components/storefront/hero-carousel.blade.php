@@ -1,6 +1,6 @@
 {{--
-  Hero Carousel — Vitrin ürün reklamı carousel bileşeni.
-  Spatial Koyu Cam (.liquid-glass-card) stilinde, sıfır harici JS,
+  Hero Carousel — Full-Bleed Hero (compact, rounded) + İç Alt-Orta Nokta Göstergeleri.
+  Spatial Koyu Cam (.liquid-glass) stilinde, sıfır harici JS,
   WCAG 2.2 ve prefers-reduced-motion uyumlu.
 
   Props:
@@ -25,22 +25,19 @@
         @focusin="pauseForInteraction()"
         @focusout="resumeAfterInteraction()"
         @keydown.arrow-left.prevent="prev()"
-        @keydown.arrow-right.prevent="next()"
+        @keydown.arrow.right.prevent="next()"
         @touchstart.passive="onTouchStart($event)"
         @touchend.passive="onTouchEnd($event)"
         class="relative"
         x-on:destroy.window="destroy()"
     >
-        {{-- Ana reklam sahnesi: Liquid Glass Kart --}}
-        <div
-            class="liquid-glass-card w-full overflow-hidden rounded-2xl p-3.5 sm:rounded-2xl sm:p-6 lg:p-7"
-        >
-            {{-- Slayt Yığın Kapsayıcısı (track): tek sütun grid, tam genişlik --}}
-            <div class="grid grid-cols-1 w-full min-w-0 {{ $hasMultipleSlides ? 'pb-16' : '' }}">
+        {{-- Ana Hero Sahnesi: Tam Yüzeyli, Yuvarlatık Köşeli, Kompakt --}}
+        <div class="relative w-full rounded-2xl overflow-hidden">
+            <div class="relative w-full min-h-[215px] sm:min-h-[280px] md:min-h-[330px] lg:min-h-[380px] flex items-end lg:items-center overflow-hidden">
+                {{-- Slayt Yığını (Track): aynı alanda üst üste, data-active ile geçiş --}}
                 @foreach ($slides as $index => $slide)
-                    {{-- Her Slayt: grid yığını, aynı hücrede, data-active ile geçiş --}}
                     <article
-                        class="col-start-1 row-start-1 grid w-full min-w-0 grid-cols-1 items-center gap-3.5 sm:gap-6 lg:grid-cols-12 lg:gap-10 transition-opacity duration-300 ease-out
+                        class="absolute inset-0 w-full h-full flex items-end lg:items-center transition-opacity duration-500 ease-out
                                data-[active=true]:opacity-100 data-[active=true]:visible data-[active=true]:z-10
                                data-[active=false]:opacity-0 data-[active=false]:invisible data-[active=false]:pointer-events-none data-[active=false]:z-0"
                         data-active="{{ $index === 0 ? 'true' : 'false' }}"
@@ -52,33 +49,42 @@
                         aria-roledescription="slide"
                         aria-label="{{ __('storefront.hero.slide_counter', ['current' => $index + 1, 'total' => $slideCount]) }}"
                     >
-                        {{-- Sağ/Görsel Sütun: Mobilde üstte, masaüstünde sağda --}}
-                        <div class="order-first min-w-0 w-full lg:order-last lg:col-span-5">
-                            <div class="relative w-full aspect-16/9 max-h-40 overflow-hidden rounded-xl border border-white/40 bg-slate-900/5 sm:max-h-60 sm:rounded-2xl lg:max-h-none lg:aspect-4/3 dark:border-white/10 dark:bg-slate-950/40">
-                                @if (! empty($slide['image_url']))
-                                    <img
-                                        src="{{ $slide['image_url'] }}"
-                                        alt="{{ $slide['title'] ?? __('storefront.hero.carousel_label') }}"
-                                        @if ($index === 0) loading="eager" fetchpriority="high" @else loading="lazy" @endif
-                                        decoding="async"
-                                        width="800"
-                                        height="600"
-                                        class="block h-full w-full object-cover transition-transform duration-500"
-                                    >
-                                @else
-                                    <div class="absolute inset-0 flex items-center justify-center" aria-hidden="true">
-                                        <span class="text-6xl opacity-50">🖼️</span>
-                                    </div>
-                                @endif
-                            </div>
+                        {{-- Tam Yüzey Görsel --}}
+                        <div class="absolute inset-0 z-0" aria-hidden="true">
+                            @if (! empty($slide['image_url']))
+                                <img
+                                    src="{{ $slide['image_url'] }}"
+                                    alt="{{ $slide['title'] ?? __('storefront.hero.carousel_label') }}"
+                                    @if ($index === 0) loading="eager" fetchpriority="high" @else loading="lazy" @endif
+                                    decoding="async"
+                                    width="1920"
+                                    height="1080"
+                                    class="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-700 ease-out
+                                           data-[active=true]:scale-100 data-[active=false]:scale-105"
+                                >
+                            @else
+                                {{-- Koyu slate/indigo-cyan cam gradyan fallback --}}
+                                <div class="absolute inset-0 bg-gradient-to-br from-slate-950 via-indigo-950/50 to-cyan-950/30" aria-hidden="true"></div>
+                                <div class="absolute inset-0 flex items-center justify-center" aria-hidden="true">
+                                    <span class="text-6xl opacity-30">🖼️</span>
+                                </div>
+                            @endif
                         </div>
 
-                        {{-- Sol/İçerik Sütun: Mobilde altta, masaüstünde solda --}}
-                        <div class="order-last min-w-0 w-full lg:order-first lg:col-span-7">
-                            {{-- Üst rozet satırı: kampanya rozeti + stok rozeti yan yana --}}
-                            <div class="flex flex-wrap items-center gap-2">
+                        {{-- Koyu Okunabilirlik Gradyanı: fotoğraf üzerinde WCAG 2.2 AA+ kontrast --}}
+                        <div
+                            class="absolute inset-0 z-10
+                                   bg-gradient-to-t from-slate-950/90 via-slate-950/55 to-slate-950/20
+                                   lg:bg-gradient-to-r lg:from-slate-950/90 lg:via-slate-950/60 lg:to-transparent"
+                            aria-hidden="true"
+                        ></div>
+
+                        {{-- İçerik Katmanı: sol/alt, güvenli yatay boşluk (masaüstünde oklarla çakışmasın) --}}
+                        <div class="relative z-20 w-full max-w-xl p-4 pb-10 sm:p-6 sm:pb-11 md:px-16 lg:px-20">
+                            {{-- Üst rozet satırı: kampanya rozeti + stok rozeti --}}
+                            <div class="flex flex-wrap items-center gap-2 mb-2.5 sm:mb-3">
                                 @if (! empty($slide['badge']))
-                                    <span class="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-indigo-500/20 to-cyan-500/20 px-2.5 py-0.5 text-xs font-semibold text-indigo-700 dark:text-indigo-300 border border-indigo-500/30 dark:border-indigo-500/20 motion-fast shrink-0">
+                                    <span class="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-indigo-500/20 to-cyan-500/20 px-2 py-0.5 text-[10px] sm:text-xs font-semibold text-indigo-200 dark:text-indigo-300 border border-indigo-500/30 dark:border-indigo-500/20 backdrop-blur-sm shrink-0 motion-fast">
                                         {{ $slide['badge'] }}
                                     </span>
                                 @endif
@@ -87,9 +93,9 @@
                                     @php
                                         $stock = $slide['stock'] ?? 0;
                                         $stockClass = match (true) {
-                                            $stock <= 0 => 'bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-300',
-                                            $stock <= 5 => 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300',
-                                            default => 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300',
+                                            $stock <= 0 => 'bg-rose-900/30 text-rose-200 border-rose-500/30',
+                                            $stock <= 5 => 'bg-amber-900/30 text-amber-200 border-amber-500/30',
+                                            default => 'bg-emerald-900/30 text-emerald-200 border-emerald-500/30',
                                         };
                                         $stockLabel = match (true) {
                                             $stock <= 0 => __('storefront.hero.out_of_stock'),
@@ -97,63 +103,63 @@
                                             default => __('storefront.hero.in_stock'),
                                         };
                                     @endphp
-                                    <span class="inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-medium {{ $stockClass }} shrink-0">
+                                    <span class="inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] font-medium {{ $stockClass }} shrink-0 backdrop-blur-sm">
                                         {{ $stockLabel }}
                                     </span>
                                 @endif
                             </div>
 
-                            {{-- Başlık: responsive, line-clamp, break-words --}}
+                            {{-- Başlık: tek <h1> (ilk slayt), diğerleri <h2> --}}
                             @if (! empty($slide['title']))
                                 @if ($index === 0)
-                                    <h1 class="mt-2 break-words text-xl font-extrabold tracking-tight text-optical-lg text-slate-900 line-clamp-1 sm:mt-3 sm:text-3xl sm:line-clamp-2 lg:text-5xl dark:text-white motion-fast">
+                                    <h1 class="break-words text-lg sm:text-2xl lg:text-4xl font-extrabold tracking-tight text-white line-clamp-1 sm:line-clamp-2 motion-fast">
                                         {{ $slide['title'] }}
                                     </h1>
                                 @else
-                                    <h2 class="mt-2 break-words text-xl font-extrabold tracking-tight text-optical-lg text-slate-900 line-clamp-1 sm:mt-3 sm:text-3xl sm:line-clamp-2 lg:text-5xl dark:text-white motion-fast">
+                                    <h2 class="break-words text-lg sm:text-2xl lg:text-4xl font-extrabold tracking-tight text-white line-clamp-1 sm:line-clamp-2 motion-fast">
                                         {{ $slide['title'] }}
                                     </h2>
                                 @endif
                             @endif
 
-                            {{-- Alt açıklama: responsive line-clamp --}}
+                            {{-- Alt açıklama --}}
                             @if (! empty($slide['subtitle']))
-                                <p class="mt-1.5 max-w-2xl line-clamp-1 text-xs leading-5 text-slate-600 sm:mt-3 sm:line-clamp-2 sm:text-sm lg:line-clamp-3 lg:text-base lg:leading-7 dark:text-slate-300 motion-fast">
+                                <p class="mt-1.5 sm:mt-2 max-w-lg text-xs line-clamp-1 sm:text-sm sm:line-clamp-2 lg:text-base text-slate-200 leading-snug motion-fast">
                                     {{ $slide['subtitle'] }}
                                 </p>
                             @endif
 
-                            {{-- Fiyat ve CTA Bloğu: mobil yatay, tablet/masaüstü dikey; flex-wrap taşma koruması --}}
-                            <div class="mt-3 flex flex-wrap items-center justify-between gap-2.5 sm:mt-5 sm:flex-col sm:items-start sm:gap-5 lg:mt-6">
-                                {{-- Fiyat bloğu: min-w-0 shrink, tek satırda sığacak --}}
+                            {{-- Fiyat ve CTA Bloğu --}}
+                            <div class="mt-2.5 sm:mt-4 flex flex-wrap items-center gap-2.5 sm:gap-3">
+                                {{-- Fiyat bloğu --}}
                                 @if ($slide['price'] !== null)
-                                    <div class="min-w-0 shrink">
-                                        <span class="whitespace-nowrap text-base font-extrabold tabular-nums text-slate-900 sm:text-2xl lg:text-3xl dark:text-white">
+                                    <div class="min-w-0 shrink flex items-center gap-2">
+                                        <span class="whitespace-nowrap text-base sm:text-xl lg:text-2xl font-extrabold tabular-nums text-white">
                                             {{ number_format($slide['price'] / 100, 2, ',', '.') }}&nbsp;₺
                                         </span>
-                                        <span class="block text-[11px] font-medium text-slate-500 sm:inline sm:ml-2 sm:text-xs dark:text-slate-400">
+                                        <span class="hidden sm:inline-block text-[10px] font-medium text-slate-300">
                                             {{ __('storefront.hero.vat_included') }}
                                         </span>
                                     </div>
                                 @endif
 
-                                {{-- Aksiyon düğmeleri grubu: mobilde sadece birincil (sm), tablet+ ikincil de görünür --}}
-                                <div class="flex shrink-0 flex-row items-center gap-3">
-                                    {{-- Birincil CTA: mobilde kompakt (sm), tablet+ tam md boyutu --}}
+                                {{-- Aksiyon düğmeleri grubu --}}
+                                <div class="flex shrink-0 items-center gap-2">
+                                    {{-- Birincil CTA: mobilde kompakt --}}
                                     <x-button
                                         variant="primary"
                                         size="sm"
                                         :href="$slide['cta_url']"
                                         wire:navigate
-                                        class="shrink-0 whitespace-nowrap px-3.5 text-xs sm:h-11 sm:px-5 sm:text-sm motion-fast active:scale-95"
+                                        class="shrink-0 whitespace-nowrap px-3 py-1.5 text-xs sm:h-10 sm:px-4 sm:text-sm motion-fast active:scale-95"
                                     >
                                         {{ $slide['cta_label'] }}
                                     </x-button>
 
-                                    {{-- İkincil CTA: mobilde kesin gizli (span sarmalayıcı), tablet+ birincil ile aynı yükseklikte --}}
+                                    {{-- İkincil CTA: mobilde gizli, tablet+ görünür --}}
                                     <span class="hidden sm:inline-flex">
                                         <x-button
-                                            variant="secondary"
+                                            variant="glass"
                                             size="md"
                                             href="{{ url('/urunler') }}"
                                             wire:navigate
@@ -167,75 +173,82 @@
                         </div>
                     </article>
                 @endforeach
-            </div>
-        </div>
 
-        {{-- Oynatma / sayfalama kapsülü: relative slayt kapsayıcısının alt-ortasında .liquid-glass overlay (içerikle çakışmaz) --}}
-        @if ($hasMultipleSlides)
-            <div class="absolute bottom-4 left-1/2 -translate-x-1/2 z-20">
-                <div
-                    class="liquid-glass inline-flex flex-nowrap items-center gap-1 rounded-full px-1.5 py-1"
-                    role="tablist"
-                    aria-label="{{ __('storefront.hero.carousel_label') }}"
-                >
+                {{-- Kenar Okları (Masaüstü: sol/sağ ortada, koyu cam) --}}
+                @if ($hasMultipleSlides)
                     {{-- Önceki --}}
                     <button
                         type="button"
                         @click="prev()"
                         aria-label="{{ __('storefront.hero.prev_slide') }}"
-                        class="inline-flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full text-slate-700 transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:text-slate-200 dark:hover:bg-slate-800 dark:focus-visible:ring-offset-slate-950"
+                        class="absolute left-3 top-1/2 -translate-y-1/2 hidden md:inline-flex z-20
+                               h-9 w-9 items-center justify-center rounded-full
+                               bg-slate-950/45 text-white border border-white/20 backdrop-blur-md
+                               transition-all duration-300 hover:bg-slate-950/70 hover:scale-105
+                               focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950 motion-reduce:transition-none"
                     >
-                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+                        <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
                     </button>
-
-                    {{-- Slayt noktaları --}}
-                    <div class="flex items-center gap-1.5 px-1.5" role="presentation">
-                        @foreach ($slides as $index => $slide)
-                            <button
-                                type="button"
-                                @click="goTo({{ $index }})"
-                                aria-label="{{ __('storefront.hero.go_to_slide', ['number' => $index + 1]) }}"
-                                :aria-current="activeIndex === {{ $index }} ? 'true' : 'false'"
-                                class="h-2.5 w-2.5 rounded-full transition-opacity duration-300 transition-transform
-                                       data-[active=true]:bg-indigo-600 dark:data-[active=true]:bg-indigo-400 data-[active=true]:scale-125
-                                       data-[active=false]:bg-slate-400/50 dark:data-[active=false]:bg-slate-500/60"
-                                data-active="{{ $index === 0 ? 'true' : 'false' }}"
-                                :data-active="activeIndex === {{ $index }} ? 'true' : 'false'"
-                            ></button>
-                        @endforeach
-                    </div>
 
                     {{-- Sonraki --}}
                     <button
                         type="button"
                         @click="next()"
                         aria-label="{{ __('storefront.hero.next_slide') }}"
-                        class="inline-flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full text-slate-700 transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:text-slate-200 dark:hover:bg-slate-800 dark:focus-visible:ring-offset-slate-950"
+                        class="absolute right-3 top-1/2 -translate-y-1/2 hidden md:inline-flex z-20
+                               h-9 w-9 items-center justify-center rounded-full
+                               bg-slate-950/45 text-white border border-white/20 backdrop-blur-md
+                               transition-all duration-300 hover:bg-slate-950/70 hover:scale-105
+                               focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950 motion-reduce:transition-none"
                     >
-                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+                        <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
                     </button>
 
-                    {{-- İnce dikey ayraç (Sonraki ile Duraklat/Oynat arası) --}}
-                    <div class="mx-0.5 h-4 w-px bg-slate-300/70 dark:bg-white/15" aria-hidden="true"></div>
-
-                    {{-- Duraklat / Oynat (aynı kapsül içinde) --}}
+                    {{-- Duraklat/Oynat (Sağ Üst Köşe, koyu cam) --}}
                     <button
                         type="button"
                         @click="togglePause()"
                         :aria-pressed="paused.toString()"
                         :aria-label="paused ? playLabel : pauseLabel"
-                        class="inline-flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full text-slate-700 transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:text-slate-200 dark:hover:bg-slate-800 dark:focus-visible:ring-offset-slate-950 motion-fast"
+                        class="absolute top-2.5 right-2.5 sm:top-3 sm:right-3 z-20
+                               inline-flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full
+                               bg-slate-950/45 text-white border border-white/20 backdrop-blur-md
+                               transition-all duration-300 hover:bg-slate-950/70 hover:scale-105
+                               focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950 motion-fast"
                         x-init="pauseLabel = '{{ __('storefront.hero.pause') }}'; playLabel = '{{ __('storefront.hero.play') }}';"
                     >
                         <span x-show="!paused" aria-hidden="true">
-                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                            <svg class="h-4 w-4 sm:h-5 sm:w-5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
                         </span>
                         <span x-show="paused" aria-hidden="true">
-                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                            <svg class="h-4 w-4 sm:h-5 sm:w-5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
                         </span>
                     </button>
-                </div>
+
+                    {{-- Slayt Nokta Göstergeleri: İç Alt-Orta, İçe Koyu Cam Kapsül --}}
+                    <div
+                        class="absolute bottom-2.5 sm:bottom-3 left-1/2 -translate-x-1/2 z-20
+                               inline-flex flex-nowrap items-center gap-1.5 rounded-full bg-slate-950/50 px-3 py-1.5
+                               backdrop-blur-md border border-white/10"
+                        role="group"
+                        aria-label="{{ __('storefront.hero.carousel_label') }}"
+                    >
+                        @foreach ($slides as $index => $slide)
+                            <button
+                                type="button"
+                                @click="goTo({{ $index }})"
+                                :aria-current="activeIndex === {{ $index }} ? 'true' : 'false'"
+                                aria-label="{{ __('storefront.hero.go_to_slide', ['number' => $index + 1]) }}"
+                                class="h-2 rounded-full transition-all duration-300
+                                       data-[active=true]:w-5 data-[active=true]:bg-cyan-400 data-[active=true]:scale-110
+                                       data-[active=false]:w-2 data-[active=false]:bg-white/45 data-[active=false]:hover:bg-white/70"
+                                :data-active="activeIndex === {{ $index }} ? 'true' : 'false'"
+                                data-active="{{ $index === 0 ? 'true' : 'false' }}"
+                            ></button>
+                        @endforeach
+                    </div>
+                @endif
             </div>
-        @endif
+        </div>
     </div>
 </section>

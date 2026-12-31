@@ -485,12 +485,60 @@ class ProductsPage extends Component
             ['path' => url('/urunler'), 'pageName' => 'page']
         );
 
+        // FAQ bileşeni için dinamik verileri hesapla
+        $faqData = $this->calculateFaqData($allProducts);
+
         return view('livewire.storefront.products-page', [
             'products' => $mappedItems,
             'paginator' => $paginator,
+            'faqData' => $faqData,
         ])->layoutData([
             'title' => 'Ürünler',
             'description' => 'ExportDepo kataloğundaki tüm ürünleri keşfedin, filtreleyin ve karşılaştırın.',
         ]);
+    }
+
+    /**
+     * FAQ bileşeni için gerçek ürün/koleksiyon verilerini hesaplar.
+     */
+    protected function calculateFaqData(Collection $products): array
+    {
+        // Toplam ürün sayısı (filtrelenmiş)
+        $productCount = $products->count();
+
+        // Fiyat aralığı (kuruş cinsinden, KDV dahil)
+        $prices = $products
+            ->map(fn ($p) => $p['price'] ?? null)
+            ->filter()
+            ->values();
+        $minPrice = $prices->isNotEmpty() ? (int) $prices->min() : null;
+        $maxPrice = $prices->isNotEmpty() ? (int) $prices->max() : null;
+
+        // İlk 5 ürün adı (örnek olarak)
+        $sampleProducts = $products
+            ->take(5)
+            ->pluck('name')
+            ->filter()
+            ->values()
+            ->all();
+
+        // Aktif kategori/ koleksiyon isimleri (filtreleme varsa)
+        $categoryNames = [];
+        if ($this->selectedCategoryId) {
+            $selectedCategory = collect($this->categories)->firstWhere('id', $this->selectedCategoryId);
+            if ($selectedCategory) {
+                $categoryNames[] = $selectedCategory['name'];
+            }
+        }
+
+        return [
+            'title' => 'Ürünler',
+            'description' => 'ExportDepo\'da binlerce bilgisayar, bileşen ve dijital hizmet ürünü sizleri bekliyor. Doğru ürünü seçmek için rehberimizi inceleyin, güvenle sipariş verin, hızlıca teslim alın.',
+            'productCount' => $productCount,
+            'minPrice' => $minPrice,
+            'maxPrice' => $maxPrice,
+            'sampleProducts' => $sampleProducts,
+            'categoryNames' => $categoryNames,
+        ];
     }
 }

@@ -15,6 +15,7 @@ use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
@@ -24,10 +25,10 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
-use Lunar\Admin\Support\Resources\BaseResource;
+use Illuminate\Support\Facades\Storage;
 use Lunar\Models\Product;
 
-class HeroSlideResource extends BaseResource
+class HeroSlideResource extends Resource
 {
     protected static ?string $model = HeroSlide::class;
 
@@ -57,7 +58,7 @@ class HeroSlideResource extends BaseResource
         return 'Katalog';
     }
 
-    public static function getDefaultForm(Schema $schema): Schema
+    public static function form(Schema $schema): Schema
     {
         return $schema->components([
             Section::make('Ürün ve Görsel')->schema([
@@ -85,7 +86,7 @@ class HeroSlideResource extends BaseResource
                     ->helperText('Boş bırakılırsa seçili ürünün ana görseli kullanılır.'),
             ])->columns(2),
 
-            Section::make('Türkçe İçerik (tr)')->schema([
+            Section::make('İçerik')->schema([
                 TextInput::make('badge_tr')
                     ->label('Rozet')
                     ->maxLength(60)
@@ -103,26 +104,6 @@ class HeroSlideResource extends BaseResource
                     ->label('Buton Etiketi')
                     ->maxLength(60)
                     ->placeholder('Boşsa: "Ürünü İncele" / "Keşfet"'),
-            ])->columns(2),
-
-            Section::make('İngilizce İçerik (en)')->schema([
-                TextInput::make('badge_en')
-                    ->label('Rozet')
-                    ->maxLength(60)
-                    ->placeholder('Örn: New Season, 20% Off'),
-                TextInput::make('title_en')
-                    ->label('Başlık')
-                    ->maxLength(160)
-                    ->required(fn (Get $get): bool => ! $get('product_id'))
-                    ->placeholder('Ürün seçili değilse zorunlu'),
-                TextInput::make('subtitle_en')
-                    ->label('Alt Başlık')
-                    ->placeholder('Ürün seçili değilse zorunlu')
-                    ->required(fn (Get $get): bool => ! $get('product_id')),
-                TextInput::make('cta_label_en')
-                    ->label('Buton Etiketi')
-                    ->maxLength(60)
-                    ->placeholder('Boşsa: "View Product" / "Explore"'),
             ])->columns(2),
 
             Section::make('Bağlantı ve Yayınlama')->schema([
@@ -156,16 +137,17 @@ class HeroSlideResource extends BaseResource
         ]);
     }
 
-    public static function getDefaultTable(Table $table): Table
+    public static function table(Table $table): Table
     {
         return $table
             ->columns([
-                ImageColumn::make('image_url')
+                ImageColumn::make('image_path')
                     ->label('Görsel')
-                    ->getStateUsing(fn (HeroSlide $record): ?string => $record->toStorefrontArray()['image_url'])
+                    ->getStateUsing(fn (HeroSlide $record): ?string => $record->image_path ? Storage::disk('public')->url($record->image_path) : null)
                     ->height(48)
                     ->width(48)
-                    ->circular(),
+                    ->circular()
+                    ->defaultImageUrl(fn (HeroSlide $record): ?string => $record->toStorefrontArray()['image_url']),
 
                 TextColumn::make('title')
                     ->label('Başlık')
@@ -244,7 +226,7 @@ class HeroSlideResource extends BaseResource
         return implode(' • ', $parts);
     }
 
-    public static function getDefaultPages(): array
+    public static function getPages(): array
     {
         return [
             'index' => ListHeroSlides::route('/'),

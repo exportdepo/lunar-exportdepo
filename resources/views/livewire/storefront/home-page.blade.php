@@ -17,7 +17,9 @@
         @if (! empty($homeSections))
             @foreach ($homeSections as $section)
                 @if (($section['type'] ?? null) === 'circled_slider')
-                    <x-storefront.circled-slider :section="$section" :wishlist-ids="$wishlistIds" />
+                    <div class="mx-auto max-w-7xl px-4 pt-4 sm:px-6 lg:px-8">
+                        <x-storefront.circled-slider :section="$section" :wishlist-ids="$wishlistIds" />
+                    </div>
                 @endif
             @endforeach
         @endif

@@ -12,13 +12,13 @@ use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
-use Lunar\Admin\Support\Resources\BaseResource;
 use Lunar\Models\Attribute;
 use Lunar\Models\Collection;
 
@@ -26,7 +26,7 @@ use Lunar\Models\Collection;
  * Koleksiyon bazlı storefront görünüm ayarlarının (PLP / Hub, hızlı filtre,
  * izin verilen öznitelikler) yönetildiği Filament kaynağı.
  */
-class StorefrontCollectionSettingResource extends BaseResource
+class StorefrontCollectionSettingResource extends Resource
 {
     protected static ?string $model = StorefrontCollectionSetting::class;
 
@@ -54,7 +54,7 @@ class StorefrontCollectionSettingResource extends BaseResource
         return 'Katalog';
     }
 
-    public static function getDefaultForm(Schema $schema): Schema
+    public static function form(Schema $schema): Schema
     {
         return $schema->components([
             Select::make('collection_id')
@@ -94,7 +94,7 @@ class StorefrontCollectionSettingResource extends BaseResource
         ]);
     }
 
-    public static function getDefaultTable(Table $table): Table
+    public static function table(Table $table): Table
     {
         return $table
             ->columns([
@@ -142,17 +142,17 @@ class StorefrontCollectionSettingResource extends BaseResource
             ]);
     }
 
-    public static function getDefaultPages(): array
+    public static function getEloquentQuery(): Builder
+    {
+        return parent::getEloquentQuery()->with('collection');
+    }
+
+    public static function getPages(): array
     {
         return [
             'index' => ListStorefrontCollectionSettings::route('/'),
             'create' => CreateStorefrontCollectionSetting::route('/create'),
             'edit' => EditStorefrontCollectionSetting::route('/{record}/edit'),
         ];
-    }
-
-    public static function getEloquentQuery(): Builder
-    {
-        return parent::getEloquentQuery()->with('collection');
     }
 }

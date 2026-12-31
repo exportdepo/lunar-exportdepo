@@ -497,9 +497,57 @@ class CollectionPage extends Component
 
     public function render()
     {
-        return view('livewire.storefront.collection-page')->layoutData([
+        // FAQ bileşeni için dinamik verileri hesapla
+        $faqData = $this->calculateFaqData();
+
+        return view('livewire.storefront.collection-page', [
+            'faqData' => $faqData,
+        ])->layoutData([
             'title' => (string) ($this->collection['name'] ?? 'Koleksiyon'),
             'description' => Str::limit((string) ($this->collection['description'] ?? ''), 150),
         ]);
+    }
+
+    /**
+     * FAQ bileşeni için gerçek koleksiyon/ürün verilerini hesaplar.
+     */
+    protected function calculateFaqData(): array
+    {
+        // Koleksiyondaki ürünler (filtrelenmiş this->products kullan)
+        $products = collect($this->products);
+        $productCount = $products->count();
+
+        // Fiyat aralığı (kuruş cinsinden, KDV dahil)
+        $prices = $products
+            ->map(fn ($p) => $p['price'] ?? null)
+            ->filter()
+            ->values();
+        $minPrice = $prices->isNotEmpty() ? (int) $prices->min() : null;
+        $maxPrice = $prices->isNotEmpty() ? (int) $prices->max() : null;
+
+        // İlk 5 ürün adı (örnek olarak)
+        $sampleProducts = $products
+            ->take(5)
+            ->pluck('name')
+            ->filter()
+            ->values()
+            ->all();
+
+        // Alt kategori isimleri (koleksiyonun alt kategorileri)
+        $categoryNames = collect($this->categories)
+            ->pluck('name')
+            ->filter()
+            ->values()
+            ->all();
+
+        return [
+            'title' => (string) ($this->collection['name'] ?? 'Koleksiyon'),
+            'description' => (string) ($this->collection['description'] ?? ''),
+            'productCount' => $productCount,
+            'minPrice' => $minPrice,
+            'maxPrice' => $maxPrice,
+            'sampleProducts' => $sampleProducts,
+            'categoryNames' => $categoryNames,
+        ];
     }
 }

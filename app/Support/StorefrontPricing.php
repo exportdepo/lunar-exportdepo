@@ -32,6 +32,46 @@ class StorefrontPricing
         return self::resolve($variant, $quantity, inclTax: true);
     }
 
+    /**
+     * Varyantın compare_price (eski fiyat) değerini KDV dahil çözer.
+     *
+     * Sadece compare_price > 0 VE güncel fiyattan (priceIncTax) kesin büyükse
+     * değeri kuruş cinsinden döndürür; aksi halde null döner.
+     */
+    public static function comparePriceForVariantInclTax(ProductVariant $variant, int $quantity = 1): ?int
+    {
+        try {
+            $response = Pricing::qty(max(1, $quantity))->for($variant)->get();
+
+            if (! $matched = $response->matched) {
+                return null;
+            }
+
+            $taxZone = TaxZone::where('default', true)->first();
+            if (! $taxZone) {
+                return null;
+            }
+
+            $currentPriceIncTax = $matched->priceIncTax($taxZone)->value;
+            $comparePriceIncTax = $matched->comparePriceIncTax($taxZone)->value ?? 0;
+
+            // compare_price > 0 VE compare_price > currentPriceIncTax olduğunda döndür
+            if ($comparePriceIncTax > 0 && $comparePriceIncTax > $currentPriceIncTax) {
+                return $comparePriceIncTax;
+            }
+
+            return null;
+        } catch (MissingCurrencyPriceException $e) {
+            logger()->warning('StorefrontPricing::comparePriceForVariantInclTax: variant :id has no price in the active (default) currency.', ['id' => $variant->id]);
+
+            return null;
+        } catch (\Throwable $e) {
+            report($e);
+
+            return null;
+        }
+    }
+
     protected static function resolve(ProductVariant $variant, int $quantity, bool $inclTax): ?int
     {
         try {

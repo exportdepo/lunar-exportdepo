@@ -16,14 +16,14 @@ use Filament\Forms\Components\Section;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
-use Lunar\Admin\Support\Resources\BaseResource;
 
-class ContactMessageResource extends BaseResource
+class ContactMessageResource extends Resource
 {
     protected static ?string $model = ContactMessage::class;
 
@@ -63,7 +63,7 @@ class ContactMessageResource extends BaseResource
         return static::getModel()::query()->where('is_read', false)->count() > 0 ? 'danger' : 'success';
     }
 
-    public static function getDefaultForm(Schema $schema): Schema
+    public static function form(Schema $schema): Schema
     {
         return $schema->components([
             Section::make()->schema([
@@ -90,7 +90,7 @@ class ContactMessageResource extends BaseResource
         ]);
     }
 
-    public static function getDefaultTable(Table $table): Table
+    public static function table(Table $table): Table
     {
         return $table
             ->columns([
@@ -144,7 +144,7 @@ class ContactMessageResource extends BaseResource
             ->defaultSort('created_at', 'desc');
     }
 
-    public static function getDefaultPages(): array
+    public static function getPages(): array
     {
         return [
             'index' => ListContactMessages::route('/'),

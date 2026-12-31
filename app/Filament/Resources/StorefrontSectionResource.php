@@ -16,6 +16,7 @@ use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\ImageColumn;
@@ -23,7 +24,6 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
-use Lunar\Admin\Support\Resources\BaseResource;
 use Lunar\Models\Collection;
 
 /**
@@ -31,7 +31,7 @@ use Lunar\Models\Collection;
  * Karuseli, Popüler Kategoriler) ve öğelerini yönetir. collection_id null
  * olduğunda blok Ana Sayfa'ya aittir.
  */
-class StorefrontSectionResource extends BaseResource
+class StorefrontSectionResource extends Resource
 {
     protected static ?string $model = StorefrontSection::class;
 
@@ -59,7 +59,7 @@ class StorefrontSectionResource extends BaseResource
         return 'Katalog';
     }
 
-    public static function getDefaultForm(Schema $schema): Schema
+    public static function form(Schema $schema): Schema
     {
         return $schema->components([
             Select::make('collection_id')
@@ -82,34 +82,19 @@ class StorefrontSectionResource extends BaseResource
                 ->required(),
 
             TextInput::make('title_tr')
-                ->label('Başlık (tr)')
+                ->label('Başlık')
                 ->maxLength(160)
-                ->placeholder('Başlık (Türkçe)'),
-
-            TextInput::make('title_en')
-                ->label('Başlık (en)')
-                ->maxLength(160)
-                ->placeholder('Title (English)'),
+                ->placeholder('Başlık'),
 
             TextInput::make('subtitle_tr')
-                ->label('Alt Başlık (tr)')
+                ->label('Alt Başlık')
                 ->maxLength(255)
-                ->placeholder('Alt başlık (Türkçe)'),
-
-            TextInput::make('subtitle_en')
-                ->label('Alt Başlık (en)')
-                ->maxLength(255)
-                ->placeholder('Subtitle (English)'),
+                ->placeholder('Alt başlık'),
 
             TextInput::make('cta_label_tr')
-                ->label('Buton Etiketi (tr)')
+                ->label('Buton Etiketi')
                 ->maxLength(60)
-                ->placeholder('Buton etiketi (Türkçe)'),
-
-            TextInput::make('cta_label_en')
-                ->label('Buton Etiketi (en)')
-                ->maxLength(60)
-                ->placeholder('Button label (English)'),
+                ->placeholder('Buton etiketi'),
 
             TextInput::make('cta_url')
                 ->label('CTA Bağlantısı')
@@ -144,7 +129,7 @@ class StorefrontSectionResource extends BaseResource
         ])->columns(2);
     }
 
-    public static function getDefaultTable(Table $table): Table
+    public static function table(Table $table): Table
     {
         return $table
             ->columns([
@@ -188,8 +173,15 @@ class StorefrontSectionResource extends BaseResource
             ->filters([
                 SelectFilter::make('collection_id')
                     ->label('Koleksiyon')
-                    ->relationship('collection', 'name')
-                    ->nullable()
+                    ->options(function () {
+                        return Collection::query()
+                            ->orderBy('attribute_data->name', 'asc')
+                            ->get()
+                            ->mapWithKeys(fn (Collection $collection): array => [
+                                $collection->id => (string) $collection->translateAttribute('name'),
+                            ])
+                            ->all();
+                    })
                     ->placeholder('Ana Sayfa'),
 
                 SelectFilter::make('type')
@@ -228,15 +220,6 @@ class StorefrontSectionResource extends BaseResource
             ->reorderable('sort_order');
     }
 
-    public static function getDefaultPages(): array
-    {
-        return [
-            'index' => ListStorefrontSections::route('/'),
-            'create' => CreateStorefrontSection::route('/create'),
-            'edit' => EditStorefrontSection::route('/{record}/edit'),
-        ];
-    }
-
     public static function getDefaultRelations(): array
     {
         return [
@@ -247,5 +230,14 @@ class StorefrontSectionResource extends BaseResource
     public static function getEloquentQuery(): Builder
     {
         return parent::getEloquentQuery()->with('collection')->with('items');
+    }
+
+    public static function getPages(): array
+    {
+        return [
+            'index' => ListStorefrontSections::route('/'),
+            'create' => CreateStorefrontSection::route('/create'),
+            'edit' => EditStorefrontSection::route('/{record}/edit'),
+        ];
     }
 }
