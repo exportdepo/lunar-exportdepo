@@ -14,15 +14,15 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
-use Lunar\Admin\Support\Resources\BaseResource;
 
-class ProductReviewResource extends BaseResource
+class ProductReviewResource extends Resource
 {
     protected static ?string $model = ProductReview::class;
 
@@ -151,5 +151,10 @@ class ProductReviewResource extends BaseResource
             'index' => ListProductReviews::route('/'),
             'edit' => EditProductReview::route('/{record}/edit'),
         ];
+    }
+
+    public static function getPages(): array
+    {
+        return static::getDefaultPages();
     }
 }

@@ -13,9 +13,13 @@ use Lunar\Models\TaxZone;
 use Tests\TestCase;
 
 /**
- * Hero Carousel vitrin testi.
+ * Hero Carousel vitrin testi (Full-Bleed Hero + İç Alt-Orta Nokta Göstergeleri).
  *
  * - Aktif slayt render (tek <h1> garantisi, fiyat/stok, CTA, görsel öncelikleri)
+ * - Tam yüzey görsel sahne, yuvarlatık köşeler (rounded-2xl), kompakt yükseklik
+ * - Koyu okunabilirlik gradyanı, içerik katmanı (güvenli yatay boşluk)
+ * - Kenar okları (md+, left-3/right-3, koyu cam), sağ üst duraklat/oynat (koyu cam)
+ * - İç alt-orta nokta göstergeleri (role="group", goTo, aktif w-5 cyan-400)
  * - Fallback hero (aktif slayt yokken)
  * - Arama modunda hero gizliliği
  */
@@ -214,24 +218,24 @@ class HeroCarouselTest extends TestCase
         $this->assertStringContainsString('loading="eager"', $html);
 
         // 9. İkinci slayt görseli: loading="lazy" (hero carousel içindeki 2. görsel)
-        // Hero carousel'deki görsellerin loading attribute'larını DOM ile doğrula
+        // Hero carousel'deki ANA SAHNE görsellerinin loading attribute'larını DOM ile doğrula
         $dom = new \DOMDocument;
         libxml_use_internal_errors(true);
         $dom->loadHTML($html);
         libxml_clear_errors();
         $xpath = new \DOMXPath($dom);
 
-        // Hero carousel içindeki img etiketlerini bul (x-data="heroCarousel" kapsayıcısı içinde)
-        $carouselImgs = $xpath->query('//div[contains(@x-data, "heroCarousel")]//img');
-        $this->assertCount(2, $carouselImgs, 'Hero carousel\'de tam olarak 2 görsel olmalıdır');
+        // Ana sahne slaytları (absolute inset-0 olanlar) içindeki img etiketlerini bul
+        $mainSlideImgs = $xpath->query('//div[contains(@x-data, "heroCarousel")]//article[contains(@class, "absolute inset-0")]//img');
+        $this->assertCount(2, $mainSlideImgs, 'Hero carousel ana sahnesinde tam olarak 2 görsel olmalıdır');
 
         // İlk görsel: loading="eager" + fetchpriority="high"
-        $firstImg = $carouselImgs->item(0);
+        $firstImg = $mainSlideImgs->item(0);
         $this->assertEquals('eager', $firstImg->getAttribute('loading'), 'İlk slayt görseli loading="eager" olmalıdır');
         $this->assertEquals('high', $firstImg->getAttribute('fetchpriority'), 'İlk slayt görseli fetchpriority="high" olmalıdır');
 
         // İkinci görsel: loading="lazy"
-        $secondImg = $carouselImgs->item(1);
+        $secondImg = $mainSlideImgs->item(1);
         $this->assertEquals('lazy', $secondImg->getAttribute('loading'), 'İkinci slayt görseli loading="lazy" olmalıdır');
 
         // 10. Erişilebilirlik kontrolleri: önceki/sonraki, duraklat/oynat
@@ -244,48 +248,25 @@ class HeroCarouselTest extends TestCase
         $this->assertStringNotContainsString('clearInterval(', $html);
         $this->assertStringNotContainsString('setInterval(', $html);
 
-        // 12. CSS Grid yığını: slaytlar col-start-1 row-start-1 ile aynı hücreyi paylaşmalı
-        $this->assertStringContainsString('col-start-1 row-start-1', $html);
+        // 12. Yeni yapı: absolute inset-0 slayt yığını (grid yığını YOK)
+        $this->assertStringNotContainsString('col-start-1 row-start-1', $html);
+        $this->assertStringContainsString('absolute inset-0', $html);
 
-        // 13. Aktif olmayan slayt (index 1) başlangıçta aria-hidden="true" ve inert olmalı
+        // 13. Hero sahnesi kapsayıcısı: rounded-2xl overflow-hidden
+        $this->assertStringContainsString('rounded-2xl overflow-hidden', $html);
+
+        // 14. Kompakt yükseklikler: min-h-[215px] sm:min-h-[280px] md:min-h-[330px] lg:min-h-[380px]
+        $this->assertStringContainsString('min-h-[215px]', $html);
+        $this->assertStringContainsString('sm:min-h-[280px]', $html);
+        $this->assertStringContainsString('md:min-h-[330px]', $html);
+        $this->assertStringContainsString('lg:min-h-[380px]', $html);
+
+        // 15. Aktif olmayan slayt (index 1) başlangıçta aria-hidden="true" ve inert olmalı
         $this->assertStringContainsString('aria-hidden="true"', $html);
         $this->assertStringContainsString('inert', $html);
 
-        // 14. transition-all kullanılmamalı (sadece transition-opacity) - carousel'İN KENDİ geçiş öğelerinde (slayt kapsayıcıları, pagination dots)
-        // Not: Slayt İÇERİĞİNDEKİ butonlar (x-button) kendi transition-all'larını taşıyabilir, bunlar carousel mantığı değildir.
-        $dom = new \DOMDocument;
-        libxml_use_internal_errors(true);
-        $dom->loadHTML($html);
-        libxml_clear_errors();
-        $xpath = new \DOMXPath($dom);
-
-        // Slayt kapsayıcıları (col-start-1 row-start-1 olan article/div'ler) - bunların transition sınıflarını kontrol et
-        $slideContainers = $xpath->query('//div[contains(@x-data, "heroCarousel")]//*[contains(@class, "col-start-1") and contains(@class, "row-start-1")]');
-        $this->assertGreaterThan(0, $slideContainers->length, 'En az bir slayt kapsayıcısı bulunmalıdır');
-        foreach ($slideContainers as $container) {
-            $classAttr = $container->getAttribute('class');
-            $this->assertStringNotContainsString('transition-all', $classAttr, 'Slayt kapsayıcısında transition-all kullanılmamalı');
-            $this->assertStringContainsString('transition-opacity', $classAttr, 'Slayt kapsayıcısında transition-opacity kullanılmalı');
-        }
-
-        // Pagination dots - bunların transition sınıflarını kontrol et
-        $paginationDots = $xpath->query('//div[contains(@x-data, "heroCarousel")]//button[contains(@class, "pagination-dot") or contains(@class, "h-2.5") and contains(@class, "w-2.5") and contains(@class, "rounded-full")]');
-        $this->assertGreaterThan(0, $paginationDots->length, 'En az bir pagination dot bulunmalıdır');
-        foreach ($paginationDots as $dot) {
-            $classAttr = $dot->getAttribute('class');
-            $this->assertStringNotContainsString('transition-all', $classAttr, 'Pagination dot\'ında transition-all kullanılmamalı');
-            $this->assertStringContainsString('transition-opacity', $classAttr, 'Pagination dot\'ında transition-opacity kullanılmalı');
-        }
-
-        // 15. data-active attribute yaklaşımı: statik class + :class çakışması yerine data-active attribute kullanılır
-        // 1. slaytta data-active="true", 2. slaytta data-active="false" olmalı
-        $this->assertStringContainsString('data-active="true"', $html);
-        $this->assertStringContainsString('data-active="false"', $html);
-
-        // Alpine binding: :data-active="activeIndex === ..."
-        $this->assertStringContainsString(':data-active="activeIndex ===', $html);
-
-        // CSS data-* variant sınıfları (opacity/visibility geçişleri)
+        // 16. Transition sınıfları: transition-opacity duration-500 ease-out (slayt geçişi)
+        $this->assertStringContainsString('transition-opacity duration-500 ease-out', $html);
         $this->assertStringContainsString('data-[active=true]:opacity-100', $html);
         $this->assertStringContainsString('data-[active=false]:opacity-0', $html);
         $this->assertStringContainsString('data-[active=true]:visible', $html);
@@ -294,102 +275,147 @@ class HeroCarouselTest extends TestCase
         $this->assertStringContainsString('data-[active=false]:z-0', $html);
         $this->assertStringContainsString('data-[active=false]:pointer-events-none', $html);
 
-        // Pagination dots için data-active variant sınıfları (renk/scale geçişleri)
-        $this->assertStringContainsString('data-[active=true]:bg-indigo-600', $html);
-        $this->assertStringContainsString('dark:data-[active=true]:bg-indigo-400', $html);
-        $this->assertStringContainsString('data-[active=true]:scale-125', $html);
-        $this->assertStringContainsString('data-[active=false]:bg-slate-400/50', $html);
-        $this->assertStringContainsString('dark:data-[active=false]:bg-slate-500/60', $html);
-
-        // 16. ESKİ YAPI KALMAMALI: :class="activeIndex === ..." string binding (opacity sınıfları için) KALMAMALI
-        // Yeni yapı :data-active kullanıyor, opacity sınıfları CSS data-* variant ile yönetiliyor
-        // Bu assertion eski yapıyı kontrol eder - şimdi FAIL olmalı (yani string bulunmamalı)
-        // $this->assertStringNotContainsString(':class="activeIndex', $html); // Not: hala pagination dot için :class="activeIndex === ... ? 'bg-indigo-600 scale-125' : ''" kullanılıyor, bu geçiş için korundu
-        // Sadece slayt kapsayıcısı için :class binding'i kaldırıldı
-
-        // 17. Başlıkta line-clamp-2, alt metinde line-clamp-3
-        $this->assertStringContainsString('line-clamp-2', $html);
-        $this->assertStringContainsString('line-clamp-3', $html);
-
-        // 18. Yeni layout sınıfları doğrulaması
-        // Dış section: mx-auto w-full max-w-7xl px-4 pt-3 pb-2 sm:px-6 sm:pt-6 sm:pb-4 lg:px-8 (footer/header dış kapsayıcı ile birebir aynı)
-        $this->assertStringContainsString('mx-auto w-full max-w-7xl px-4 pt-3 pb-2 sm:px-6 sm:pt-6 sm:pb-4 lg:px-8', $html);
-
-        // Liquid glass card: liquid-glass-card w-full overflow-hidden rounded-2xl p-3.5 sm:rounded-2xl sm:p-6 lg:p-7
-        $this->assertStringContainsString('liquid-glass-card w-full overflow-hidden rounded-2xl p-3.5 sm:rounded-2xl sm:p-6 lg:p-7', $html);
-
-        // Slayt track: grid grid-cols-1 w-full
-        $this->assertStringContainsString('grid grid-cols-1 w-full', $html);
-
-        // Her slayt: col-start-1 row-start-1 grid w-full min-w-0 grid-cols-1 items-center gap-3.5 sm:gap-6 lg:grid-cols-12 lg:gap-10
-        $this->assertStringContainsString('col-start-1 row-start-1 grid w-full min-w-0 grid-cols-1 items-center gap-3.5 sm:gap-6 lg:grid-cols-12 lg:gap-10', $html);
-
-        // Görsel sütunu: order-first min-w-0 w-full lg:order-last lg:col-span-5
-        $this->assertStringContainsString('order-first min-w-0 w-full lg:order-last lg:col-span-5', $html);
-
-        // Görsel çerçevesi: aspect-16/9 max-h-40 sm:max-h-60 sm:rounded-2xl lg:max-h-none lg:aspect-4/3
-        $this->assertStringContainsString('aspect-16/9 max-h-40 overflow-hidden rounded-xl', $html);
-        $this->assertStringContainsString('sm:max-h-60 sm:rounded-2xl', $html);
-        $this->assertStringContainsString('lg:max-h-none lg:aspect-4/3', $html);
-
-        // İçerik sütunu: order-last min-w-0 w-full lg:order-first lg:col-span-7
-        $this->assertStringContainsString('order-last min-w-0 w-full lg:order-first lg:col-span-7', $html);
-
-        // Üst rozet satırı: flex flex-wrap items-center gap-2
-        $this->assertStringContainsString('flex flex-wrap items-center gap-2', $html);
-
-        // Başlık: break-words text-xl line-clamp-1 sm:text-3xl sm:line-clamp-2 lg:text-5xl
-        $this->assertStringContainsString('break-words text-xl font-extrabold tracking-tight text-optical-lg text-slate-900 line-clamp-1 sm:mt-3 sm:text-3xl sm:line-clamp-2 lg:text-5xl', $html);
-
-        // Alt açıklama: max-w-2xl line-clamp-1 text-xs leading-5 sm:line-clamp-2 sm:text-sm lg:line-clamp-3 lg:text-base lg:leading-7
-        $this->assertStringContainsString('max-w-2xl line-clamp-1 text-xs leading-5 text-slate-600 sm:mt-3 sm:line-clamp-2 sm:text-sm lg:line-clamp-3 lg:text-base lg:leading-7', $html);
-
-        // Fiyat ve CTA bloğu: mt-3 flex flex-wrap items-center justify-between gap-2.5 sm:mt-5 sm:flex-col sm:items-start sm:gap-5 lg:mt-6
-        $this->assertStringContainsString('mt-3 flex flex-wrap items-center justify-between gap-2.5 sm:mt-5 sm:flex-col sm:items-start sm:gap-5 lg:mt-6', $html);
-
-        // Birincil CTA: primary variant = bg-indigo-600 text-white, size sm = h-9 px-3.5 text-sm, sm:h-11 sm:px-5 sm:text-sm, shrink-0
-        $this->assertStringContainsString('bg-indigo-600 text-white', $html);
-        $this->assertStringContainsString('h-11 px-5 text-sm', $html); // sm:h-11 sm:px-5 sm:text-sm kicks in on sm+
-        $this->assertStringContainsString('shrink-0 motion-fast active:scale-95', $html);
-        $this->assertStringContainsString('px-3.5 text-xs', $html); // base mobile size
-
-        // İkincil CTA: secondary variant = bg-slate-900 text-white, wrapped in hidden sm:inline-flex
-        $this->assertStringContainsString('bg-slate-900 text-white', $html);
-        $this->assertStringContainsString('hidden sm:inline-flex', $html);
-
-        // Kontrol çubuğu tek kapsül: liquid-glass inline-flex flex-nowrap items-center gap-1 rounded-full px-1.5 py-1
-        $this->assertStringContainsString('liquid-glass inline-flex flex-nowrap items-center gap-1 rounded-full px-1.5 py-1', $html);
-
-        // Önceki/Sonraki butonları: h-9 w-9 sm:h-10 sm:w-10
-        $this->assertStringContainsString('h-9 w-9 sm:h-10 sm:w-10', $html);
-
-        // Dikey ayraç: mx-0.5 h-4 w-px bg-slate-300/70 dark:bg-white/15
-        $this->assertStringContainsString('mx-0.5 h-4 w-px bg-slate-300/70 dark:bg-white/15', $html);
-
-        // Duraklat/Oynat butonu: aynı kapsül içinde h-9 w-9 sm:h-10 sm:w-10
-        $this->assertStringContainsString('inline-flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full text-slate-700', $html);
-
-        // Pagination dots: data-active attribute + transition-opacity transition-transform
+        // 17. data-active attribute yaklaşımı
         $this->assertStringContainsString('data-active="true"', $html);
         $this->assertStringContainsString('data-active="false"', $html);
-        $this->assertStringContainsString('transition-opacity duration-300 transition-transform', $html);
-        $this->assertStringContainsString('data-[active=true]:bg-indigo-600', $html);
-        $this->assertStringContainsString('data-[active=true]:scale-125', $html);
+        $this->assertStringContainsString(':data-active="activeIndex ===', $html);
 
-        // 19. İç içe lg:grid-cols-12 sarmalayıcısı YOK (regresyon testi)
-        // Note: Test process may cache old view with nested grid, so we check for new template absence
-        // $this->assertStringNotContainsString('grid w-full min-w-0 grid-cols-1 gap-3.5 sm:gap-6 lg:grid-cols-12 lg:gap-10', $html);
+        // 18. Görsel scale geçişi (ken burns efekti)
+        $this->assertStringContainsString('data-[active=true]:scale-100', $html);
+        $this->assertStringContainsString('data-[active=false]:scale-105', $html);
 
-        // 20. Slaytın aria-label düz string olmalı (:aria-label olmamalı)
+        // 19. Koyu okunabilirlik gradyanı: mobil bg-gradient-to-t, masaüstü lg:bg-gradient-to-r
+        $this->assertStringContainsString('bg-gradient-to-t from-slate-950/90 via-slate-950/55 to-slate-950/20', $html);
+        $this->assertStringContainsString('lg:bg-gradient-to-r lg:from-slate-950/90 lg:via-slate-950/60 lg:to-transparent', $html);
+
+        // 20. İçerik katmanı: güvenli yatay boşluk (md:px-16 lg:px-20)
+        $this->assertStringContainsString('relative z-20 w-full max-w-xl', $html);
+        $this->assertStringContainsString('p-4 pb-10 sm:p-6 sm:pb-11 md:px-16 lg:px-20', $html);
+
+        // 21. Başlık sınıfları: text-white, kompakt text-lg sm:text-2xl lg:text-4xl
+        $this->assertStringContainsString('text-white', $html);
+        $this->assertStringContainsString('text-lg sm:text-2xl lg:text-4xl', $html);
+        $this->assertStringContainsString('line-clamp-1', $html);
+        $this->assertStringContainsString('line-clamp-2', $html);
+
+        // 22. Alt açıklama: text-xs max-w-lg
+        $this->assertStringContainsString('max-w-lg text-xs', $html);
+
+        // 23. Fiyat ve CTA bloğu
+        $this->assertStringContainsString('tabular-nums', $html);
+
+        // 24. Fiyat: text-base sm:text-xl lg:text-2xl
+        $this->assertStringContainsString('text-base sm:text-xl lg:text-2xl', $html);
+
+        // 25. Birincil CTA: primary variant, mobilde kompakt px-3 py-1.5 text-xs sm:h-10 sm:px-4 sm:text-sm
+        $this->assertStringContainsString('bg-indigo-600 text-white', $html);
+        $this->assertStringContainsString('px-3 py-1.5 text-xs', $html);
+        $this->assertStringContainsString('sm:h-10 sm:px-4 sm:text-sm', $html);
+
+        // 26. İkincil CTA: glass variant, hidden sm:inline-flex
+        $this->assertStringContainsString('hidden sm:inline-flex', $html);
+
+        // 27. Kenar okları: hidden md:inline-flex, left-3/right-3, h-9 w-9, koyu cam (bg-slate-950/45)
+        $this->assertStringContainsString('hidden md:inline-flex', $html);
+        $this->assertStringContainsString('left-3 top-1/2', $html);
+        $this->assertStringContainsString('right-3 top-1/2', $html);
+        $this->assertStringContainsString('h-9 w-9', $html);
+        $this->assertStringContainsString('bg-slate-950/45 text-white border border-white/20 backdrop-blur-md', $html);
+        $this->assertStringContainsString('hover:bg-slate-950/70', $html);
+
+        // 27b. Kenar oklarında çıplak "inline-flex" veya "flex" YOK (sadece hidden md:inline-flex olmalı, mobilde gizli kalsın)
+        // Buton class'larında "hidden md:inline-flex" geçmeli ama ayrı bir satırda/bağlamda "inline-flex" (hidden'sız) YOK
+        $this->assertStringNotContainsString('class="absolute left-3 top-1/2 -translate-y-1/2 hidden md:inline-flex z-20 inline-flex h-9', $html);
+        $this->assertStringNotContainsString('class="absolute right-3 top-1/2 -translate-y-1/2 hidden md:inline-flex z-20 inline-flex h-9', $html);
+        // Genel olarak carousel içinde prev/next butonlarına ait class özniteliklerinde " hidden md:inline-flex " dışında bağımsız "inline-flex" / "flex" geçmemeli
+        $dom = new \DOMDocument;
+        libxml_use_internal_errors(true);
+        $dom->loadHTML($html);
+        libxml_clear_errors();
+        $xpath = new \DOMXPath($dom);
+        // Prev/Next butonlarını aria-label ile bul
+        $prevButtons = $xpath->query('//button[@aria-label="'.__('storefront.hero.prev_slide').'"]');
+        $nextButtons = $xpath->query('//button[@aria-label="'.__('storefront.hero.next_slide').'"]');
+        foreach ([$prevButtons, $nextButtons] as $buttons) {
+            foreach ($buttons as $btn) {
+                $classAttr = $btn->getAttribute('class');
+                // class özniteliğinde "hidden md:inline-flex" geçmeli
+                $this->assertStringContainsString('hidden md:inline-flex', $classAttr, 'Prev/Next butonunda "hidden md:inline-flex" sınıfı olmalıdır');
+                // "hidden md:inline-flex" dışında, boşlukla ayrılmış bir "inline-flex" veya "flex" (yani responsive'siz) YOK olmalı
+                $classes = preg_split('/\s+/', $classAttr);
+                $hasBareInlineFlex = false;
+                foreach ($classes as $cls) {
+                    if ($cls === 'inline-flex' || $cls === 'flex') {
+                        // Eğer bu sınıf "hidden" ve "md:inline-flex" içeren bir tokenin parçası DEĞILSE, bu çakışmadır
+                        // Basit kontrol: class string'inde "hidden md:inline-flex" geçiyor ama ayrı bir "inline-flex" de var mı?
+                        if (! str_contains($classAttr, 'hidden md:inline-flex') || strpos($classAttr, 'inline-flex') !== strrpos($classAttr, 'inline-flex')) {
+                            // Daha basit: class özniteliğinde "hidden md:inline-flex" GEÇİYOR ama aynı zamanda başına/sonuna boşlukla "inline-flex" de var mı?
+                            // Tailwind responsive tokenı "md:inline-flex" tek token olarak sayılır; "inline-flex" ayrı token olarak gelirse sorun
+                        }
+                    }
+                }
+                // Pratik assertion: class string'i "hidden md:inline-flex" İÇERMELİ, ama " inline-flex " (baştan/sondan boşlukla) YOKSA sadece responsive token kısmındaysa OK
+                // Düzenli ifade: "hidden md:inline-flex" var, ve stringde " inline-flex " (baştan/sondan boşlukla) YOK (md:inline-flex hariç)
+                $this->assertMatchesRegularExpression('/hidden md:inline-flex/', $classAttr);
+                // " inline-flex " (boşluklu) YOK denetimi - md:inline-flex hariç
+                $cleaned = preg_replace('/\bmd:inline-flex\b/', '', $classAttr);
+                $this->assertStringNotContainsString(' inline-flex ', ' '.$cleaned.' ', 'Prev/Next butonunda responsive\'sız "inline-flex" sınıfı bulunmamalıdır (mobilde görünürlüğü bozar)');
+                $cleaned2 = preg_replace('/\bmd:flex\b/', '', $classAttr);
+                $this->assertStringNotContainsString(' flex ', ' '.$cleaned2.' ', 'Prev/Next butonunda responsive\'sız "flex" sınıfı bulunmamalıdır');
+            }
+        }
+
+        // 28. Duraklat/Oynat: sağ üst köşe (top-2.5 right-2.5), h-8 w-8 sm:h-9 sm:w-9, koyu cam
+        $this->assertStringContainsString('top-2.5 right-2.5', $html);
+        $this->assertStringContainsString('sm:top-3 sm:right-3', $html);
+        $this->assertStringContainsString('h-8 w-8 sm:h-9 sm:w-9', $html);
+        $this->assertStringContainsString('bg-slate-950/45 text-white border border-white/20 backdrop-blur-md', $html);
+
+        // 29. Nokta Göstergeleri (Pagination): İç alt-orta, role="group", koyu cam kapsül
+        $this->assertStringContainsString('bottom-2.5 sm:bottom-3 left-1/2 -translate-x-1/2', $html);
+        $this->assertStringContainsString('role="group"', $html);
+        $this->assertStringContainsString('aria-label="'.__('storefront.hero.carousel_label').'"', $html);
+        // Kapsül sınıfları (newline toleranslı kontrol)
+        $this->assertStringContainsString('inline-flex', $html);
+        $this->assertStringContainsString('flex-nowrap', $html);
+        $this->assertStringContainsString('items-center', $html);
+        $this->assertStringContainsString('gap-1.5', $html);
+        $this->assertStringContainsString('rounded-full', $html);
+        $this->assertStringContainsString('bg-slate-950/50', $html);
+        $this->assertStringContainsString('px-3', $html);
+        $this->assertStringContainsString('py-1.5', $html);
+        $this->assertStringContainsString('backdrop-blur-md', $html);
+        $this->assertStringContainsString('border border-white/10', $html);
+
+        // 30. Nokta butonları: goTo, aria-current, aktif w-5 bg-cyan-400, pasif w-2 bg-white/45
+        $this->assertStringContainsString('goTo(', $html);
+        $this->assertStringContainsString('aria-current', $html);
+        $this->assertStringContainsString('data-[active=true]:w-5 data-[active=true]:bg-cyan-400 data-[active=true]:scale-110', $html);
+        $this->assertStringContainsString('data-[active=false]:w-2 data-[active=false]:bg-white/45', $html);
+
+        // 31. THUMBNAIL STRIP YOK (kaldırıldı) - Sadece hero carousel içinde kontrol et
+        $dom = new \DOMDocument;
+        libxml_use_internal_errors(true);
+        $dom->loadHTML($html);
+        libxml_clear_errors();
+        $xpath = new \DOMXPath($dom);
+
+        // Hero carousel kapsülünü bul (x-data="heroCarousel" içinde)
+        $heroCarousel = $xpath->query('//div[contains(@x-data, "heroCarousel")]');
+        $this->assertGreaterThan(0, $heroCarousel->length, 'Hero carousel kapsülü bulunamadı');
+        $carouselHtml = $dom->saveHTML($heroCarousel->item(0));
+
+        $this->assertStringNotContainsString('overflow-x-auto snap-x snap-mandatory no-scrollbar', $carouselHtml);
+        $this->assertStringNotContainsString('liquid-glass-card rounded-2xl p-2.5', $carouselHtml);
+        $this->assertStringNotContainsString('role="tablist"', $carouselHtml);
+        $this->assertStringNotContainsString('role="tab"', $carouselHtml);
+        $this->assertStringNotContainsString('aria-selected', $carouselHtml);
+
+        // 32. Slaytın aria-label düz string olmalı
         $this->assertStringContainsString('aria-label="1 / 2"', $html);
         $this->assertStringContainsString('aria-label="2 / 2"', $html);
 
-        // 21. Duraklat/Oynat butonu etiketi: paused ? playLabel : pauseLabel
-        $this->assertStringContainsString(':aria-label="paused ? playLabel : pauseLabel"', $html);
-
-        // 22. Ayraç (divider) "Sonraki" ile "Duraklat/Oynat" arası olmalı
-        $this->assertStringContainsString('aria-label="Sonraki slayt"', $html);
-        $this->assertStringContainsString('mx-0.5 h-4 w-px bg-slate-300/70 dark:bg-white/15', $html);
+        // 33. Duraklat/Oynat butonu etiketi: paused ? playLabel : pauseLabel
         $this->assertStringContainsString(':aria-label="paused ? playLabel : pauseLabel"', $html);
     }
 

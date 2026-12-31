@@ -16,6 +16,7 @@ use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\ImageColumn;
@@ -23,7 +24,6 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
-use Lunar\Admin\Support\Resources\BaseResource;
 use Lunar\Models\Collection;
 
 /**
@@ -31,7 +31,7 @@ use Lunar\Models\Collection;
  * Karuseli, Popüler Kategoriler) ve öğelerini yönetir. collection_id null
  * olduğunda blok Ana Sayfa'ya aittir.
  */
-class StorefrontSectionResource extends BaseResource
+class StorefrontSectionResource extends Resource
 {
     protected static ?string $model = StorefrontSection::class;
 
@@ -247,5 +247,10 @@ class StorefrontSectionResource extends BaseResource
     public static function getEloquentQuery(): Builder
     {
         return parent::getEloquentQuery()->with('collection')->with('items');
+    }
+
+    public static function getPages(): array
+    {
+        return static::getDefaultPages();
     }
 }

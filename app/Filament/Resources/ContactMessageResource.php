@@ -16,14 +16,14 @@ use Filament\Forms\Components\Section;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
-use Lunar\Admin\Support\Resources\BaseResource;
 
-class ContactMessageResource extends BaseResource
+class ContactMessageResource extends Resource
 {
     protected static ?string $model = ContactMessage::class;
 
@@ -152,5 +152,10 @@ class ContactMessageResource extends BaseResource
             'edit' => EditContactMessage::route('/{record}/edit'),
             'view' => ViewContactMessage::route('/{record}'),
         ];
+    }
+
+    public static function getPages(): array
+    {
+        return static::getDefaultPages();
     }
 }

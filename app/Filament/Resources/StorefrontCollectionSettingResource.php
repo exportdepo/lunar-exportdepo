@@ -12,13 +12,13 @@ use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
-use Lunar\Admin\Support\Resources\BaseResource;
 use Lunar\Models\Attribute;
 use Lunar\Models\Collection;
 
@@ -26,7 +26,7 @@ use Lunar\Models\Collection;
  * Koleksiyon bazlı storefront görünüm ayarlarının (PLP / Hub, hızlı filtre,
  * izin verilen öznitelikler) yönetildiği Filament kaynağı.
  */
-class StorefrontCollectionSettingResource extends BaseResource
+class StorefrontCollectionSettingResource extends Resource
 {
     protected static ?string $model = StorefrontCollectionSetting::class;
 
@@ -154,5 +154,10 @@ class StorefrontCollectionSettingResource extends BaseResource
     public static function getEloquentQuery(): Builder
     {
         return parent::getEloquentQuery()->with('collection');
+    }
+
+    public static function getPages(): array
+    {
+        return static::getDefaultPages();
     }
 }

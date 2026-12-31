@@ -15,6 +15,7 @@ use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
@@ -24,10 +25,9 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
-use Lunar\Admin\Support\Resources\BaseResource;
 use Lunar\Models\Product;
 
-class HeroSlideResource extends BaseResource
+class HeroSlideResource extends Resource
 {
     protected static ?string $model = HeroSlide::class;
 
@@ -251,5 +251,10 @@ class HeroSlideResource extends BaseResource
             'create' => CreateHeroSlide::route('/create'),
             'edit' => EditHeroSlide::route('/{record}/edit'),
         ];
+    }
+
+    public static function getPages(): array
+    {
+        return static::getDefaultPages();
     }
 }
