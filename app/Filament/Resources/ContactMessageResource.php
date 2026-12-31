@@ -63,7 +63,7 @@ class ContactMessageResource extends Resource
         return static::getModel()::query()->where('is_read', false)->count() > 0 ? 'danger' : 'success';
     }
 
-    public static function getDefaultForm(Schema $schema): Schema
+    public static function form(Schema $schema): Schema
     {
         return $schema->components([
             Section::make()->schema([
@@ -90,7 +90,7 @@ class ContactMessageResource extends Resource
         ]);
     }
 
-    public static function getDefaultTable(Table $table): Table
+    public static function table(Table $table): Table
     {
         return $table
             ->columns([
@@ -144,7 +144,7 @@ class ContactMessageResource extends Resource
             ->defaultSort('created_at', 'desc');
     }
 
-    public static function getDefaultPages(): array
+    public static function getPages(): array
     {
         return [
             'index' => ListContactMessages::route('/'),
@@ -152,10 +152,5 @@ class ContactMessageResource extends Resource
             'edit' => EditContactMessage::route('/{record}/edit'),
             'view' => ViewContactMessage::route('/{record}'),
         ];
-    }
-
-    public static function getPages(): array
-    {
-        return static::getDefaultPages();
     }
 }

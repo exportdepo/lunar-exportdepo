@@ -88,7 +88,7 @@ class StorefrontSection extends Model
     }
 
     /**
-     * Vitrin rendering'i için diziye dönüştürür (tr/en lokalizasyonlu, güvenli URL).
+     * Vitrin rendering'i için diziye dönüştürür (Türkçe, güvenli URL).
      *
      * @return array{
      *     id: int,
@@ -103,10 +103,8 @@ class StorefrontSection extends Model
      *     is_active: bool,
      * }
      */
-    public function toStorefrontArray(?string $locale = null): array
+    public function toStorefrontArray(): array
     {
-        $locale = $locale ?? app()->getLocale();
-
         $ctaUrl = $this->cta_url;
         if ($ctaUrl && ! $this->isSafeUrl($ctaUrl)) {
             $ctaUrl = null;
@@ -119,9 +117,9 @@ class StorefrontSection extends Model
             'id' => $this->id,
             'type' => $this->type?->value,
             'type_label' => $this->type?->label(),
-            'title' => $this->getLocalized('title_tr', 'title_en', $locale),
-            'subtitle' => $this->getLocalized('subtitle_tr', 'subtitle_en', $locale),
-            'cta_label' => $this->getLocalized('cta_label_tr', 'cta_label_en', $locale),
+            'title' => $this->getLocalized('title_tr', 'title_en'),
+            'subtitle' => $this->getLocalized('subtitle_tr', 'subtitle_en'),
+            'cta_label' => $this->getLocalized('cta_label_tr', 'cta_label_en'),
             'cta_url' => $ctaUrl,
             'config' => $this->config ?? [],
             'sort_order' => $this->sort_order,
@@ -129,14 +127,9 @@ class StorefrontSection extends Model
         ];
     }
 
-    protected function getLocalized(string $fieldTr, string $fieldEn, ?string $locale = null): ?string
+    protected function getLocalized(string $fieldTr, string $fieldEn): ?string
     {
-        $locale = $locale ?? app()->getLocale();
-
-        $value = match ($locale) {
-            'en' => $this->{$fieldEn} ?? $this->{$fieldTr},
-            default => $this->{$fieldTr} ?? $this->{$fieldEn},
-        };
+        $value = $this->{$fieldTr} ?? $this->{$fieldEn};
 
         return $value !== '' ? $value : null;
     }

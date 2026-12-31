@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Lunar\Admin\Models\Staff;
 use Tests\TestCase;

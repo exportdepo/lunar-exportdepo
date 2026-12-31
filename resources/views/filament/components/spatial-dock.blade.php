@@ -251,12 +251,12 @@
             <div
                 x-show="!collapsed"
                 x-transition:enter="transition-all duration-200 ease-out delay-50"
-                x-transition:enter-start="opacity-0 translate-y-2 max-h-0"
-                x-transition:enter-end="opacity-100 translate-y-0 max-h-48"
+                x-transition:enter-start="opacity-0 translate-y-2"
+                x-transition:enter-end="opacity-100 translate-y-0"
                 x-transition:leave="transition-all duration-150 ease-in"
-                x-transition:leave-start="opacity-100 translate-y-0 max-h-48"
-                x-transition:leave-end="opacity-0 translate-y-2 max-h-0"
-                class="px-2 py-2"
+                x-transition:leave-start="opacity-100 translate-y-0"
+                x-transition:leave-end="opacity-0 translate-y-2"
+                class="px-2 py-2 overflow-visible"
             >
                 @livewire(\Filament\Livewire\GlobalSearch::class)
             </div>

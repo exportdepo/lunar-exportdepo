@@ -1056,6 +1056,7 @@ class CollectionPageTest extends TestCase
         $document->loadHTML('<?xml encoding="utf-8" ?>'.$html, LIBXML_NOWARNING | LIBXML_NOERROR);
         libxml_clear_errors();
         libxml_use_internal_errors($previous);
+
         return new \DOMXPath($document);
     }
 
@@ -1066,12 +1067,14 @@ class CollectionPageTest extends TestCase
             return null;
         }
         $node = $nodes->item(0);
+
         return $node instanceof \DOMElement ? $node : null;
     }
 
     private function countNodes(\DOMXPath $xpath, string $query, ?\DOMElement $context = null): int
     {
         $nodes = $xpath->query($query, $context);
+
         return $nodes === false ? 0 : $nodes->length;
     }
 }

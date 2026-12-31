@@ -230,7 +230,7 @@
         >
             <div class="min-h-0 overflow-hidden">
                 <div class="border-t border-slate-200/70 dark:border-white/10">
-                    <nav class="flex w-max min-w-full items-center justify-center gap-1.5 sm:gap-2 px-4 py-1.5 overflow-x-auto no-scrollbar" role="navigation" aria-label="Kategori koleksiyonları">
+                    <nav class="flex min-w-full items-center justify-center gap-1.5 sm:gap-2 px-4 py-1.5 overflow-x-auto no-scrollbar" role="navigation" aria-label="Kategori koleksiyonları">
                     {{-- Ürünler --}}
                     <a href="{{ url('/urunler') }}"
                        wire:navigate

@@ -54,7 +54,7 @@ class StorefrontCollectionSettingResource extends Resource
         return 'Katalog';
     }
 
-    public static function getDefaultForm(Schema $schema): Schema
+    public static function form(Schema $schema): Schema
     {
         return $schema->components([
             Select::make('collection_id')
@@ -94,7 +94,7 @@ class StorefrontCollectionSettingResource extends Resource
         ]);
     }
 
-    public static function getDefaultTable(Table $table): Table
+    public static function table(Table $table): Table
     {
         return $table
             ->columns([
@@ -142,15 +142,6 @@ class StorefrontCollectionSettingResource extends Resource
             ]);
     }
 
-    public static function getDefaultPages(): array
-    {
-        return [
-            'index' => ListStorefrontCollectionSettings::route('/'),
-            'create' => CreateStorefrontCollectionSetting::route('/create'),
-            'edit' => EditStorefrontCollectionSetting::route('/{record}/edit'),
-        ];
-    }
-
     public static function getEloquentQuery(): Builder
     {
         return parent::getEloquentQuery()->with('collection');
@@ -158,6 +149,10 @@ class StorefrontCollectionSettingResource extends Resource
 
     public static function getPages(): array
     {
-        return static::getDefaultPages();
+        return [
+            'index' => ListStorefrontCollectionSettings::route('/'),
+            'create' => CreateStorefrontCollectionSetting::route('/create'),
+            'edit' => EditStorefrontCollectionSetting::route('/{record}/edit'),
+        ];
     }
 }

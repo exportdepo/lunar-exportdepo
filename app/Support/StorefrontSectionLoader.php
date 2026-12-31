@@ -31,10 +31,8 @@ class StorefrontSectionLoader
      *     products: list<array>,
      * }>
      */
-    public static function forHome(?string $locale = null): array
+    public static function forHome(): array
     {
-        $locale = $locale ?? app()->getLocale();
-
         return StorefrontSection::query()
             ->forHome()
             ->active()
@@ -48,7 +46,7 @@ class StorefrontSectionLoader
                 'items.linkedCollection.urls',
             ])
             ->get()
-            ->map(fn (StorefrontSection $section): array => static::serialize($section, $locale))
+            ->map(fn (StorefrontSection $section): array => static::serialize($section))
             ->values()
             ->all();
     }
@@ -68,10 +66,8 @@ class StorefrontSectionLoader
      *     products: list<array>,
      * }>
      */
-    public static function forCollection(int $collectionId, ?string $locale = null): array
+    public static function forCollection(int $collectionId): array
     {
-        $locale = $locale ?? app()->getLocale();
-
         return StorefrontSection::query()
             ->forCollection($collectionId)
             ->active()
@@ -85,25 +81,25 @@ class StorefrontSectionLoader
                 'items.linkedCollection.urls',
             ])
             ->get()
-            ->map(fn (StorefrontSection $section): array => static::serialize($section, $locale))
+            ->map(fn (StorefrontSection $section): array => static::serialize($section))
             ->values()
             ->all();
     }
 
-    protected static function serialize(StorefrontSection $section, string $locale): array
+    protected static function serialize(StorefrontSection $section): array
     {
-        $data = $section->toStorefrontArray($locale);
+        $data = $section->toStorefrontArray();
 
         $items = $section->items
             ->filter(fn ($item) => $item->is_active)
             ->sortBy('sort_order')
-            ->map(fn ($item): array => $item->toStorefrontArray($locale))
+            ->map(fn ($item): array => $item->toStorefrontArray())
             ->values()
             ->all();
 
         $products = [];
         if ($data['type'] === StorefrontSectionType::ProductCarousel->value) {
-            $products = static::resolveCarouselProducts($section, $locale);
+            $products = static::resolveCarouselProducts($section);
         }
 
         return [
@@ -125,7 +121,7 @@ class StorefrontSectionLoader
      *
      * @return list<array>
      */
-    protected static function resolveCarouselProducts(StorefrontSection $section, string $locale): array
+    protected static function resolveCarouselProducts(StorefrontSection $section): array
     {
         $config = $section->config ?? [];
         $source = $config['source'] ?? 'manual';
@@ -140,7 +136,7 @@ class StorefrontSectionLoader
             default => static::featuredProducts($limit),
         };
 
-        return static::enrichProducts($products, $locale, $source === 'flash' ? $section->ends_at : null);
+        return static::enrichProducts($products, $source === 'flash' ? $section->ends_at : null);
     }
 
     protected static function manualProducts(StorefrontSection $section): array
@@ -205,7 +201,7 @@ class StorefrontSectionLoader
      * @param  list<Product>  $products
      * @return list<array>
      */
-    protected static function enrichProducts(array $products, string $locale, ?Carbon $flashEndsAt = null): array
+    protected static function enrichProducts(array $products, ?Carbon $flashEndsAt = null): array
     {
         if ($products === []) {
             return [];
@@ -214,9 +210,10 @@ class StorefrontSectionLoader
         $ratings = StorefrontRatings::forProducts(array_column($products, 'id'));
         $stripResolver = new ProductCardStripResolver;
 
-        return array_map(function (Product $product) use ($ratings, $locale, $flashEndsAt, $stripResolver): array {
+        return array_map(function (Product $product) use ($ratings, $flashEndsAt, $stripResolver): array {
             $variant = $product->variants->first();
             $price = $variant ? StorefrontPricing::forVariantInclTax($variant) : null;
+            $comparePrice = $variant ? StorefrontPricing::comparePriceForVariantInclTax($variant) : null;
             $image = $product->media->first();
             $url = $product->urls->first();
 
@@ -228,13 +225,14 @@ class StorefrontSectionLoader
                 'image_url' => $image?->getUrl(),
                 'stock' => $variant?->stock,
                 'price' => $price,
+                'compare_price' => $comparePrice,
                 'tags' => $product->tags->pluck('value')->all(),
                 'flash_ends_at' => $flashEndsAt,
             ];
 
             $productData['rating'] = $ratings[$product->id]['rating'] ?? null;
             $productData['reviews_count'] = $ratings[$product->id]['reviews_count'] ?? 0;
-            $productData['strip'] = $stripResolver->resolve($productData, $locale);
+            $productData['strip'] = $stripResolver->resolve($productData);
 
             return $productData;
         }, $products);

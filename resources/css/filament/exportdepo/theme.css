@@ -128,18 +128,67 @@
 
 .fi-global-search-results-ctn {
     border-radius: 1.25rem !important;
-    background: linear-gradient(145deg, rgb(255 255 255 / 0.72), rgb(255 255 255 / 0.38)) !important;
-    backdrop-filter: blur(20px) saturate(180%);
-    -webkit-backdrop-filter: blur(20px) saturate(180%);
-    border: 1px solid rgb(255 255 255 / 0.65) !important;
-    box-shadow: 0 14px 34px -12px rgb(15 23 42 / 0.18), inset 0 1px 0 0 rgb(255 255 255 / 0.75);
-    z-index: 50;
+    overflow: visible;
+    max-height: 70vh;
+    overflow-y: auto;
 }
 
 .dark .fi-global-search-results-ctn {
-    background: linear-gradient(145deg, rgb(30 41 59 / 0.72), rgb(15 23 42 / 0.48)) !important;
-    border: 1px solid rgb(255 255 255 / 0.14) !important;
-    box-shadow: 0 18px 40px -12px rgb(0 0 0 / 0.6), inset 0 1px 0 0 rgb(255 255 255 / 0.14);
+    overflow: visible;
+    max-height: 70vh;
+    overflow-y: auto;
+}
+
+/* Global Search — Result Group Headers & Items */
+.fi-global-search-result-group-header {
+    padding: 0.5rem 1rem !important;
+    font-size: 0.75rem !important;
+    font-weight: 600 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.05em !important;
+    color: rgba(15, 23, 42, 0.6) !important;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.08) !important;
+}
+
+.dark .fi-global-search-result-group-header {
+    color: rgba(255, 255, 255, 0.5) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+.fi-global-search-result {
+    padding: 0.625rem 1rem !important;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.06) !important;
+    transition: background-color 120ms ease !important;
+}
+
+.fi-global-search-result:last-child {
+    border-bottom: none !important;
+}
+
+.fi-global-search-result:hover {
+    background: rgba(15, 23, 42, 0.04) !important;
+}
+
+.dark .fi-global-search-result:hover {
+    background: rgba(255, 255, 255, 0.05) !important;
+}
+
+.fi-global-search-result-title {
+    color: rgba(15, 23, 42, 0.92) !important;
+    font-weight: 500 !important;
+}
+
+.dark .fi-global-search-result-title {
+    color: rgba(255, 255, 255, 0.95) !important;
+}
+
+.fi-global-search-result-details {
+    color: rgba(15, 23, 42, 0.55) !important;
+    font-size: 0.8125rem !important;
+}
+
+.dark .fi-global-search-result-details {
+    color: rgba(255, 255, 255, 0.55) !important;
 }
 
 /* Yuvarlatılmış buzlu cam Bento kartları, istatistikler ve tablolar */

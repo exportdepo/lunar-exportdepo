@@ -166,67 +166,80 @@ class HeroSlidePanelTest extends TestCase
             'image_path' => null,
         ]);
 
-        $dataTr = $slideFallback->toStorefrontArray('tr');
-        $this->assertEquals('Test Ürünü', $dataTr['title']);
-        $this->assertEquals('Test ürün açıklaması.', $dataTr['subtitle']);
-        $this->assertEquals('Ürünü İncele', $dataTr['cta_label']);
-        $this->assertEquals(url('/urun/test-urun-tr'), $dataTr['cta_url']);
+        $data = $slideFallback->toStorefrontArray();
+        $this->assertEquals('Test Ürünü', $data['title']);
+        $this->assertEquals('Test ürün açıklaması.', $data['subtitle']);
+        $this->assertEquals('Ürünü İncele', $data['cta_label']);
+        $this->assertEquals(url('/urun/test-urun-tr'), $data['cta_url']);
         // image_url null çünkü test ürününün medyası yok (medya eklemek için Spatie MediaLibrary gerektirir)
-        $this->assertNotNull($dataTr['price']);
-        $this->assertEquals(15, $dataTr['stock']);
+        $this->assertNotNull($data['price']);
+        $this->assertEquals(15, $data['stock']);
 
-        $dataEn = $slideFallback->toStorefrontArray('en');
-        $this->assertEquals('Test Ürünü', $dataEn['title']); // EN override yok, TR düşer
-        $this->assertEquals('Test ürün açıklaması.', $dataEn['subtitle']);
-        $this->assertEquals('View Product', $dataEn['cta_label']);
-        $this->assertEquals(url('/urun/test-product-en'), $dataEn['cta_url']);
-
-        // 2. Slayt: TR/EN override ile (öncelik testi)
+        // 2. Slayt: Türkçe override ile (öncelik testi)
         $slideOverride = HeroSlide::factory()->create([
             'product_id' => $product->id,
             'is_active' => true,
             'badge_tr' => 'Özel Rozet TR',
-            'badge_en' => 'Custom Badge EN',
             'title_tr' => 'Özel Başlık TR',
-            'title_en' => 'Custom Title EN',
             'subtitle_tr' => 'Özel Alt Başlık TR',
-            'subtitle_en' => 'Custom Subtitle EN',
             'cta_label_tr' => 'Özel Buton TR',
-            'cta_label_en' => 'Custom Button EN',
             'cta_url' => '/ozel-sayfa',
             'image_path' => 'hero-slides/custom.jpg',
         ]);
 
-        $dataTr = $slideOverride->toStorefrontArray('tr');
-        $this->assertEquals('Özel Rozet TR', $dataTr['badge']);
-        $this->assertEquals('Özel Başlık TR', $dataTr['title']);
-        $this->assertEquals('Özel Alt Başlık TR', $dataTr['subtitle']);
-        $this->assertEquals('Özel Buton TR', $dataTr['cta_label']);
-        $this->assertEquals(url('/ozel-sayfa'), $dataTr['cta_url']);
-        $this->assertStringContainsString('hero-slides/custom.jpg', $dataTr['image_url']);
-
-        $dataEn = $slideOverride->toStorefrontArray('en');
-        $this->assertEquals('Custom Badge EN', $dataEn['badge']);
-        $this->assertEquals('Custom Title EN', $dataEn['title']);
-        $this->assertEquals('Custom Subtitle EN', $dataEn['subtitle']);
-        $this->assertEquals('Custom Button EN', $dataEn['cta_label']);
-        $this->assertEquals(url('/ozel-sayfa'), $dataEn['cta_url']);
+        $data = $slideOverride->toStorefrontArray();
+        $this->assertEquals('Özel Rozet TR', $data['badge']);
+        $this->assertEquals('Özel Başlık TR', $data['title']);
+        $this->assertEquals('Özel Alt Başlık TR', $data['subtitle']);
+        $this->assertEquals('Özel Buton TR', $data['cta_label']);
+        $this->assertEquals(url('/ozel-sayfa'), $data['cta_url']);
+        $this->assertStringContainsString('hero-slides/custom.jpg', $data['image_url']);
 
         // 3. Güvenli olmayan URL reddedilir (javascript: şeması) -> /urunler'ye düşer
         $slideUnsafe = HeroSlide::factory()->create([
             'product_id' => $product->id,
             'cta_url' => 'javascript:alert(1)',
         ]);
-        $this->assertEquals(url('/urunler'), $slideUnsafe->toStorefrontArray('tr')['cta_url']);
+        $this->assertEquals(url('/urunler'), $slideUnsafe->toStorefrontArray()['cta_url']);
 
         // 4. Bağlantısız slayt (ürün yok) - varsayılan URL
         $slideNoProduct = HeroSlide::factory()->create([
             'product_id' => null,
             'cta_url' => null,
         ]);
-        $this->assertEquals(url('/urunler'), $slideNoProduct->toStorefrontArray('tr')['cta_url']);
-        $this->assertEquals('Keşfet', $slideNoProduct->toStorefrontArray('tr')['cta_label']);
-        $this->assertEquals('Explore', $slideNoProduct->toStorefrontArray('en')['cta_label']);
+        $this->assertEquals(url('/urunler'), $slideNoProduct->toStorefrontArray()['cta_url']);
+        $this->assertEquals('Keşfet', $slideNoProduct->toStorefrontArray()['cta_label']);
+    }
+
+    public function test_list_hero_slides_page_displays_records_and_columns(): void
+    {
+        $staff = Staff::factory()->create(['admin' => true]);
+
+        // Test slaytları oluştur
+        $slide1 = HeroSlide::factory()->create([
+            'title_tr' => 'İlk Slayt',
+            'badge_tr' => 'Yeni',
+            'is_active' => true,
+            'sort_order' => 1,
+        ]);
+
+        $slide2 = HeroSlide::factory()->create([
+            'title_tr' => 'İkinci Slayt',
+            'badge_tr' => 'Popüler',
+            'is_active' => false,
+            'sort_order' => 2,
+        ]);
+
+        // Liste sayfasını iste - tablo sütunları ve veriler render edilmeli
+        $this->actingAs($staff, 'staff')
+            ->get('/exportdepo/hero-slides')
+            ->assertOk()
+            ->assertSee('İlk Slayt')
+            ->assertSee('İkinci Slayt')
+            ->assertSee('Yeni')
+            ->assertSee('Popüler')
+            ->assertSee('Aktif')
+            ->assertSee('Pasif');
     }
 
     public function test_admin_can_open_hero_slides_pages_in_panel(): void

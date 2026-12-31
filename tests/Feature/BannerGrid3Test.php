@@ -122,12 +122,14 @@ class BannerGrid3Test extends TestCase
     }
 
     /**
-     * Bölüm başlığı <h2> ile render edilmeli (kart içi <h3> ile doğru hiyerarşi).
+     * Bölüm başlığı <h2> ile render edilmeli (anasayfa "Öne Çıkan Ürünler" başlığıyla uyumlu).
+     * Alt başlık (subtitle) desteği de olmalı.
      */
     public function test_banner_grid_3_section_title_renders_as_h2(): void
     {
         $section = [
             'title' => 'Kampanya Bannerları',
+            'subtitle' => 'Özel fırsatlar ve kampanyalar',
             'items' => [
                 [
                     'title' => 'Banner 1',
@@ -140,8 +142,10 @@ class BannerGrid3Test extends TestCase
         $html = view('components.storefront.banner-grid-3', ['section' => $section])->render();
         $html = html_entity_decode($html, ENT_QUOTES | ENT_HTML5, 'UTF-8');
 
-        // <h2> etiketi
-        $this->assertStringContainsString('<h2 class="mb-3 text-sm font-semibold text-slate-900 dark:text-white">Kampanya Bannerları</h2>', $html);
+        // Yeni <h2> stili: mb-1 text-xl font-bold text-optical-base text-slate-900 sm:text-2xl dark:text-white
+        $this->assertStringContainsString('<h2 class="mb-1 text-xl font-bold text-optical-base text-slate-900 sm:text-2xl dark:text-white">Kampanya Bannerları</h2>', $html);
+        // Subtitle render edilmeli
+        $this->assertStringContainsString('<p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Özel fırsatlar ve kampanyalar</p>', $html);
         // <h3> ETİKETİ YOK (eski yapı)
         $this->assertStringNotContainsString('<h3 class="mb-3 text-sm font-semibold text-slate-900 dark:text-white">Kampanya Bannerları</h3>', $html);
     }
@@ -182,6 +186,7 @@ class BannerGrid3Test extends TestCase
 
     /**
      * Rozet (badge) elementine w-fit sınıfı eklenmeli (flex-col içinde tam genişliğe esnemesini önler).
+     * Yeni stil: px-2.5 py-0.5 text-[11px]
      */
     public function test_banner_grid_3_badge_has_w_fit(): void
     {
@@ -200,12 +205,13 @@ class BannerGrid3Test extends TestCase
         $html = view('components.storefront.banner-grid-3', ['section' => $section])->render();
         $html = html_entity_decode($html, ENT_QUOTES | ENT_HTML5, 'UTF-8');
 
-        // Badge span'inde w-fit sınıfı olmalı
-        $this->assertStringContainsString('class="inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-white/10 px-2 py-0.5 text-[10px] font-semibold text-white backdrop-blur-sm w-fit"', $html);
+        // Badge span'inde w-fit sınıfı olmalı, yeni padding ve font boyutu
+        $this->assertStringContainsString('class="inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-white/10 px-2.5 py-0.5 text-[11px] font-semibold text-white backdrop-blur-sm w-fit"', $html);
     }
 
     /**
      * Mevcut .liquid-glass-card, wire:navigate ve lazy loading yapısı korunmalı.
+     * Yeni kart yüksekliği: block w-full h-[145px] sm:h-[160px] lg:h-[175px]
      */
     public function test_banner_grid_3_preserves_existing_structure(): void
     {
@@ -238,11 +244,17 @@ class BannerGrid3Test extends TestCase
         // decoding="async"
         $this->assertStringContainsString('decoding="async"', $html);
 
-        // Yeni oran: 1 öğe için aspect-[3/1] min-h-[140px] lg:max-h-[210px]
-        $this->assertStringContainsString('aspect-[3/1] min-h-[140px] lg:max-h-[210px]', $html);
+        // Yeni sabit yükseklik sınıfları (aspect-ratio yerine)
+        $this->assertStringContainsString('block w-full h-[145px] sm:h-[160px] lg:h-[175px]', $html);
 
-        // Koyu okunabilirlik gradyanı
-        $this->assertStringContainsString('bg-gradient-to-t from-slate-950/80 via-slate-950/30 to-transparent', $html);
+        // Yeni soldan sağa gradyan
+        $this->assertStringContainsString('bg-gradient-to-r from-slate-950/85 via-slate-950/50 to-transparent', $html);
+
+        // Kart başlığı stili: text-base font-bold text-white leading-snug line-clamp-1
+        $this->assertStringContainsString('<h3 class="text-base font-bold text-white leading-snug line-clamp-1">Banner 1</h3>', $html);
+
+        // CTA rengi: text-cyan-200
+        $this->assertStringContainsString('class="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-cyan-200">', $html);
     }
 
     /**
@@ -306,8 +318,8 @@ class BannerGrid3Test extends TestCase
 
         // <section> etiketi olmalı (max-w-7xl kapsayıcı)
         $this->assertStringContainsString('class="mx-auto w-full max-w-7xl px-4 pt-6 sm:px-6 sm:pt-8 lg:px-8"', $html);
-        // <h2> başlığı olmalı
-        $this->assertStringContainsString('<h2 class="mb-3 text-sm font-semibold text-slate-900 dark:text-white">Test</h2>', $html);
+        // Yeni <h2> başlığı stili
+        $this->assertStringContainsString('<h2 class="mb-1 text-xl font-bold text-optical-base text-slate-900 sm:text-2xl dark:text-white">Test</h2>', $html);
         // Grid ve role="list" olmamalı
         $this->assertStringNotContainsString('role="list"', $html);
     }
@@ -333,7 +345,7 @@ class BannerGrid3Test extends TestCase
     }
 
     /**
-     * 1 öğe için kart oranı aspect-[3/1] min-h-[140px] lg:max-h-[210px] olmalı.
+     * 1 öğe için kart yüksekliği block w-full h-[145px] sm:h-[160px] lg:h-[175px] olmalı.
      */
     public function test_banner_grid_3_single_item_card_aspect_ratio(): void
     {
@@ -351,11 +363,11 @@ class BannerGrid3Test extends TestCase
         $html = view('components.storefront.banner-grid-3', ['section' => $section])->render();
         $html = html_entity_decode($html, ENT_QUOTES | ENT_HTML5, 'UTF-8');
 
-        $this->assertStringContainsString('aspect-[3/1] min-h-[140px] lg:max-h-[210px]', $html);
+        $this->assertStringContainsString('block w-full h-[145px] sm:h-[160px] lg:h-[175px]', $html);
     }
 
     /**
-     * 2 öğe için kart oranı aspect-[2.6/1] min-h-[135px] sm:min-h-[155px] lg:max-h-[200px] olmalı.
+     * 2 öğe için kart yüksekliği block w-full h-[145px] sm:h-[160px] lg:h-[175px] olmalı.
      */
     public function test_banner_grid_3_two_items_card_aspect_ratio(): void
     {
@@ -378,11 +390,11 @@ class BannerGrid3Test extends TestCase
         $html = view('components.storefront.banner-grid-3', ['section' => $section])->render();
         $html = html_entity_decode($html, ENT_QUOTES | ENT_HTML5, 'UTF-8');
 
-        $this->assertStringContainsString('aspect-[2.6/1] min-h-[135px] sm:min-h-[155px] lg:max-h-[200px]', $html);
+        $this->assertStringContainsString('block w-full h-[145px] sm:h-[160px] lg:h-[175px]', $html);
     }
 
     /**
-     * 3+ öğe için kart oranı aspect-[2.2/1] min-h-[135px] sm:min-h-[155px] lg:max-h-[195px] olmalı.
+     * 3+ öğe için kart yüksekliği block w-full h-[145px] sm:h-[160px] lg:h-[175px] olmalı.
      */
     public function test_banner_grid_3_three_items_card_aspect_ratio(): void
     {
@@ -410,13 +422,14 @@ class BannerGrid3Test extends TestCase
         $html = view('components.storefront.banner-grid-3', ['section' => $section])->render();
         $html = html_entity_decode($html, ENT_QUOTES | ENT_HTML5, 'UTF-8');
 
-        $this->assertStringContainsString('aspect-[2.2/1] min-h-[135px] sm:min-h-[155px] lg:max-h-[195px]', $html);
+        $this->assertStringContainsString('block w-full h-[145px] sm:h-[160px] lg:h-[175px]', $html);
     }
 
     /**
-     * Kart içi alt içerik boşluğu mobilde kompakt: inset-x-3.5 bottom-3.5 sm:inset-x-4 sm:bottom-4
+     * Kart içi overlay full-height flex katmanı: relative z-10 flex h-full flex-col p-3.5 sm:p-4
+     * Rozet sol üstte, içerik grubu my-auto flex max-w-[78%] flex-col gap-1 pt-1
      */
-    public function test_banner_grid_3_inner_content_compact_spacing(): void
+    public function test_banner_grid_3_inner_content_flex_layout(): void
     {
         $section = [
             'title' => 'Test',
@@ -432,7 +445,33 @@ class BannerGrid3Test extends TestCase
         $html = view('components.storefront.banner-grid-3', ['section' => $section])->render();
         $html = html_entity_decode($html, ENT_QUOTES | ENT_HTML5, 'UTF-8');
 
-        // Mobilde inset-x-3.5 bottom-3.5, tablet+ sm:inset-x-4 sm:bottom-4
-        $this->assertStringContainsString('class="absolute inset-x-3.5 bottom-3.5 sm:inset-x-4 sm:bottom-4 z-10 flex flex-col gap-1"', $html);
+        // Yeni full-height flex overlay: relative z-10 flex h-full flex-col p-3.5 sm:p-4
+        $this->assertStringContainsString('class="relative z-10 flex h-full flex-col p-3.5 sm:p-4"', $html);
+
+        // İçerik grubu: my-auto flex max-w-[78%] flex-col gap-1 pt-1
+        $this->assertStringContainsString('class="my-auto flex max-w-[78%] flex-col gap-1 pt-1"', $html);
+    }
+
+    /**
+     * Bölüm subtitle (alt başlık) render edilmeli.
+     */
+    public function test_banner_grid_3_section_subtitle_renders(): void
+    {
+        $section = [
+            'title' => 'Kampanyalar',
+            'subtitle' => 'Seçili ürünlerde indirim fırsatları',
+            'items' => [
+                [
+                    'title' => 'Banner 1',
+                    'image_url' => '/images/banner1.jpg',
+                    'cta_url' => '/banner/1',
+                ],
+            ],
+        ];
+
+        $html = view('components.storefront.banner-grid-3', ['section' => $section])->render();
+        $html = html_entity_decode($html, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
+        $this->assertStringContainsString('<p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Seçili ürünlerde indirim fırsatları</p>', $html);
     }
 }

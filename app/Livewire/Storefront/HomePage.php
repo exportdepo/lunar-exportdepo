@@ -42,6 +42,11 @@ class HomePage extends Component
 
     public function mount()
     {
+        // #[Url] attribute should handle this, but ensure fallback for SSR initial render
+        if ($this->q === '' && request()->has('q')) {
+            $this->q = (string) request()->query('q');
+        }
+
         // Yalnızca arama terimi boşken hero slaytlarını ve vitrin bölümlerini yükle (gereksiz sorguyu önle)
         if (trim($this->q) === '') {
             $this->heroSlides = HeroSlide::query()
@@ -69,6 +74,7 @@ class HomePage extends Component
         $this->products = $products->map(function (Product $product): array {
             $variant = $product->variants->first();
             $price = $variant ? StorefrontPricing::forVariantInclTax($variant) : null;
+            $comparePrice = $variant ? StorefrontPricing::comparePriceForVariantInclTax($variant) : null;
             $image = $product->media->first();
             $url = $product->urls->first();
 
@@ -80,6 +86,7 @@ class HomePage extends Component
                 'image_url' => $image?->getUrl(),
                 'stock' => $variant?->stock,
                 'price' => $price,
+                'compare_price' => $comparePrice,
                 'tags' => $product->tags->pluck('value')->all(),
             ];
         })->all();

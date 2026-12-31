@@ -22,19 +22,11 @@ enum StorefrontSectionType: string
 
     public function label(): string
     {
-        return match (app()->getLocale()) {
-            'en' => match ($this) {
-                self::CircledSlider => 'Circled Slider',
-                self::BannerGrid3 => '3-Banner Grid',
-                self::ProductCarousel => 'Product Carousel',
-                self::PopularCategories => 'Popular Categories',
-            },
-            default => match ($this) {
-                self::CircledSlider => 'Yuvarlak Slider',
-                self::BannerGrid3 => "3'lü Kampanya Banner",
-                self::ProductCarousel => 'Yatay Ürün Karuseli',
-                self::PopularCategories => 'Popüler Kategoriler',
-            },
+        return match ($this) {
+            self::CircledSlider => 'Yuvarlak Slider',
+            self::BannerGrid3 => "3'lü Kampanya Banner",
+            self::ProductCarousel => 'Yatay Ürün Karuseli',
+            self::PopularCategories => 'Popüler Kategoriler',
         };
     }
 }

@@ -139,4 +139,41 @@ return [
         'related_products' => 'Benzer Ürünler',
         'brand' => 'Marka',
     ],
+    'home_faq' => [
+        'title' => 'Sıkça Sorulan Sorular',
+        'summary' => 'ExportDepo — Bilgisayar ve Dijital Hizmetler Tek Çatı Altında. Bilgisayar satış, bakım-onarım, web tasarım, yazılım & uygulama geliştirme, SEO ve reklam hizmetleri. Merkez: 670 Sk. 2b, 34200 Bağcılar/İstanbul. Pazartesi–Cumartesi 08:30–19:00. Güvenli ödeme, hızlı teslimat, 7/24 destek.',
+        'default_title' => 'Ürünler',
+        'default_description' => 'ExportDepo\'da binlerce bilgisayar, bileşen ve dijital hizmet ürünü sizleri bekliyor. Doğru ürünü seçmek için rehberimizi inceleyin, güvenle sipariş verin, hızlıca teslim alın.',
+        'seo' => [
+            'genel' => [
+                'title' => '{title} Ürünleri',
+                'content_products' => '{description} Kategorimizde toplam {count} ürün mevcut. Öne çıkan modeller: {sample_products}. Her ürün orijinal garanti, hızlı kargo ve uzman destek güvencesiyle sunulur. İster oyun bilgisayarı, ister ofis laptopu veya sunucu donanımı arayın; performans, fiyat ve güvenilirlik dengesini kurmuş modellerimizle ihtiyacınıza en uygun çözümü bulun.',
+                'content_collections' => '{description} Bu koleksiyonda {count} ürün mevcut. Kategori içeriği: {sample_products}. Tüm ürünler orijinal garanti, hızlı kargo ve uzman destek güvencesiyle sunulur.',
+            ],
+            'secim' => [
+                'title' => '{title} Seçerken Nelere Dikkat Edilmeli?',
+                'content' => '{title} alırken işlemci nesli, RAM kapasitesi, depolama türü (NVMe SSD vs SATA), ekran kartı ve taşınabilirlik önceliğinizi netleştirin. ExportDepo\'daki filtrelerle marka, fiyat aralığı ve kullanım senaryosuna (oyun, ofis, render, sunucu) göre seçenekleri daraltabilirsiniz. Ürün sayfalarındaki "Teknik Özellikler" sekmesinden benchmark skorlarını, bağlantı noktalarını ve güç tüketimini karşılaştırın. Kullanıcı değerlendirmelerini ve stok rozetlerini (Stokta / Son X Ürün) kontrol edin. Şüpheleriniz için canlı destek: 0552 528 61 53 (Pzt–Cmt 08:30–19:00).',
+            ],
+            'fiyatlar' => [
+                'title' => '{title} Fiyatları',
+                'content_with_prices' => '{title} kategorisindeki {count} ürün için güncel fiyat aralığı: {min_price} – {max_price} (KDV dahil). Tüm fiyatlar anlık kur ve kampanya durumuna göre güncellenir. Filtre çubuğundaki "Fiyat: düşükten yükseğe" sıralamasıyla en uygun seçeneği hızla bulun. İndirimli ürünler "Kampanyalı" hızlı filtresiyle tek tıkta listelenir.',
+                'content_no_prices' => '{title} kategorisindeki {count} ürün için fiyatlar ürün sayfalarında listelenir. Fiyat aralığı ürün özelliklerine, markaya ve kampanya durumuna göre değişir. "Fiyat: düşükten yükseğe" sıralama seçeneğiyle bütçenize en uygun modeli bulun.',
+            ],
+        ],
+        'questions_templates' => [
+            'products_in_category' => '{title} kategorisinde hangi ürünler bulunuyor?',
+            'price_range' => '{title} fiyatları ne kadar?',
+            'filter_compare' => 'Ürünleri nasıl filtreleyip karşılaştırabilirim?',
+            'stock_discount' => 'Stok durumu ve indirimli ürünleri nasıl takip edebilirim?',
+            'payment_delivery' => 'Ödeme ve sipariş teslimat seçenekleri nelerdir?',
+        ],
+        'answers_templates' => [
+            'products_in_category' => '{title} kategorisinde toplam {count} ürün mevcut. Öne çıkan modeller: {sample_products}. Tüm ürünler orijinal garanti ve hızlı kargo güvencesiyle sunulur. Sol taraftaki filtrelerle (marka, fiyat, özellikler) aramanızı daraltabilirsiniz.',
+            'price_range_with_prices' => '{title} fiyatları {min_price} ile {max_price} (KDV dahil) aralığında değişmektedir. Güncel fiyatlar ürün sayfalarında, anlık kur ve kampanya durumuna göre listelenir. "Kampanyalı" hızlı filtresiyle indirimli ürünleri tek tıkta görebilirsiniz.',
+            'price_range_no_prices' => '{title} fiyatları ürün özelliklerine, markaya ve kampanya durumuna göre farklılık gösterir. Güncel fiyatları ilgili ürün sayfasında görebilirsiniz. Fiyat aralığı için "Fiyat: düşükten yükseğe" sıralama seçeneğini kullanabilirsiniz.',
+            'filter_compare' => 'Sayfa üstündeki arama kutusu, marka/kategori/özellik filtreleri ve "Fiyat: düşükten yükseğe / yüksekten düşeğe" sıralama seçenekleriyle ürünleri hızla filtreleyip karşılaştırabilirsiniz. Her ürün kartında "Teknik Özellikler" ve kullanıcı puanı da görüntülenir.',
+            'stock_discount' => 'Her ürün kartında "Stokta", "Son X Ürün" veya "Tükendi" rozetleri anlık stok durumunu gösterir. İndirimli ürünler fiyatın yanındaki "%X İndirim" etiketiyle ve "Kampanyalı" hızlı filtresiyle tek tıkta listelenir. İstek listenize (kalp ikonu) ekleyerek favori ürünlerinizi takip edebilirsiniz.',
+            'payment_delivery' => 'Tüm siparişlerde %100 güvenli ödeme: Visa, Mastercard, Troy, BKM Express ve havale/EFT. 3D Secure korumalı altyapıda kart bilgileriniz saklanmaz. İstanbul içi gün içinde, Türkiye geneli 1-2 iş gününde teslimat. Destek: 0552 528 61 53 (WhatsApp, Pzt–Cmt 08:30–19:00).',
+        ],
+    ],
 ];

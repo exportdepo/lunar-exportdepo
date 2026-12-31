@@ -91,10 +91,8 @@ class StorefrontSectionItem extends Model
      *     sort_order: int,
      * }
      */
-    public function toStorefrontArray(?string $locale = null): array
+    public function toStorefrontArray(): array
     {
-        $locale = $locale ?? app()->getLocale();
-
         $ctaUrl = $this->cta_url;
         if ($ctaUrl && ! $this->isSafeUrl($ctaUrl)) {
             $ctaUrl = null;
@@ -103,7 +101,7 @@ class StorefrontSectionItem extends Model
             $ctaUrl = url($ctaUrl);
         }
 
-        $title = $this->getLocalized('label_tr', 'label_en', $locale);
+        $title = $this->getLocalized('label_tr', 'label_en');
         if (! $title) {
             if ($this->linkedCollection) {
                 $title = (string) $this->linkedCollection->translateAttribute('name');
@@ -114,15 +112,21 @@ class StorefrontSectionItem extends Model
 
         $imageUrl = null;
         if ($this->image_path) {
-            $imageUrl = Storage::disk('public')->url($this->image_path);
+            // /images/... ile başlayan yollar public/ altında doğrudan erişilebilir (asset)
+            // storage/... yolları Storage disk'i üzerinden çözülür
+            if (str_starts_with($this->image_path, '/images/') || str_starts_with($this->image_path, 'images/')) {
+                $imageUrl = asset(ltrim($this->image_path, '/'));
+            } else {
+                $imageUrl = Storage::disk('public')->url($this->image_path);
+            }
         }
 
         return [
             'id' => $this->id,
             'title' => $title,
-            'subtitle' => $this->getLocalized('subtitle_tr', 'subtitle_en', $locale),
-            'badge' => $this->getLocalized('badge_tr', 'badge_en', $locale),
-            'cta_label' => $this->getLocalized('cta_label_tr', 'cta_label_en', $locale),
+            'subtitle' => $this->getLocalized('subtitle_tr', 'subtitle_en'),
+            'badge' => $this->getLocalized('badge_tr', 'badge_en'),
+            'cta_label' => $this->getLocalized('cta_label_tr', 'cta_label_en'),
             'cta_url' => $ctaUrl,
             'image_path' => $this->image_path,
             'image_url' => $imageUrl,
@@ -132,14 +136,9 @@ class StorefrontSectionItem extends Model
         ];
     }
 
-    protected function getLocalized(string $fieldTr, string $fieldEn, ?string $locale = null): ?string
+    protected function getLocalized(string $fieldTr, string $fieldEn): ?string
     {
-        $locale = $locale ?? app()->getLocale();
-
-        $value = match ($locale) {
-            'en' => $this->{$fieldEn} ?? $this->{$fieldTr},
-            default => $this->{$fieldTr} ?? $this->{$fieldEn},
-        };
+        $value = $this->{$fieldTr} ?? $this->{$fieldEn};
 
         return $value !== '' ? $value : null;
     }
