@@ -30,7 +30,7 @@ class StorefrontCollectionSettingResource extends BaseResource
 {
     protected static ?string $model = StorefrontCollectionSetting::class;
 
-    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-sliders';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-adjustments-horizontal';
 
     protected static ?int $navigationSort = 60;
 
