@@ -21,17 +21,17 @@
     $itemCount = count($items);
     $hasItems = ! empty($items);
     $gridClass = match (true) {
-        $itemCount === 1 => 'grid grid-cols-1 gap-4',
-        $itemCount === 2 => 'grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-2',
-        default => 'grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3',
+        $itemCount === 1 => 'grid grid-cols-1 gap-2.5 sm:gap-4',
+        $itemCount === 2 => 'grid grid-cols-1 gap-2.5 sm:gap-4 sm:grid-cols-2 lg:grid-cols-2',
+        default => 'grid grid-cols-1 gap-2.5 sm:gap-4 sm:grid-cols-2 lg:grid-cols-3',
     };
     // Sabit, dengeli yükseklik: 3 kart lg:grid-cols-3 ile %100 hizalanır
     $cardHeightClass = 'block w-full h-[145px] sm:h-[160px] lg:h-[175px]';
 @endphp
 
 @if (filled($title))
-    <section class="mx-auto w-full max-w-7xl px-4 pt-6 sm:px-6 sm:pt-8 lg:px-8">
-        <div class="mb-5">
+    <section class="mx-auto w-full max-w-7xl px-4 pt-4 sm:px-6 sm:pt-8 lg:px-8">
+        <div class="mb-3 sm:mb-5">
             <h2 class="mb-1 text-xl font-bold text-optical-base text-slate-900 sm:text-2xl dark:text-white">{{ $title }}</h2>
             @if (filled($subtitle))
                 <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">{{ $subtitle }}</p>
@@ -106,7 +106,7 @@
     </section>
 @else
     @if ($hasItems)
-        <section class="mx-auto w-full max-w-7xl px-4 pt-6 sm:px-6 sm:pt-8 lg:px-8">
+        <section class="mx-auto w-full max-w-7xl px-4 pt-4 sm:px-6 sm:pt-8 lg:px-8">
             <div class="{{ $gridClass }}" role="list" aria-label="{{ __('storefront.nav.aria_scroll') }}">
                 @foreach ($items as $item)
                     @php

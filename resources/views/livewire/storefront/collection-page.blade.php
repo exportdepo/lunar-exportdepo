@@ -43,7 +43,7 @@
 
     <section class="stagger-in mx-auto max-w-7xl px-4 pt-2 sm:pt-3 lg:py-12 sm:px-6 lg:px-8">
 
-        <div class="grid gap-8 lg:grid-cols-[15rem_minmax(0,1fr)]">
+        <div class="grid gap-4 lg:gap-8 lg:grid-cols-[15rem_minmax(0,1fr)]">
             {{-- Sol: filtre sütunu (sadece masaüstü, PLP modunda) --}}
             @if (! ($displayMode === 'hub' && ! empty($hubSections)))
             <aside id="plp-filters" class="hidden lg:block lg:sticky lg:top-32 lg:self-start">

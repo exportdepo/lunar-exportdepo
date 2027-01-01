@@ -20,10 +20,10 @@
 @endphp
 
 @if (filled($title))
-    <h3 class="mb-3 text-sm font-semibold text-slate-900 dark:text-white">{{ $title }}</h3>
+    <h3 class="mb-2 sm:mb-3 text-sm font-semibold text-slate-900 dark:text-white">{{ $title }}</h3>
 @endif
 
-<div class="flex gap-3 overflow-x-auto snap-x no-scrollbar -mb-2 pb-2"
+<div class="flex gap-2.5 sm:gap-3 overflow-x-auto snap-x no-scrollbar -mb-2 pb-2"
      role="list"
      aria-label="{{ $ariaLabel }}">
     @foreach ($items as $item)

@@ -30,8 +30,8 @@
         @else
             {{-- Fallback Hero: aktif slayt yokken mevcut karşılama hero'su --}}
             <section>
-                <div class="anim-fade-up mx-auto flex min-h-0 max-w-7xl flex-col items-center justify-center px-4 py-10 text-center sm:min-h-[65vh] sm:px-6 sm:py-16 lg:px-8 lg:py-20">
-                    <span class="mb-4 inline-flex items-center gap-2 rounded-full border border-slate-200 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-widest text-slate-600 sm:mb-6 dark:border-slate-700 dark:text-slate-300">
+                <div class="anim-fade-up mx-auto flex min-h-0 max-w-7xl flex-col items-center justify-center px-4 py-5 text-center sm:min-h-[65vh] sm:px-6 sm:py-16 lg:px-8 lg:py-20">
+                    <span class="mb-3 inline-flex items-center gap-2 rounded-full border border-slate-200 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-widest text-slate-600 sm:mb-6 dark:border-slate-700 dark:text-slate-300">
                         {{ __('storefront.hero.fallback_badge') }}
                     </span>
 
@@ -43,7 +43,7 @@
                         {{ __('storefront.hero.fallback_subtitle') }}
                     </p>
 
-                    <div class="mt-7 flex w-full flex-col items-center justify-center gap-3 sm:mt-9 sm:w-auto sm:flex-row">
+                    <div class="mt-4 flex w-full flex-col items-center justify-center gap-3 sm:mt-9 sm:w-auto sm:flex-row">
                         <x-button size="lg" variant="primary" href="#one-cikanlar" class="w-full sm:w-auto motion-fast active:scale-95">
                             {{ __('storefront.hero.fallback_primary_cta') }}
                         </x-button>
@@ -52,7 +52,7 @@
                         </x-button>
                     </div>
 
-                    <dl class="mt-8 grid w-full max-w-3xl grid-cols-1 gap-3 sm:mt-14 sm:grid-cols-3 sm:gap-4">
+                    <dl class="mt-5 grid w-full max-w-3xl grid-cols-1 gap-3 sm:mt-14 sm:grid-cols-3 sm:gap-4">
                         <div class="rounded-2xl border border-slate-200 px-4 py-3 dark:border-slate-800">
                             <dt class="text-sm font-semibold text-slate-900 dark:text-white">{{ __('storefront.hero.trust_shipping_title') }}</dt>
                             <dd class="mt-1 text-xs text-slate-600 dark:text-slate-400">{{ __('storefront.hero.trust_shipping_desc') }}</dd>
@@ -84,8 +84,8 @@
         @endif
 
         {{-- Öne çıkan ürünler --}}
-        <section id="one-cikanlar" class="mx-auto max-w-7xl px-4 pt-16 sm:px-6 lg:px-8">
-            <div class="mb-6 flex flex-wrap items-end justify-between gap-3">
+        <section id="one-cikanlar" class="mx-auto max-w-7xl px-4 pt-6 sm:pt-10 lg:pt-16 sm:px-6 lg:px-8">
+            <div class="mb-3 sm:mb-5 lg:mb-6 flex flex-wrap items-end justify-between gap-3">
                 <div>
                     <h2 class="text-2xl font-bold text-optical-base text-slate-900 dark:text-white">Öne Çıkan Ürünler</h2>
                     <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Sizin için seçtiğimiz popüler ürünler</p>
@@ -107,17 +107,17 @@
 
         {{-- Kategoriler --}}
         @if (!empty($collections))
-            <section id="kategoriler" class="mx-auto max-w-7xl px-4 pt-16 sm:px-6 lg:px-8">
-                <div class="mb-6">
+            <section id="kategoriler" class="mx-auto max-w-7xl px-4 pt-6 sm:pt-10 lg:pt-16 sm:px-6 lg:px-8">
+                <div class="mb-3 sm:mb-5 lg:mb-6">
                     <h2 class="text-2xl font-bold text-optical-base text-slate-900 dark:text-white">Kategoriler</h2>
                     <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">İlgilendiğiniz alana göz atın</p>
                 </div>
 
-                <div class="stagger-in grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:grid-rows-2">
+                <div class="stagger-in grid grid-cols-1 gap-2.5 sm:gap-4 lg:grid-cols-3 lg:grid-rows-2">
                     @foreach ($collections as $index => $collection)
                         <a href="{{ url('/koleksiyon/' . ($collection['url'] ?? $collection['id'])) }}"
                            wire:navigate
-                           class="group relative overflow-hidden rounded-2xl liquid-glass-card min-h-[220px] motion-normal hover:-translate-y-1 hover:shadow-xl active:scale-95 {{ $index === 0 ? 'sm:col-span-2 lg:col-span-2 lg:row-span-2 lg:min-h-[456px]' : '' }}">
+                           class="group relative overflow-hidden rounded-2xl liquid-glass-card min-h-[150px] sm:min-h-[220px] motion-normal hover:-translate-y-1 hover:shadow-xl active:scale-95 {{ $index === 0 ? 'sm:col-span-2 lg:col-span-2 lg:row-span-2 lg:min-h-[456px]' : '' }}">
                             @if ($collection['image_url'])
                                 <img src="{{ $collection['image_url'] }}"
                                      alt="{{ $collection['name'] }}"
@@ -132,7 +132,7 @@
 
                             <div class="absolute inset-0 bg-linear-to-t from-slate-950/80 via-slate-900/20 to-transparent" aria-hidden="true"></div>
 
-                            <div class="absolute inset-x-3 bottom-3 rounded-xl border border-white/20 bg-slate-950/45 p-4 text-white backdrop-blur-md">
+                            <div class="absolute inset-x-3 bottom-3 rounded-xl border border-white/20 bg-slate-950/45 p-3 sm:p-4 text-white backdrop-blur-md">
                                 <h3 class="text-xl font-bold">{{ $collection['name'] }}</h3>
                                 <p class="mt-1 line-clamp-1 text-sm text-white/80">{{ $collection['description'] }}</p>
                             </div>
@@ -144,8 +144,8 @@
 
         {{-- Kalan ürünler --}}
         @if (!empty($remainingProducts))
-            <section id="urunler" class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-                <div class="mb-6 flex flex-wrap items-end justify-between gap-3">
+            <section id="urunler" class="mx-auto max-w-7xl px-4 py-6 sm:py-10 lg:py-16 sm:px-6 lg:px-8">
+                <div class="mb-3 sm:mb-5 lg:mb-6 flex flex-wrap items-end justify-between gap-3">
                     <div>
                         <h2 class="text-2xl font-bold text-optical-base text-slate-900 dark:text-white">Tüm Ürünler</h2>
                         <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">{{ count($products) }} ürün</p>
@@ -163,8 +163,8 @@
         @endif
     @else
         {{-- Arama sonuçları (results-first) --}}
-        <section id="urunler" class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-            <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <section id="urunler" class="mx-auto max-w-7xl px-4 py-5 sm:py-8 lg:py-12 sm:px-6 lg:px-8">
+            <div class="mb-3 sm:mb-5 lg:mb-6 flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <h2 class="text-2xl font-bold text-optical-base text-slate-900 dark:text-white">«{{ $q }}» için arama sonuçları</h2>
                     <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">{{ count($products) }} sonuç bulundu</p>

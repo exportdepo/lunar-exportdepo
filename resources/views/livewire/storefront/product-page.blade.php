@@ -13,8 +13,8 @@
     {{-- Yapılandırılmış veri: BreadcrumbList şeması --}}
     <script type="application/ld+json">{!! json_encode($this->getBreadcrumbSchema(), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
 
-    <section class="mx-auto max-w-7xl min-w-0 overflow-x-clip px-4 pt-8 sm:pt-12 sm:pb-12 sm:px-6 lg:px-8">
-        <nav aria-label="{{ __('storefront.breadcrumb.aria_label') }}" class="mb-6">
+    <section class="mx-auto max-w-7xl min-w-0 overflow-x-clip px-4 pt-3 pb-4 sm:pt-12 sm:pb-12 sm:px-6 lg:px-8">
+        <nav aria-label="{{ __('storefront.breadcrumb.aria_label') }}" class="mb-3 sm:mb-6">
             <ol class="flex flex-wrap items-center gap-1.5 text-sm text-slate-500 dark:text-slate-400">
                 <li>
                     <a href="{{ url('/') }}" class="transition-colors hover:text-indigo-600 dark:hover:text-indigo-400">{{ __('storefront.breadcrumb.home') }}</a>
@@ -40,7 +40,7 @@
             </ol>
         </nav>
 
-        <div class="grid min-w-0 gap-10 lg:grid-cols-2 lg:items-start">
+        <div class="grid min-w-0 gap-4 sm:gap-6 lg:gap-10 lg:grid-cols-2 lg:items-start">
             {{-- Galeri --}}
             <div x-data="{ activeIndex: 0 }" id="product-gallery">
                 <div class="relative aspect-square overflow-hidden rounded-3xl border border-slate-200 bg-slate-100 shadow-sm dark:border-slate-800 dark:bg-slate-800">
@@ -100,7 +100,7 @@
             </div>
 
             {{-- Sağ panel --}}
-            <div class="liquid-glass-card p-6 min-w-0">
+            <div class="liquid-glass-card p-4 sm:p-6 min-w-0">
                 @if ($product['collection'] && $product['collection_url'])
                     <a href="{{ url('/koleksiyon/' . $product['collection_url']) }}"
                        class="text-sm font-semibold uppercase tracking-widest text-indigo-600 transition-colors hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300">
@@ -150,7 +150,7 @@
                 @endif
 
                 @if (! empty($features))
-                    <div class="mt-6">
+                    <div class="mt-3.5 sm:mt-6">
                         <h2 class="mb-3 text-sm font-bold uppercase text-optical-sm text-slate-900 dark:text-white">Öne Çıkan Özellikler</h2>
                         <ul class="space-y-2">
                             @foreach ($features as $feature)
@@ -186,9 +186,9 @@
                     </div>
                 </div>
 
-                <div class="mt-8 border-t border-slate-200 pt-6 dark:border-slate-800">
+                <div class="mt-4 border-t border-slate-200 pt-4 sm:mt-8 sm:pt-6 dark:border-slate-800">
                     @if (count($optionGroups) > 0)
-                        <fieldset class="mb-6 space-y-5">
+                        <fieldset class="mb-4 space-y-3.5 sm:mb-6 sm:space-y-5">
                             <legend class="sr-only">Ürün seçenekleri</legend>
                             @foreach ($optionGroups as $group)
                                 <fieldset class="min-w-0">
@@ -388,7 +388,7 @@
         </div>
 
         {{-- Sekmeler --}}
-        <div id="urun-sekmeleri" class="mt-16 max-w-full min-w-0">
+        <div id="urun-sekmeleri" class="mt-6 sm:mt-10 lg:mt-16 max-w-full min-w-0">
             <div class="flex flex-nowrap items-center gap-2 sm:gap-3 overflow-x-auto pb-1 mb-3 w-full max-w-full min-w-0 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden" role="tablist" aria-label="Ürün bilgileri">
                 <button type="button"
                         wire:click="selectTab('description')"
@@ -420,7 +420,7 @@
                 </button>
             </div>
 
-            <div class="liquid-glass-card p-6">
+            <div class="liquid-glass-card p-4 sm:p-6">
                 @if ($activeTab === 'description')
                     <div class="max-w-3xl">
                         @php
@@ -451,10 +451,10 @@
                         <p class="text-slate-500 dark:text-slate-400">Bu ürün için teknik özellik bilgisi bulunmuyor.</p>
                     @endif
                 @elseif ($activeTab === 'reviews')
-                    <div class="grid items-start gap-10 lg:grid-cols-2">
+                    <div class="grid items-start gap-5 lg:gap-10 lg:grid-cols-2">
                         <div>
                             @if ($reviewsCount > 0)
-                                <div class="mb-6 flex items-center gap-4 liquid-glass-card rounded-2xl p-5">
+                                <div class="mb-6 flex items-center gap-4 liquid-glass-card rounded-2xl p-3.5 sm:p-5">
                                     <span class="text-4xl font-extrabold text-slate-900 dark:text-white">{{ number_format((float) $ratingAverage, 1, ',', '.') }}</span>
                                     <div>
                                         <div class="flex items-center" aria-hidden="true">
@@ -469,7 +469,7 @@
                                 </div>
                                 <ul class="space-y-4">
                                     @foreach ($reviews as $review)
-                                        <li class="liquid-glass-card rounded-2xl p-5">
+                                        <li class="liquid-glass-card rounded-2xl p-3.5 sm:p-5">
                                             <div class="flex items-center justify-between gap-3">
                                                 <div class="flex items-center" aria-hidden="true">
                                                     @for ($i = 1; $i <= 5; $i++)
@@ -495,7 +495,7 @@
                             @endif
                         </div>
 
-                        <div id="yorum-formu" class="liquid-glass-card rounded-2xl p-6">
+                        <div id="yorum-formu" class="liquid-glass-card rounded-2xl p-4 sm:p-6">
                             <h3 class="text-lg font-bold text-slate-900 dark:text-white">Değerlendirme Yaz</h3>
                             {{-- Canlı bölge kalıcıdır: mesaj gösterilmeden önce de DOM'da
                                  bulunur (WCAG 4.1.3). --}}
@@ -581,7 +581,7 @@
 
         {{-- Phase 4 — Benzer Ürünler Yatay Karuseli --}}
         @if (! empty($relatedProducts))
-            <section class="mt-16 mx-auto max-w-7xl min-w-0 overflow-x-clip px-4 sm:px-6 lg:px-8" aria-labelledby="related-products-heading">
+            <section class="mt-6 sm:mt-10 lg:mt-16" aria-labelledby="related-products-heading">
                 <x-storefront.product-carousel
                     :section="[
                         'type' => 'product_carousel',

@@ -4,9 +4,9 @@
         // oluşturulmuşsa tutarlar o birimin simgesiyle gösterilir.
         $currencySymbol = ['TRY' => '₺', 'USD' => '$', 'EUR' => '€', 'GBP' => '£'][$order->currency_code] ?? $order->currency_code;
     @endphp
-    <section class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+    <section class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-14">
         {{-- Üst başlık --}}
-        <div class="mb-8 flex flex-wrap items-start justify-between gap-4">
+        <div class="mb-4 sm:mb-8 flex flex-wrap items-start justify-between gap-4">
             <div>
                 <p class="text-sm font-semibold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">Sipariş Takibi</p>
                 <h1 class="mt-2 text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">#{{ $order->reference }}</h1>
@@ -21,7 +21,7 @@
             {{-- SOL: Sipariş özeti + ürünler --}}
             <div class="lg:col-span-2 space-y-6">
                 {{-- Özet kartı --}}
-                <div class="liquid-glass-card rounded-2xl p-6">
+                <div class="liquid-glass-card rounded-2xl p-4 sm:p-6">
                     <h2 class="text-lg font-bold text-slate-900 dark:text-white">Sipariş Özeti</h2>
                     <dl class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                         <div>
@@ -44,7 +44,7 @@
                 </div>
 
                 {{-- Ürünler --}}
-                <div class="liquid-glass-card rounded-2xl p-6">
+                <div class="liquid-glass-card rounded-2xl p-4 sm:p-6">
                     <h2 class="text-lg font-bold text-slate-900 dark:text-white">Ürünler</h2>
                     @php
                         $lines = $this->lines();
@@ -76,7 +76,7 @@
                 $shipping = $order->shippingAddress ?? $billing;
             @endphp
             <aside class="space-y-6">
-                <div class="liquid-glass-card rounded-2xl p-6">
+                <div class="liquid-glass-card rounded-2xl p-4 sm:p-6">
                     <h2 class="text-lg font-bold text-slate-900 dark:text-white">Teslimat Adresi</h2>
                     @if ($shipping)
                         <address class="mt-4 not-italic text-sm leading-6 text-slate-700 dark:text-slate-300">
@@ -92,7 +92,7 @@
                     @endif
                 </div>
 
-                <div class="liquid-glass-card rounded-2xl p-6">
+                <div class="liquid-glass-card rounded-2xl p-4 sm:p-6">
                     <h2 class="text-lg font-bold text-slate-900 dark:text-white">Fatura Adresi</h2>
                     @if ($billing)
                         <address class="mt-4 not-italic text-sm leading-6 text-slate-700 dark:text-slate-300">

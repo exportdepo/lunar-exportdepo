@@ -28,9 +28,9 @@
 @endphp
 
 @if (! empty($products))
-    <section class="mx-auto w-full max-w-7xl px-4 pt-10 sm:px-6 sm:pt-12 lg:px-8">
+    <section class="mx-auto w-full max-w-7xl px-4 pt-5 sm:px-6 sm:pt-10 lg:pt-12 lg:px-8">
         {{-- Üst başlık çubuğu --}}
-        <div class="mb-5 flex flex-wrap items-center justify-between gap-2">
+        <div class="mb-3 sm:mb-5 flex flex-wrap items-center justify-between gap-2">
             @if (filled($title))
                 <h2 class="text-xl font-bold text-optical-base text-slate-900 sm:text-2xl dark:text-white">{{ $title }}</h2>
             @endif
@@ -121,7 +121,7 @@
                  role="list"
                  aria-label="{{ $ariaLabel }}"
                  @scroll.passive="update()"
-                 class="flex gap-3 overflow-x-auto snap-x snap-proximity no-scrollbar -mb-2 pb-2 scroll-smooth">
+                 class="flex gap-2.5 sm:gap-3 overflow-x-auto snap-x snap-proximity no-scrollbar -mb-2 pb-2 scroll-smooth">
                 @foreach ($products as $item)
                     <div role="listitem" class="w-[176px] sm:w-[216px] lg:w-[224px] shrink-0 snap-start">
                         <x-product-card :product="$item"

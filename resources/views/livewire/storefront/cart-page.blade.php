@@ -9,8 +9,8 @@
     `cart-quantity-rejected` olayıyla sunucudaki adete geri döner.
 --}}
 <div class="overflow-x-clip">
-    <section class="mx-auto max-w-5xl px-4 pt-8 pb-4 sm:px-6 sm:py-12 lg:px-8">
-        <div class="mb-8 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
+    <section class="mx-auto max-w-5xl px-4 pt-4 pb-3 sm:px-6 sm:py-12 lg:px-8">
+        <div class="mb-4 sm:mb-8 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
             <div>
                 <p class="text-sm font-semibold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">ExportDepo</p>
                 <h1 class="mt-2 text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-4xl text-balance text-optical-lg">Sepetim</h1>
@@ -32,9 +32,9 @@
                 <x-button href="{{ url('/') }}" size="sm">Ürünleri keşfet</x-button>
             </x-empty-state>
         @else
-            <div class="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
+            <div class="grid grid-cols-1 items-start gap-4 sm:gap-6 lg:gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
                 {{-- Satırlar --}}
-                <ul class="min-w-0 space-y-4">
+                <ul class="min-w-0 space-y-2.5 sm:space-y-4">
                     @foreach ($lines as $line)
                         <li class="liquid-glass-card flex min-w-0 items-start gap-3 rounded-2xl p-3.5 sm:gap-4 sm:p-4" wire:key="cart-line-{{ $line['id'] }}">
                             {{-- 1. Çocuk: Sol Görsel --}}
@@ -131,7 +131,7 @@
                 </ul>
 
                 {{-- Sticky özet --}}
-                <aside class="liquid-glass-card min-w-0 p-6 lg:sticky lg:top-32">
+                <aside class="liquid-glass-card min-w-0 p-4 sm:p-6 lg:sticky lg:top-32">
                     <h2 class="text-lg font-bold text-slate-900 dark:text-white text-optical-base">Sipariş özeti</h2>
 
                     <div class="mt-5 space-y-2 px-1 py-3 text-sm">

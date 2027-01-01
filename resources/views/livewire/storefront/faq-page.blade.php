@@ -5,8 +5,8 @@
     accordion'dur (aria-expanded senkron çalışır, yumuşak geçiş içerir).
 --}}
 <div>
-    <section class="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
-        <div class="anim-fade-up mb-10">
+    <section class="mx-auto max-w-4xl px-4 py-5 sm:px-6 sm:py-14 lg:px-8">
+        <div class="anim-fade-up mb-5 sm:mb-10">
             <h1 class="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-4xl">Sıkça Sorulan Sorular</h1>
             <p class="mt-3 text-base text-slate-500 dark:text-slate-400">Sipariş, kargo, ödeme ve iade hakkında en çok sorulanlar. Cevabını bulamadığınız sorular için <a href="{{ url('/iletisim') }}" class="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">bize yazın</a>.</p>
         </div>

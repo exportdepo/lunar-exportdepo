@@ -1,5 +1,5 @@
 <div class="checkout-page">
-    <section class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 pt-8 pb-4 sm:py-12">
+    <section class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 pt-4 pb-3 sm:py-12">
         @if ($orderReference)
             <x-cart-alert type="success" icon="✓">
                 <x-slot:header>
@@ -20,14 +20,14 @@
                 <x-button href="{{ url('/') }}">Ürünlere git</x-button>
             </x-empty-state>
         @else
-            <div class="mb-8">
+            <div class="mb-4 sm:mb-8">
                 <p class="text-sm font-semibold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">Son adım</p>
                 <h1 class="mt-2 text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-5xl text-balance text-optical-lg">Siparişi tamamla</h1>
             </div>
-            <form wire:submit="placeOrder" class="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
-                <div class="liquid-glass-card p-6 sm:p-8">
+            <form wire:submit="placeOrder" class="grid gap-4 sm:gap-6 lg:gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
+                <div class="liquid-glass-card p-4 sm:p-8">
                     <h2 class="text-xl font-bold text-slate-900 dark:text-white text-balance text-optical-base">Teslimat adresi</h2>
-                    <div class="mt-6 grid gap-5 sm:grid-cols-2">
+                    <div class="mt-4 gap-3.5 sm:mt-6 sm:gap-5 sm:grid-cols-2">
                         <x-input name="firstName" label="Ad" wire:model="firstName" autocomplete="given-name" required />
                         <x-input name="lastName" label="Soyad" wire:model="lastName" autocomplete="family-name" required />
                         <x-input name="email" type="email" label="E-posta" wire:model="email" autocomplete="email" required />
@@ -39,7 +39,7 @@
                         <x-input name="state" label="İlçe" wire:model="state" autocomplete="address-level3" hint="İsteğe bağlı" />
                         <x-input name="postcode" label="Posta kodu" wire:model="postcode" autocomplete="postal-code" required />
                     </div>
-                    <h2 class="mt-10 text-xl font-bold text-slate-900 dark:text-white text-balance text-optical-base">Ödeme</h2>
+                    <h2 class="mt-6 sm:mt-10 text-xl font-bold text-slate-900 dark:text-white text-balance text-optical-base">Ödeme</h2>
                     <fieldset class="mt-4 space-y-3">
                         <legend class="sr-only">Ödeme Yöntemi</legend>
                         <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-indigo-200 bg-indigo-50 p-4 dark:border-indigo-800/60 dark:bg-indigo-900/20">
@@ -58,7 +58,7 @@
                     @enderror
                 </div>
 
-                <aside class="liquid-glass-card p-6 lg:sticky lg:top-32 lg:self-start">
+                <aside class="liquid-glass-card p-4 sm:p-6 lg:sticky lg:top-32 lg:self-start">
                     <h2 class="text-lg font-bold text-slate-900 dark:text-white text-balance text-optical-base">Sipariş özeti</h2>
                     <div class="mt-5 flex items-center justify-between text-sm text-slate-600 dark:text-slate-400"><span>{{ $summary['count'] }} ürün</span><span class="font-semibold text-slate-900 dark:text-white tabular-nums">₺</span></div>
                     <div class="mt-4 space-y-2 text-sm">
