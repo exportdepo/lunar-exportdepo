@@ -37,8 +37,8 @@ class BannerGrid3Test extends TestCase
         $html = view('components.storefront.banner-grid-3', ['section' => $section])->render();
         $html = html_entity_decode($html, ENT_QUOTES | ENT_HTML5, 'UTF-8');
 
-        // Dinamik ızgara: 1 öğe -> grid-cols-1
-        $this->assertStringContainsString('grid grid-cols-1 gap-4', $html);
+        // Dinamik ızgara: 1 öğe -> grid-cols-1 gap-2.5 sm:gap-4
+        $this->assertStringContainsString('grid grid-cols-1 gap-2.5 sm:gap-4', $html);
         $this->assertStringNotContainsString('sm:grid-cols-2', $html);
         $this->assertStringNotContainsString('lg:grid-cols-2', $html);
         $this->assertStringNotContainsString('lg:grid-cols-3', $html);
@@ -74,8 +74,8 @@ class BannerGrid3Test extends TestCase
         $html = view('components.storefront.banner-grid-3', ['section' => $section])->render();
         $html = html_entity_decode($html, ENT_QUOTES | ENT_HTML5, 'UTF-8');
 
-        // Dinamik ızgara: 2 öğe -> grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-2
-        $this->assertStringContainsString('grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-2', $html);
+        // Dinamik ızgara: 2 öğe -> mobilde yatay kaydırma (flex gap-2.5 overflow-x-auto snap-x snap-proximity no-scrollbar), tablet+/masaüstünde grid (sm:grid-cols-2 lg:grid-cols-2)
+        $this->assertStringContainsString('flex gap-2.5 overflow-x-auto snap-x snap-proximity no-scrollbar sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible', $html);
         $this->assertStringNotContainsString('lg:grid-cols-3', $html);
     }
 
@@ -117,8 +117,8 @@ class BannerGrid3Test extends TestCase
         $html = view('components.storefront.banner-grid-3', ['section' => $section])->render();
         $html = html_entity_decode($html, ENT_QUOTES | ENT_HTML5, 'UTF-8');
 
-        // Dinamik ızgara: 3+ öğe -> grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3
-        $this->assertStringContainsString('grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3', $html);
+        // Dinamik ızgara: 3+ öğe -> mobilde yatay kaydırma (flex gap-2.5 overflow-x-auto snap-x snap-proximity no-scrollbar), tablet+/masaüstünde grid (sm:grid-cols-2 lg:grid-cols-3)
+        $this->assertStringContainsString('flex gap-2.5 overflow-x-auto snap-x snap-proximity no-scrollbar sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible lg:grid-cols-3', $html);
     }
 
     /**
@@ -299,8 +299,8 @@ class BannerGrid3Test extends TestCase
         $html = view('components.storefront.banner-grid-3', ['section' => $section])->render();
         $html = html_entity_decode($html, ENT_QUOTES | ENT_HTML5, 'UTF-8');
 
-        // <section> ile mx-auto w-full max-w-7xl px-4 pt-6 sm:px-6 sm:pt-8 lg:px-8
-        $this->assertStringContainsString('class="mx-auto w-full max-w-7xl px-4 pt-6 sm:px-6 sm:pt-8 lg:px-8"', $html);
+        // <section> ile mx-auto w-full max-w-7xl px-4 pt-4 sm:px-6 sm:pt-8 lg:px-8
+        $this->assertStringContainsString('class="mx-auto w-full max-w-7xl px-4 pt-4 sm:px-6 sm:pt-8 lg:px-8"', $html);
     }
 
     /**
@@ -317,7 +317,7 @@ class BannerGrid3Test extends TestCase
         $html = html_entity_decode($html, ENT_QUOTES | ENT_HTML5, 'UTF-8');
 
         // <section> etiketi olmalı (max-w-7xl kapsayıcı)
-        $this->assertStringContainsString('class="mx-auto w-full max-w-7xl px-4 pt-6 sm:px-6 sm:pt-8 lg:px-8"', $html);
+        $this->assertStringContainsString('class="mx-auto w-full max-w-7xl px-4 pt-4 sm:px-6 sm:pt-8 lg:px-8"', $html);
         // Yeni <h2> başlığı stili
         $this->assertStringContainsString('<h2 class="mb-1 text-xl font-bold text-optical-base text-slate-900 sm:text-2xl dark:text-white">Test</h2>', $html);
         // Grid ve role="list" olmamalı
@@ -367,7 +367,7 @@ class BannerGrid3Test extends TestCase
     }
 
     /**
-     * 2 öğe için kart yüksekliği block w-full h-[145px] sm:h-[160px] lg:h-[175px] olmalı.
+     * 2 öğe için kart genişliği w-[82%] shrink-0 snap-start sm:w-full, yükseklik h-[145px] sm:h-[160px] lg:h-[175px] olmalı.
      */
     public function test_banner_grid_3_two_items_card_aspect_ratio(): void
     {
@@ -390,11 +390,11 @@ class BannerGrid3Test extends TestCase
         $html = view('components.storefront.banner-grid-3', ['section' => $section])->render();
         $html = html_entity_decode($html, ENT_QUOTES | ENT_HTML5, 'UTF-8');
 
-        $this->assertStringContainsString('block w-full h-[145px] sm:h-[160px] lg:h-[175px]', $html);
+        $this->assertStringContainsString('w-[82%] shrink-0 snap-start sm:w-full h-[145px] sm:h-[160px] lg:h-[175px]', $html);
     }
 
     /**
-     * 3+ öğe için kart yüksekliği block w-full h-[145px] sm:h-[160px] lg:h-[175px] olmalı.
+     * 3+ öğe için kart genişliği w-[82%] shrink-0 snap-start sm:w-full, yükseklik h-[145px] sm:h-[160px] lg:h-[175px] olmalı.
      */
     public function test_banner_grid_3_three_items_card_aspect_ratio(): void
     {
@@ -422,7 +422,7 @@ class BannerGrid3Test extends TestCase
         $html = view('components.storefront.banner-grid-3', ['section' => $section])->render();
         $html = html_entity_decode($html, ENT_QUOTES | ENT_HTML5, 'UTF-8');
 
-        $this->assertStringContainsString('block w-full h-[145px] sm:h-[160px] lg:h-[175px]', $html);
+        $this->assertStringContainsString('w-[82%] shrink-0 snap-start sm:w-full h-[145px] sm:h-[160px] lg:h-[175px]', $html);
     }
 
     /**

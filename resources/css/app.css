@@ -293,11 +293,11 @@
 @layer components {
     .liquid-glass {
         position: relative;
-        background: rgba(255, 255, 255, 0.82);
+        background: rgba(255, 255, 255, 0.88);
         backdrop-filter: blur(14px) saturate(180%);
         -webkit-backdrop-filter: blur(14px) saturate(180%);
-        border: 1px solid rgba(255, 255, 255, 0.6);
-        box-shadow: 0 8px 32px rgba(15, 23, 42, 0.08);
+        border: 1px solid rgba(226, 232, 240, 0.85);
+        box-shadow: 0 8px 32px rgba(15, 23, 42, 0.06);
     }
 
     .dark .liquid-glass {
@@ -308,11 +308,11 @@
 
     .liquid-glass-scrolled {
         position: relative;
-        background: rgba(255, 255, 255, 0.94);
+        background: rgba(255, 255, 255, 0.96);
         backdrop-filter: blur(24px) saturate(180%);
         -webkit-backdrop-filter: blur(24px) saturate(180%);
-        border-color: rgba(148, 163, 184, 0.35);
-        box-shadow: 0 12px 36px -8px rgba(15, 23, 42, 0.16);
+        border-color: rgba(148, 163, 184, 0.4);
+        box-shadow: 0 12px 36px -8px rgba(15, 23, 42, 0.12);
     }
 
     .dark .liquid-glass-scrolled {
@@ -362,12 +362,7 @@
 /* Spatial Storefront: atmosferik arka plan ve liquid-glass-card */
 @layer components {
     .storefront-backdrop {
-        background:
-            radial-gradient(circle at 12% 14%, rgb(99 102 241 / 0.28), transparent 38%),
-            radial-gradient(circle at 88% 12%, rgb(14 165 233 / 0.26), transparent 38%),
-            radial-gradient(circle at 50% 90%, rgb(16 185 129 / 0.18), transparent 42%),
-            #e2e8f0;
-        background-attachment: fixed;
+        background: #ffffff;
     }
 
     .dark .storefront-backdrop {
@@ -382,11 +377,11 @@
     .liquid-glass-card {
         position: relative;
         border-radius: 1rem;
-        background: linear-gradient(145deg, rgb(255 255 255 / 0.68), rgb(255 255 255 / 0.34));
+        background: linear-gradient(145deg, rgb(255 255 255 / 0.92), rgb(255 255 255 / 0.78));
         backdrop-filter: blur(16px) saturate(170%);
         -webkit-backdrop-filter: blur(16px) saturate(170%);
-        border: 1px solid rgb(255 255 255 / 0.72);
-        box-shadow: 0 12px 32px -14px rgb(15 23 42 / 0.14), inset 0 1px 0 0 rgb(255 255 255 / 0.8);
+        border: 1px solid rgb(226 232 240 / 0.85);
+        box-shadow: 0 12px 32px -14px rgb(15 23 42 / 0.12), inset 0 1px 0 0 rgb(255 255 255 / 0.9);
     }
 
     .dark .liquid-glass-card {

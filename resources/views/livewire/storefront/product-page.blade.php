@@ -259,57 +259,46 @@
                         </div>
                     @endif
 
-                    @if ($product['stock'] !== null && $product['stock'] > 0)
-                        <p class="mb-4 flex items-center gap-1.5 text-sm font-medium text-emerald-700 dark:text-emerald-400">
-                            <span class="inline-block h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true"></span>
-                            Stokta: {{ $product['stock'] }} adet
-                        </p>
-                    @endif
-
                     @php $inWishlist = $this->inWishlist($product['id']); @endphp
 
                     @if (($product['stock'] ?? 0) > 0)
-                        <form wire:submit="addToCart" class="flex flex-wrap items-center gap-2 sm:gap-3 sm:flex-nowrap w-full min-w-0">
-                            {{-- Adet stepper'ı: artırma/azaltma mantığı x-data
-                                 metotlarında toplandı; tıklama ve ok tuşları aynı
-                                 işlemi çağırır (WCAG 2.1.1). --}}
-                            <div x-data="{ qty: @entangle('quantity'), increase() { this.qty = Math.min({{ $product['stock'] ?? 999 }}, (parseInt(this.qty) || 1) + 1); }, decrease() { this.qty = Math.max(1, (parseInt(this.qty) || 1) - 1); } }" class="inline-flex h-11 shrink-0 items-stretch overflow-hidden rounded-xl border border-slate-300/80 bg-white/90 shadow-xs dark:border-white/15 dark:bg-slate-800/80 focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/30">
-                                {{-- `aria-valuenow` yalnızca gerçek bir sayı varken
-                                     bildirilir: kullanıcı alanı temizlediğinde
-                                     "1" duyurmak yanlış olur (WCAG 4.1.2). Alpine,
-                                     `false`/`null` değerine bağlı niteliği DOM'dan
-                                     kaldırır; `undefined` yerine `false` kullanılır
-                                     çünkü Alpine kapsamında `undefined` identifier'ı
-                                     boş string'e çözülüyor. --}}
-                                <button type="button"
-                                        @click="decrease()"
-                                        @keydown.down.prevent="decrease()"
-                                        :disabled="(parseInt(qty) || 1) <= 1"
-                                        aria-label="Adedi azalt"
-                                        class="inline-flex h-full w-10 shrink-0 items-center justify-center border-0 bg-transparent text-base font-medium text-slate-700 transition-colors hover:bg-slate-100 active:bg-slate-200/80 disabled:opacity-40 dark:text-slate-200 dark:hover:bg-white/10">−</button>
-                                <input id="quantity"
-                                       x-model.number="qty"
-                                       type="number"
-                                       value="{{ $quantity ?? 1 }}"
-                                       min="1"
-                                       @if ($product['stock'] !== null) max="{{ $product['stock'] }}" @endif
-                                       role="spinbutton"
-                                       aria-valuemin="1"
-                                       aria-valuenow="{{ $quantity ?? 1 }}"
-                                       :aria-valuemax="{{ $product['stock'] ?? 999 }}"
-                                       :aria-valuenow="qty !== null && qty !== '' && Number.isFinite(Number(qty)) ? Number(qty) : false"
-                                       @error('quantity') aria-describedby="quantity-error" aria-invalid="true" @enderror
-                                       aria-label="Adet"
-                                       class="h-full w-10 sm:w-12 min-w-0 appearance-none border-0 border-x border-slate-200/90 bg-transparent p-0 text-center text-sm font-semibold tabular-nums text-slate-900 focus:outline-none focus:ring-0 dark:border-white/10 dark:text-white [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none" />
-                                <button type="button"
-                                        @click="increase()"
-                                        @keydown.up.prevent="increase()"
-                                        aria-label="Adedi artır"
-                                        class="inline-flex h-full w-10 shrink-0 items-center justify-center border-0 bg-transparent text-base font-medium text-slate-700 transition-colors hover:bg-slate-100 active:bg-slate-200/80 disabled:opacity-40 dark:text-slate-200 dark:hover:bg-white/10">+</button>
-                            </div>
+                        {{-- Stok bilgisi: formun üstünde tek temiz satır --}}
+                        @if ($product['stock'] !== null && $product['stock'] > 0)
+                            <p class="mb-2.5 sm:mb-3 flex items-center gap-1.5 text-xs sm:text-sm font-medium text-emerald-700 dark:text-emerald-400">
+                                <span class="inline-block h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true"></span>
+                                Stokta: {{ $product['stock'] }} adet
+                            </p>
+                        @endif
 
-                            {{-- İkon-only istek listesi düğmesi: etiket yerine title/aria-label, --}}
-                            {{-- durum için aria-pressed (product-card kalp butonu deseni). --}}
+                        {{-- Satın alma alanı: tek satır 3'lü (Sepete Ekle + Şimdi Al + Kalp) --}}
+                        <form wire:submit="addToCart" class="flex items-center gap-2 sm:gap-3 w-full min-w-0">
+                            {{-- 1. Sepete Ekle (primary) --}}
+                            <x-button type="submit"
+                                      wire:loading.attr="disabled"
+                                      wire:target="addToCart"
+                                      title="Sepete Ekle"
+                                      class="flex-1 min-w-0 h-11 min-h-[44px] px-2.5 sm:px-5 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap motion-fast active:scale-95">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="shrink-0 h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+                                </svg>
+                                <span>{{ __('storefront.cart.label') }}</span>
+                            </x-button>
+
+                            {{-- 2. Şimdi Al (ExportDepo Spatial Koyu Cam / indigo-cyan çerçeveli) --}}
+                            @if ($product['variant_id'] && ($product['stock'] ?? null) !== 0)
+                                <button type="button"
+                                        wire:click="buyNow"
+                                        wire:loading.attr="disabled"
+                                        wire:target="buyNow"
+                                        class="flex-1 min-w-0 h-11 min-h-[44px] px-2.5 sm:px-5 rounded-xl border border-indigo-500/40 bg-indigo-500/10 text-xs sm:text-sm font-semibold text-indigo-700 transition-colors hover:bg-indigo-500/20 hover:border-indigo-500/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:opacity-50 dark:border-cyan-400/35 dark:bg-cyan-500/10 dark:text-cyan-200 dark:hover:bg-cyan-500/20 inline-flex items-center justify-center gap-1.5 whitespace-nowrap motion-fast active:scale-95">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="shrink-0 h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                                    </svg>
+                                    <span>{{ __('storefront.pdp.buy_now') }}</span>
+                                </button>
+                            @endif
+
+                            {{-- 3. İstek Listesi (Kalp) — en sağda --}}
                             <button type="button"
                                     wire:click="toggle({{ $product['id'] }})"
                                     wire:key="wishlist-pdp-{{ $product['id'] }}"
@@ -324,33 +313,7 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 10-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
                                 </svg>
                             </button>
-
-                            <x-button type="submit" wire:loading.attr="disabled" title="Sepete Ekle" class="h-11 min-h-[44px] min-w-fit sm:flex-1 sm:w-auto px-5 sm:px-6 text-sm sm:text-base inline-flex items-center justify-center gap-2 whitespace-nowrap motion-fast active:scale-95">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="shrink-0 w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
-                                </svg>
-                                <span class="inline sm:hidden">{{ __('storefront.cart.label') }}</span>
-                                <span class="hidden sm:inline">Sepete Ekle</span>
-                            </x-button>
-
-                            {{-- Phase 4 — Şimdi Al butonu --}}
-                            @if ($product['variant_id'] && ($product['stock'] ?? null) !== 0)
-                                <x-button type="button"
-                                          wire:click="buyNow"
-                                          variant="outline"
-                                          wire:loading.attr="disabled"
-                                          class="h-11 min-h-[44px] min-w-fit sm:w-auto px-5 sm:px-6 text-sm sm:text-base inline-flex items-center justify-center gap-2 whitespace-nowrap motion-fast active:scale-95">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="shrink-0 w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 3h4.586a1 1 0 01.707.293l4.414 4.414a1 1 0 01.293.707V21a2 2 0 01-2 2H7a2 2 0 01-2-2V8a1 1 0 011-1h4M15 3v18m0 0l-4-4m4 4l4-4" />
-                                    </svg>
-                                    <span>{{ __('storefront.pdp.buy_now') }}</span>
-                                </x-button>
-                            @endif
                         </form>
-
-                        @error('quantity')
-                            <p id="quantity-error" class="mt-2 text-sm font-medium text-rose-600 dark:text-rose-400">{{ $message }}</p>
-                        @enderror
 
                         {{-- Canlı bölge kalıcıdır: mesaj gösterilmeden önce de DOM'da
                              bulunur. Bölge ve içerik aynı anda eklenirse ekran okuyucu
@@ -581,19 +544,18 @@
 
         {{-- Phase 4 — Benzer Ürünler Yatay Karuseli --}}
         @if (! empty($relatedProducts))
-            <section class="mt-6 sm:mt-10 lg:mt-16" aria-labelledby="related-products-heading">
-                <x-storefront.product-carousel
-                    :section="[
-                        'type' => 'product_carousel',
-                        'title' => __('storefront.pdp.related_products'),
-                        'subtitle' => null,
-                        'cta_label' => null,
-                        'cta_url' => null,
-                        'ends_at' => null,
-                        'products' => $relatedProducts
-                    ]"
-                    :wishlist-ids="$wishlistIds" />
-            </section>
+            <x-storefront.product-carousel
+                :section="[
+                    'type' => 'product_carousel',
+                    'title' => __('storefront.pdp.related_products'),
+                    'subtitle' => null,
+                    'cta_label' => null,
+                    'cta_url' => null,
+                    'ends_at' => null,
+                    'products' => $relatedProducts
+                ]"
+                :wishlist-ids="$wishlistIds"
+                :inline="true" />
         @endif
     </section>
 </div>

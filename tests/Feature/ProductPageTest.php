@@ -178,6 +178,20 @@ class ProductPageTest extends TestCase
         return $product->fresh(['variants.prices.currency', 'variants.values', 'urls']);
     }
 
+    public function test_purchase_buttons_have_wire_target_to_prevent_flicker(): void
+    {
+        $product = $this->productWithMultipleVariants();
+
+        $html = Livewire::test(ProductPage::class, ['slug' => $this->productSlug($product)])
+            ->html();
+
+        // Sepete Ekle butonu wire:target="addToCart" ile scoped olmalı
+        $this->assertStringContainsString('wire:target="addToCart"', $html);
+
+        // Şimdi Al butonu wire:target="buyNow" ile scoped olmalı
+        $this->assertStringContainsString('wire:target="buyNow"', $html);
+    }
+
     private function productSlug(Product $product): string
     {
         return (string) $product->urls->first()->slug;

@@ -781,7 +781,7 @@ class ProductPage extends Component
             ->where('status', 'published')
             ->whereHas('collections', fn ($query) => $query->where('lunar_collections.id', $collectionId))
             ->where('id', '!=', $currentProductId)
-            ->limit(8)
+            ->limit(5)
             ->get();
 
         if ($products->isEmpty()) {

@@ -16,14 +16,14 @@
     - Not: panelde `backdrop-blur` KULLANILMAZ; aksi halde backdrop-filter,
       içindeki `fixed` çekmeceyi viewport yerine header'a göre konumlandırır.
 --}}
-<header class="sticky top-0 z-40 w-full">
+<header class="sticky top-0 z-40 w-full" x-data="header" @@keydown.escape.window="mobileOpen = false; searchOpen = false" @@scroll.window.passive="handleScroll()" @@livewire:navigated.window="onLivewireNavigated()">
     {{-- Katalog sayfası kontrolü: /urunler ve /koleksiyon/* rotaları --}}
     @php
         $isCatalogPage = request()->is('urunler', 'urunler/*', 'koleksiyon', 'koleksiyon/*');
     @endphp
     <div class="relative isolate rounded-none">
     <div aria-hidden="true" x-data="{ scrolled: window.scrollY > 16 }" @@scroll.window.passive="scrolled = window.scrollY > 16" class="liquid-glass pointer-events-none absolute inset-0 -z-10 rounded-none transition-all duration-200" :class="{ 'liquid-glass-scrolled': scrolled }"></div>
-    <div x-data="header" @@keydown.escape.window="mobileOpen = false; searchOpen = false" @@scroll.window.passive="handleScroll()" @@livewire:navigated.window="onLivewireNavigated()" class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         
         {{-- ÜST SATIR: Mobil + Tablet (kardeş 1) — Logo/Geri + Hap Arama + Hamburger --}}
         <div class="flex w-full h-14 lg:h-16 min-w-0 items-center gap-2.5 py-2 lg:hidden" role="banner">
@@ -218,26 +218,7 @@
 
             </div>
         </div>
-
-        {{-- ALT SATIR: Masaüstü kategori navigasyonu --}}
-        <nav
-            aria-label="Kategori navigasyonu"
-            @@focusin="showSubNav = true"
-            :class="showSubNav ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0 pointer-events-none'"
-            :inert="!showSubNav"
-            class="hidden lg:grid transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none"
-        >
-            <div class="min-h-0 overflow-hidden">
-                <div class="border-t border-slate-200/70 dark:border-white/10 py-2.5">
-                    <div class="flex items-center justify-center gap-4 px-2 text-sm font-medium text-slate-600 dark:text-slate-300">
-                        <a href="{{ url('/urunler') }}" wire:navigate class="nav-underline transition-colors hover:text-indigo-600 dark:hover:text-indigo-400" :aria-current="request()->is('urunler') ? 'page' : null">Ürünler</a>
-                        <a href="{{ url('/koleksiyon/elektronik') }}" wire:navigate class="nav-underline transition-colors hover:text-indigo-600 dark:hover:text-indigo-400" :aria-current="request()->is('koleksiyon/elektronik*') ? 'page' : null">Elektronik</a>
-                        <a href="{{ url('/koleksiyon/giyim') }}" wire:navigate class="nav-underline transition-colors hover:text-indigo-600 dark:hover:text-indigo-400" :aria-current="request()->is('koleksiyon/giyim*') ? 'page' : null">Giyim</a>
-                        <a href="{{ url('/koleksiyon/ev-yasam') }}" wire:navigate class="nav-underline transition-colors hover:text-indigo-600 dark:hover:text-indigo-400" :aria-current="request()->is('koleksiyon/ev-yasam*') ? 'page' : null">Ev &amp; Yaşam</a>
-                    </div>
-                </div>
-            </div>
-        </nav>
+    </div>
 
         {{-- MOBİL ALT NAVİGASYON: Yatay kaydırılabilir hap butonlar (lg:hidden) — Sadece varsayılan sayfalarda --}}
         @unless ($isCatalogPage)
@@ -246,11 +227,11 @@
             @@focusin="showSubNav = true"
             :class="showSubNav ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0 pointer-events-none'"
             :inert="!showSubNav"
-            class="grid lg:hidden transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none"
+            class="-mx-4 sm:-mx-6 grid lg:hidden transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none"
         >
             <div class="min-h-0 overflow-hidden">
                 <div class="border-t border-slate-200/70 dark:border-white/10">
-                    <nav class="flex min-w-full items-center justify-center gap-1.5 sm:gap-2 px-4 py-1.5 overflow-x-auto no-scrollbar" role="navigation" aria-label="Kategori koleksiyonları">
+                    <nav class="flex min-w-full items-center justify-center gap-1.5 sm:gap-2 px-4 sm:px-6 py-1.5 overflow-x-auto no-scrollbar" role="navigation" aria-label="Kategori koleksiyonları">
                     {{-- Ürünler --}}
                     <a href="{{ url('/urunler') }}"
                        wire:navigate
@@ -299,6 +280,28 @@
             </div>
         </nav>
         @endunless
+
+        {{-- Masaüstü kategori navigasyonu (tam genişlikte çizgi, linkler site hizasında) --}}
+        <nav
+            aria-label="Kategori navigasyonu"
+            @@focusin="showSubNav = true"
+            :class="showSubNav ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0 pointer-events-none'"
+            :inert="!showSubNav"
+            class="hidden lg:grid transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none"
+        >
+            <div class="min-h-0 overflow-hidden">
+                <div class="w-full border-t border-slate-200/70 dark:border-white/10">
+                    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-2.5">
+                        <div class="flex items-center justify-center gap-4 px-2 text-sm font-medium text-slate-600 dark:text-slate-300">
+                            <a href="{{ url('/urunler') }}" wire:navigate class="nav-underline transition-colors hover:text-indigo-600 dark:hover:text-indigo-400" :aria-current="request()->is('urunler') ? 'page' : null">Ürünler</a>
+                            <a href="{{ url('/koleksiyon/elektronik') }}" wire:navigate class="nav-underline transition-colors hover:text-indigo-600 dark:hover:text-indigo-400" :aria-current="request()->is('koleksiyon/elektronik*') ? 'page' : null">Elektronik</a>
+                            <a href="{{ url('/koleksiyon/giyim') }}" wire:navigate class="nav-underline transition-colors hover:text-indigo-600 dark:hover:text-indigo-400" :aria-current="request()->is('koleksiyon/giyim*') ? 'page' : null">Giyim</a>
+                            <a href="{{ url('/koleksiyon/ev-yasam') }}" wire:navigate class="nav-underline transition-colors hover:text-indigo-600 dark:hover:text-indigo-400" :aria-current="request()->is('koleksiyon/ev-yasam*') ? 'page' : null">Ev &amp; Yaşam</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </nav>
 
         {{-- Arama modalı: ikon ile açılır, ekran ortasında modal olarak belirir --}}
         <template x-teleport="body">

@@ -1,8 +1,9 @@
 {{--
     3'lü Kampanya Banner Satırı.
 
-    grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3. Her kart
-    liquid-glass-card, h-[145px] sm:h-[160px] lg:h-[175px], arka plan görseli +
+    Mobil (< sm): yatay kaydırmalı ray (flex gap-2.5 overflow-x-auto snap-x snap-proximity no-scrollbar).
+    Tablet (sm:) ve masaüstü (lg:): grid (sm:grid-cols-2 lg:grid-cols-3).
+    Her kart liquid-glass-card, h-[145px] sm:h-[160px] lg:h-[175px], arka plan görseli +
     koyu okunabilirlik gradyanı + HTML overlay (badge, label, subtitle, cta_label).
     Metin görsele gömülmez, erişilebilir HTML olarak sunulur.
 
@@ -20,13 +21,19 @@
     $items = $section['items'] ?? [];
     $itemCount = count($items);
     $hasItems = ! empty($items);
+
+    // Grid sınıfları: mobilde yatay kaydırma (2+ öğe), tablet+/masaüstünde grid
     $gridClass = match (true) {
         $itemCount === 1 => 'grid grid-cols-1 gap-2.5 sm:gap-4',
-        $itemCount === 2 => 'grid grid-cols-1 gap-2.5 sm:gap-4 sm:grid-cols-2 lg:grid-cols-2',
-        default => 'grid grid-cols-1 gap-2.5 sm:gap-4 sm:grid-cols-2 lg:grid-cols-3',
+        $itemCount === 2 => 'flex gap-2.5 overflow-x-auto snap-x snap-proximity no-scrollbar sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible',
+        default => 'flex gap-2.5 overflow-x-auto snap-x snap-proximity no-scrollbar sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible lg:grid-cols-3',
     };
-    // Sabit, dengeli yükseklik: 3 kart lg:grid-cols-3 ile %100 hizalanır
-    $cardHeightClass = 'block w-full h-[145px] sm:h-[160px] lg:h-[175px]';
+
+    // Kart genişlik/yükseklik sınıfları: mobilde yatay rayda %82 genişlikte (görünürlük için), tablet+/masaüstünde tam genişlik
+    $cardWidthClass = $itemCount === 1
+        ? 'block w-full'
+        : 'w-[82%] shrink-0 snap-start sm:w-full';
+    $cardHeightClass = 'h-[145px] sm:h-[160px] lg:h-[175px]';
 @endphp
 
 @if (filled($title))
@@ -53,7 +60,7 @@
                     <a href="{{ $itemUrl }}"
                        wire:navigate
                        role="listitem"
-                       class="group relative overflow-hidden rounded-2xl liquid-glass-card {{ $cardHeightClass }} motion-normal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950"
+                       class="group relative overflow-hidden rounded-2xl liquid-glass-card {{ $cardWidthClass }} {{ $cardHeightClass }} motion-normal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950"
                        aria-label="{{ $itemTitle }}">
 
                         {{-- Arka plan görseli --}}
@@ -121,7 +128,7 @@
                     <a href="{{ $itemUrl }}"
                        wire:navigate
                        role="listitem"
-                       class="group relative overflow-hidden rounded-2xl liquid-glass-card {{ $cardHeightClass }} motion-normal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950"
+                       class="group relative overflow-hidden rounded-2xl liquid-glass-card {{ $cardWidthClass }} {{ $cardHeightClass }} motion-normal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950"
                        aria-label="{{ $itemTitle }}">
 
                         {{-- Arka plan görseli --}}
