@@ -16,7 +16,7 @@
     - Not: panelde `backdrop-blur` KULLANILMAZ; aksi halde backdrop-filter,
       içindeki `fixed` çekmeceyi viewport yerine header'a göre konumlandırır.
 --}}
-<header class="sticky top-0 z-40 w-full" x-data="header" @@keydown.escape.window="mobileOpen = false; searchOpen = false" @@scroll.window.passive="handleScroll()" @@livewire:navigated.window="onLivewireNavigated()">
+<header class="sticky top-0 z-40 w-full [transform:translate3d(0,0,0)] will-change-transform" x-data="header" @@keydown.escape.window="mobileOpen = false; searchOpen = false" @@scroll.window.passive="handleScroll()" @@livewire:navigated.window="onLivewireNavigated()">
     {{-- Katalog sayfası kontrolü: /urunler ve /koleksiyon/* rotaları --}}
     @php
         $isCatalogPage = request()->is('urunler', 'urunler/*', 'koleksiyon', 'koleksiyon/*');
