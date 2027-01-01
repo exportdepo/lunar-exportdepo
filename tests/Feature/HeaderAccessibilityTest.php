@@ -6,6 +6,8 @@ use App\Models\User;
 use DOMDocument;
 use DOMElement;
 use DOMXPath;
+use Lunar\Models\Collection;
+use Lunar\Models\Language;
 use Tests\Concerns\SeedsLunarDefaults;
 use Tests\TestCase;
 
@@ -221,6 +223,86 @@ class HeaderAccessibilityTest extends TestCase
 
         $hamburger = $this->firstNode($xpath, '//header//div[contains(concat(" ", normalize-space(@class), " "), " lg:hidden ") and contains(concat(" ", normalize-space(@class), " "), " flex ") and .//button[@id="mobile-menu-trigger"]]//button[@id="mobile-menu-trigger"]');
         $this->assertNotNull($hamburger, 'Mobil üst satırda hamburger butonu bulunamadı.');
+    }
+
+    public function test_catalog_pages_show_back_button_instead_of_logo_on_mobile(): void
+    {
+        // /urunler sayfasında
+        $xpath = $this->parseHtml($this->get('/urunler')->assertOk()->getContent());
+
+        $mobileTopRow = $this->firstNode($xpath, '//header//div[contains(concat(" ", normalize-space(@class), " "), " lg:hidden ") and contains(concat(" ", normalize-space(@class), " "), " flex ") and .//button[@id="mobile-menu-trigger"]]');
+        $this->assertNotNull($mobileTopRow, 'Mobil üst satır /urunler sayfasında bulunamadı.');
+
+        // Geri butonu olmalı (aria-label="Geri dön")
+        $backButton = $this->firstNode($xpath, '//header//div[contains(concat(" ", normalize-space(@class), " "), " lg:hidden ") and contains(concat(" ", normalize-space(@class), " "), " flex ") and .//button[@id="mobile-menu-trigger"]]//button[@aria-label="Geri dön"]');
+        $this->assertNotNull($backButton, 'Katalog sayfasında mobil üst satırda "Geri dön" butonu bulunamadı.');
+
+        // Logo linki OLMAYACAK
+        $logo = $this->firstNode($xpath, '//header//div[contains(concat(" ", normalize-space(@class), " "), " lg:hidden ") and contains(concat(" ", normalize-space(@class), " "), " flex ") and .//button[@id="mobile-menu-trigger"]]//a[@aria-label="ExportDepo ana sayfa"]');
+        $this->assertNull($logo, 'Katalog sayfasında mobil üst satırda logo olmamalı.');
+
+        // Arama input'u ve hamburger hala olmalı
+        $searchInput = $this->firstNode($xpath, '//header//div[contains(concat(" ", normalize-space(@class), " "), " lg:hidden ") and contains(concat(" ", normalize-space(@class), " "), " flex ") and .//button[@id="mobile-menu-trigger"]]//input[@name="q"]');
+        $this->assertNotNull($searchInput, 'Katalog sayfasında mobil üst satırda arama input\'u bulunamadı.');
+
+        $hamburger = $this->firstNode($xpath, '//header//div[contains(concat(" ", normalize-space(@class), " "), " lg:hidden ") and contains(concat(" ", normalize-space(@class), " "), " flex ") and .//button[@id="mobile-menu-trigger"]]//button[@id="mobile-menu-trigger"]');
+        $this->assertNotNull($hamburger, 'Katalog sayfasında mobil üst satırda hamburger butonu bulunamadı.');
+
+        // /koleksiyon/test-koleksiyon sayfasında da aynı davranış (collection oluştur)
+        $language = Language::factory()->create(['code' => 'tr-'.uniqid(), 'default' => true]);
+        $collection = Collection::factory()->create();
+        $collection->urls()->create(['language_id' => $language->id, 'slug' => 'test-koleksiyon', 'default' => true]);
+
+        $xpath = $this->parseHtml($this->get('/koleksiyon/test-koleksiyon')->assertOk()->getContent());
+
+        $mobileTopRow = $this->firstNode($xpath, '//header//div[contains(concat(" ", normalize-space(@class), " "), " lg:hidden ") and contains(concat(" ", normalize-space(@class), " "), " flex ") and .//button[@id="mobile-menu-trigger"]]');
+        $this->assertNotNull($mobileTopRow, 'Mobil üst satır /koleksiyon/test-koleksiyon sayfasında bulunamadı.');
+
+        $backButton = $this->firstNode($xpath, '//header//div[contains(concat(" ", normalize-space(@class), " "), " lg:hidden ") and contains(concat(" ", normalize-space(@class), " "), " flex ") and .//button[@id="mobile-menu-trigger"]]//button[@aria-label="Geri dön"]');
+        $this->assertNotNull($backButton, 'Koleksiyon sayfasında mobil üst satırda "Geri dön" butonu bulunamadı.');
+
+        $logo = $this->firstNode($xpath, '//header//div[contains(concat(" ", normalize-space(@class), " "), " lg:hidden ") and contains(concat(" ", normalize-space(@class), " "), " flex ") and .//button[@id="mobile-menu-trigger"]]//a[@aria-label="ExportDepo ana sayfa"]');
+        $this->assertNull($logo, 'Koleksiyon sayfasında mobil üst satırda logo olmamalı.');
+    }
+
+    public function test_catalog_pages_hide_mobile_category_navigation(): void
+    {
+        // /urunler sayfasında mobil kategori navigasyonu (hap menüsü) gizli olmalı
+        $xpath = $this->parseHtml($this->get('/urunler')->assertOk()->getContent());
+
+        // aria-label="Mobil kategori navigasyonu" olan nav elementi OLMAYACAK
+        $mobileCategoryNav = $this->firstNode($xpath, '//nav[@aria-label="Mobil kategori navigasyonu"]');
+        $this->assertNull($mobileCategoryNav, 'Katalog sayfasında mobil kategori navigasyonu (hap menüsü) gizli olmalı.');
+
+        // Ana sayfada ise görünür olmalı
+        $xpath = $this->parseHtml($this->get('/')->assertOk()->getContent());
+
+        $mobileCategoryNav = $this->firstNode($xpath, '//nav[@aria-label="Mobil kategori navigasyonu"]');
+        $this->assertNotNull($mobileCategoryNav, 'Ana sayfada mobil kategori navigasyonu (hap menüsü) görünür olmalı.');
+
+        // Hap butonları da olmalı - contains ile metin kontrolü (encoding güvenli)
+        $urunlerPill = $this->firstNode($xpath, '//nav[@aria-label="Mobil kategori navigasyonu"]//a[contains(text(), "Ürünler")]');
+        $this->assertNotNull($urunlerPill, 'Ana sayfada mobil kategori navigasyonunda "Ürünler" hap butonu olmalı.');
+    }
+
+    public function test_home_page_shows_logo_and_mobile_category_navigation(): void
+    {
+        $xpath = $this->parseHtml($this->get('/')->assertOk()->getContent());
+
+        // Mobil üst satırda logo olmalı
+        $mobileTopRow = $this->firstNode($xpath, '//header//div[contains(concat(" ", normalize-space(@class), " "), " lg:hidden ") and contains(concat(" ", normalize-space(@class), " "), " flex ") and .//button[@id="mobile-menu-trigger"]]');
+        $this->assertNotNull($mobileTopRow, 'Mobil üst satır ana sayfada bulunamadı.');
+
+        $logo = $this->firstNode($xpath, '//header//div[contains(concat(" ", normalize-space(@class), " "), " lg:hidden ") and contains(concat(" ", normalize-space(@class), " "), " flex ") and .//button[@id="mobile-menu-trigger"]]//a[@aria-label="ExportDepo ana sayfa"]');
+        $this->assertNotNull($logo, 'Ana sayfada mobil üst satırda logo (link) bulunamadı.');
+
+        // Geri butonu OLMAYACAK
+        $backButton = $this->firstNode($xpath, '//header//div[contains(concat(" ", normalize-space(@class), " "), " lg:hidden ") and contains(concat(" ", normalize-space(@class), " "), " flex ") and .//button[@id="mobile-menu-trigger"]]//button[@aria-label="Geri dön"]');
+        $this->assertNull($backButton, 'Ana sayfada mobil üst satırda "Geri dön" butonu olmamalı.');
+
+        // Mobil kategori navigasyonu görünür olmalı
+        $mobileCategoryNav = $this->firstNode($xpath, '//nav[@aria-label="Mobil kategori navigasyonu"]');
+        $this->assertNotNull($mobileCategoryNav, 'Ana sayfada mobil kategori navigasyonu (hap menüsü) görünür olmalı.');
     }
 
     public function test_header_tab_order_matches_visual_order(): void

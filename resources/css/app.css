@@ -217,7 +217,8 @@
        Sayfa/bileşen dosyalarına manuel `pb-20` veya benzeri sabit alt boşluk
        eklenmez; yalnızca layouts/storefront.blade.php içindeki <main> bu
        değişkeni kullanır. Masaüstünde (md:) dock gizli olduğu için md:pb-0
-       ile ekstra boşluk bırakılmaz. */
+       ile ekstra boşluk bırakılmaz.
+       56px (3.5rem) sabit alt dock yüksekliği + 16px (1rem) footer alt nefes payı = 4.5rem + safe-area. */
     --mobile-dock-offset: calc(4.5rem + env(safe-area-inset-bottom));
 }
 

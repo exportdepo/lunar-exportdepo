@@ -98,7 +98,7 @@
 
 <div
     x-data="{ compact: false }"
-    class="flex items-center gap-1.5 py-1"
+    class="flex items-center gap-1.5 py-0"
     role="group"
     aria-label="{{ __('storefront.quick_filters.aria_label.group') }}"
 >
@@ -107,24 +107,24 @@
     @if ($showMobileControls)
     <div class="lg:hidden shrink-0 flex items-center gap-1.5 z-10">
 
-        {{-- Sırala Butonu --}}
+        {{-- Sırala Butonu — Kompakt h-8 (32px), 44px dokunma genişliği (min-w-[44px]) --}}
         <button
             type="button"
             @click="$dispatch('open-sheet-mobile-sort')"
             aria-label="{{ __('storefront.sort.aria_label') }}"
             aria-expanded="false"
             aria-controls="plp-sort-modal"
-            class="h-9 rounded-full border liquid-glass inline-flex items-center justify-center transition-all duration-200 ease-out motion-reduce:transition-none
+            class="h-8 min-w-[44px] rounded-full border liquid-glass inline-flex items-center justify-center transition-all duration-200 ease-out motion-reduce:transition-none shrink-0
                 {{ $hasActiveSort
                     ? 'border-indigo-500/80 bg-indigo-50/70 text-indigo-700 dark:border-indigo-400/70 dark:bg-indigo-500/15 dark:text-indigo-200'
                     : 'border-white/70 text-slate-700 dark:border-white/15 dark:text-slate-200 hover:border-indigo-500/50 dark:hover:border-indigo-400/50' }}
                 "
-            :class="compact ? 'w-9 px-0' : 'px-3 gap-1.5'"
+            :class="compact ? 'w-8 px-0' : 'px-2.5 gap-1.5'"
         >
             {{-- Yukarı-Aşağı Ok İkonu (Heroicons outline: o-arrows-up-down.svg) --}}
             <svg
                 xmlns="http://www.w3.org/2000/svg"
-                class="h-4 w-4 shrink-0"
+                class="h-3.5 w-3.5 shrink-0"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -145,24 +145,24 @@
             </span>
         </button>
 
-        {{-- Filtrele Butonu --}}
+        {{-- Filtrele Butonu — Kompakt h-8 (32px), 44px dokunma genişliği (min-w-[44px]) --}}
         <button
             type="button"
             @click="$dispatch('open-sheet-mobile-filters')"
             aria-label="{{ __('storefront.filters.aria_label_mobile', ['count' => $activeFilterCount]) }}"
             aria-expanded="false"
             aria-controls="plp-filters-modal"
-            class="h-9 rounded-full border liquid-glass inline-flex items-center justify-center transition-all duration-200 ease-out motion-reduce:transition-none relative
+            class="h-8 min-w-[44px] rounded-full border liquid-glass inline-flex items-center justify-center transition-all duration-200 ease-out motion-reduce:transition-none relative shrink-0
                 {{ $hasActiveFilters
                     ? 'border-indigo-500/80 bg-indigo-50/70 text-indigo-700 dark:border-indigo-400/70 dark:bg-indigo-500/15 dark:text-indigo-200'
                     : 'border-white/70 text-slate-700 dark:border-white/15 dark:text-slate-200 hover:border-indigo-500/50 dark:hover:border-indigo-400/50' }}
                 "
-            :class="compact ? 'w-9 px-0' : 'px-3 gap-1.5'"
+            :class="compact ? 'w-8 px-0' : 'px-2.5 gap-1.5'"
         >
             {{-- Filtre/Kaydırıcı İkonu (Heroicons outline: o-adjustments-horizontal.svg) --}}
             <svg
                 xmlns="http://www.w3.org/2000/svg"
-                class="h-4 w-4 shrink-0"
+                class="h-3.5 w-3.5 shrink-0"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -193,20 +193,20 @@
     </div>
     @endif
 
-    {{-- Sağ Yatay Kaydırılabilir Alan --}}
+    {{-- Sağ Yatay Kaydırılabilir Alan — İçerik dış sarmalayıcının px-4 sm:px-6 sınırında kalmalı --}}
     <div
         class="flex-1 min-w-0 overflow-x-auto no-scrollbar"
         @scroll.passive="compact = $el.scrollLeft > 12"
         role="group"
         aria-label="{{ __('storefront.quick_filters.aria_label.group') }}"
     >
-        <div class="flex items-center gap-1.5 py-0.5 pr-1 min-w-max">
+        <div class="flex items-center gap-1.5 py-0 min-w-max">
 
-            {{-- 5 Hızlı Filtre Butonu --}}
+            {{-- 5 Hızlı Filtre Butonu — Kompakt h-8 (32px), px-2.5, ikon h-3.5 w-3.5 --}}
             @foreach ($filters as $key => $filter)
                 @php
                     $isActive = isset($activeFilters[$key]) && $activeFilters[$key] !== false && $activeFilters[$key] !== null && $activeFilters[$key] !== '';
-                    $baseClasses = 'h-8 rounded-full px-3 inline-flex items-center gap-1.5 text-xs sm:text-sm whitespace-nowrap shrink-0 snap-start motion-fast transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-slate-950';
+                    $baseClasses = 'h-8 rounded-full px-2.5 inline-flex items-center gap-1.5 text-xs whitespace-nowrap shrink-0 snap-start motion-fast transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-slate-950';
                     $inactiveClasses = "{$filter['inactive_bg']} {$filter['inactive_border']} {$filter['inactive_text']} font-medium hover:bg-white/90 dark:hover:bg-slate-700/90 hover:border-slate-200 dark:hover:border-white/20";
                     $activeClasses = "border-2 {$filter['active_border']} {$filter['active_bg']} {$filter['active_text']} font-semibold shadow-md hover:shadow-lg";
                 @endphp
@@ -218,7 +218,8 @@
                     aria-label="{{ $filter['aria_label'] }}"
                     class="{{ $baseClasses }} {{ $isActive ? $activeClasses : $inactiveClasses }}"
                 >
-                    {!! $filter['icon'] !!}
+                    {{-- İkon boyutunu h-3.5 w-3.5'e küçült --}}
+                    {!! str_replace('class="h-4 w-4', 'class="h-3.5 w-3.5', $filter['icon']) !!}
                     <span>{{ $filter['label'] }}</span>
                     @if ($isActive)
                         <span aria-hidden="true" class="flex-shrink-0">{!! $checkIcon !!}</span>
@@ -226,15 +227,15 @@
                 </button>
             @endforeach
 
-            {{-- Temizle butonu: herhangi bir hızlı filtre aktifse göster --}}
+            {{-- Temizle butonu: herhangi bir hızlı filtre aktifse göster — Kompakt h-8 (32px), 44px dokunma genişliği (min-w-[44px]) --}}
             @if ($hasActiveQuickFilters)
                 <button
                     type="button"
                     wire:click="clearQuickFilters"
                     aria-label="{{ __('storefront.quick_filters.clear_aria') }}"
-                    class="h-8 rounded-full px-3 inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium whitespace-nowrap shrink-0 snap-start motion-fast transition-all duration-200 bg-slate-100/80 dark:bg-slate-800/80 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700 hover:bg-slate-200/90 dark:hover:bg-slate-700/90 hover:text-slate-900 dark:hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-slate-950"
+                    class="h-8 min-w-[44px] rounded-full px-2.5 inline-flex items-center gap-1.5 text-xs font-medium whitespace-nowrap shrink-0 snap-start motion-fast transition-all duration-200 bg-slate-100/80 dark:bg-slate-800/80 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700 hover:bg-slate-200/90 dark:hover:bg-slate-700/90 hover:text-slate-900 dark:hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-slate-950"
                 >
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18L18 6M6 6l12 12" /></svg>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18L18 6M6 6l12 12" /></svg>
                     <span>{{ __('storefront.quick_filters.clear') }}</span>
                 </button>
             @endif

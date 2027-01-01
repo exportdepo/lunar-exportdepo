@@ -1,14 +1,14 @@
 {{--
     Mobil alt navigasyon (dock) — yalnızca md:hidden görünür.
     Ana Sayfa, Ürünler, İstek Listesi (canlı rozetli), Sepet (buton + rozet), Hesabım.
-    Dış kapsül: fixed bottom-3 inset-x-4 mx-auto max-w-md (sayfa mobil boşluğu ile hizalı).
-    İç grid: 5 eşit kolon, box-border px-2 py-1.5, gap-0.5.
+    Sabit alt bar: fixed bottom-0 inset-x-0 (ekranın en altına tam genişlikte).
+    İç grid: 5 eşit kolon, box-border px-2 pb-[calc(0.375rem+env(safe-area-inset-bottom))] pt-1.5, gap-0.5.
     Her öğe: min-h-[44px] min-w-0 w-full flex flex-col items-center justify-center.
     Badge'ler ikonun relative sarmalayıcısı içinde; etiketler truncate.
 --}}
-<div class="fixed bottom-3 inset-x-4 mx-auto max-w-md z-40 md:hidden" aria-hidden="false">
+<div class="fixed bottom-0 inset-x-0 z-40 md:hidden" aria-hidden="false">
     <nav aria-label="Mobil alt navigasyon" class="w-full">
-        <div class="liquid-glass grid grid-cols-5 items-center gap-0.5 rounded-full box-border px-2 py-1.5">
+        <div class="liquid-glass grid grid-cols-5 items-center gap-0.5 rounded-none border-x-0 border-b-0 box-border px-2 pb-[calc(0.375rem+env(safe-area-inset-bottom))] pt-1.5">
             {{-- Ana Sayfa --}}
             <a href="{{ url('/') }}"
                wire:navigate

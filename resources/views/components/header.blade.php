@@ -17,17 +17,36 @@
       içindeki `fixed` çekmeceyi viewport yerine header'a göre konumlandırır.
 --}}
 <header class="sticky top-0 z-40 w-full">
+    {{-- Katalog sayfası kontrolü: /urunler ve /koleksiyon/* rotaları --}}
+    @php
+        $isCatalogPage = request()->is('urunler', 'urunler/*', 'koleksiyon', 'koleksiyon/*');
+    @endphp
     <div class="relative isolate rounded-none">
     <div aria-hidden="true" x-data="{ scrolled: window.scrollY > 16 }" @@scroll.window.passive="scrolled = window.scrollY > 16" class="liquid-glass pointer-events-none absolute inset-0 -z-10 rounded-none transition-all duration-200" :class="{ 'liquid-glass-scrolled': scrolled }"></div>
     <div x-data="header" @@keydown.escape.window="mobileOpen = false; searchOpen = false" @@scroll.window.passive="handleScroll()" @@livewire:navigated.window="onLivewireNavigated()" class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         
-        {{-- ÜST SATIR: Mobil + Tablet (kardeş 1) — Logo + Hap Arama + Hamburger --}}
+        {{-- ÜST SATIR: Mobil + Tablet (kardeş 1) — Logo/Geri + Hap Arama + Hamburger --}}
         <div class="flex w-full h-14 lg:h-16 min-w-0 items-center gap-2.5 py-2 lg:hidden" role="banner">
-            {{-- Logo (sol, kompakt, shrink-0) --}}
+            {{-- Logo (sol, kompakt, shrink-0) — Varsayılan sayfalar --}}
+            @unless ($isCatalogPage)
             <a href="{{ url('/') }}" wire:navigate aria-label="ExportDepo ana sayfa" class="flex min-w-0 items-center shrink-0 min-h-[44px]">
                 <img src="{{ asset('images/sitelogo.png') }}" alt="ExportDepo" class="h-6 sm:h-7 w-auto max-w-[120px] sm:max-w-[140px] object-contain shrink-0" loading="lazy" />
                 <span class="sr-only">ExportDepo</span>
             </a>
+            @endunless
+
+            {{-- Geri ok butonu (sol, kompakt, shrink-0) — Katalog sayfaları (/urunler, /koleksiyon/*) --}}
+            @if ($isCatalogPage)
+            <button type="button"
+                    aria-label="Geri dön"
+                    title="Geri dön"
+                    onclick="window.history.length > 1 ? window.history.back() : (window.Livewire?.navigate ? window.Livewire.navigate('{{ url('/') }}') : window.location.assign('{{ url('/') }}'))"
+                    class="inline-flex h-11 w-11 shrink-0 items-center justify-center -ml-3.5 pl-0 rounded-lg text-slate-600 transition-colors hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                </svg>
+            </button>
+            @endif
 
             {{-- Satır içi hap arama alanı (orta, flex-1 min-w-0) --}}
             <form action="{{ route('products.index') }}" method="GET" class="flex-1 min-w-0" role="search">
@@ -44,7 +63,7 @@
                 </div>
             </form>
 
-            {{-- Hamburger menü butonu (sağ, shrink-0) — -mr-2.5 ile sayfa sağ kenarıyla hizalama --}}
+            {{-- Hamburger menü butonu (sağ, shrink-0) — -mr-3.5 ile sayfa sağ kenarıyla hizalama --}}
             <button type="button"
                     id="mobile-menu-trigger"
                     x-ref="mobileTrigger"
@@ -52,7 +71,7 @@
                     :aria-expanded="mobileOpen"
                     aria-controls="mobile-menu"
                     aria-label="Menüyü aç/kapat"
-                    class="inline-flex h-11 w-11 shrink-0 items-center justify-center -mr-2.5 rounded-lg text-slate-600 transition-colors hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800">
+                    class="inline-flex h-11 w-11 shrink-0 items-center justify-center -mr-3.5 pr-0 rounded-lg text-slate-600 transition-colors hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800">
                 <svg x-show="!mobileOpen" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
                 </svg>
@@ -220,7 +239,8 @@
             </div>
         </nav>
 
-        {{-- MOBİL ALT NAVİGASYON: Yatay kaydırılabilir hap butonlar (lg:hidden) --}}
+        {{-- MOBİL ALT NAVİGASYON: Yatay kaydırılabilir hap butonlar (lg:hidden) — Sadece varsayılan sayfalarda --}}
+        @unless ($isCatalogPage)
         <nav
             aria-label="Mobil kategori navigasyonu"
             @@focusin="showSubNav = true"
@@ -278,6 +298,7 @@
                 </div>
             </div>
         </nav>
+        @endunless
 
         {{-- Arama modalı: ikon ile açılır, ekran ortasında modal olarak belirir --}}
         <template x-teleport="body">
