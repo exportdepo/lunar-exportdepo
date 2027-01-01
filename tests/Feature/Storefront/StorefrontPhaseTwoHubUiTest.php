@@ -164,11 +164,17 @@ class StorefrontPhaseTwoHubUiTest extends TestCase
 
     public function test_home_page_strip_and_product_pipeline(): void
     {
+        // Vitrin bloklarını seed et (banner_grid_3, product_carousel Çok Satanlar, product_carousel Öne Çıkan Ürünler)
+        $this->artisan('db:seed', ['--class' => 'Database\Seeders\HomeBannerSectionSeeder']);
+        $this->artisan('db:seed', ['--class' => 'Database\Seeders\HomeProductCarouselSeeder']);
+        $this->artisan('db:seed', ['--class' => 'Database\Seeders\HomeFeaturedProductsSeeder']);
+
         $this->makeProduct('Öne Çıkan Ürün', ['en-cok-satan']);
 
         $response = $this->get('/');
 
         $response->assertOk();
+        // "Öne Çıkan Ürünler" product_carousel (source=featured) üzerinden gelen ürün kartında "En Çok Satan" şeridi görünmeli
         $response->assertSee('En Çok Satan');
     }
 

@@ -1,15 +1,25 @@
 {{--
     Ana sayfa (Phase 4a).
 
-    Akış: Hero Carousel -> Öne Çıkan Ürünler -> Kategoriler -> Tüm Ürünler.
+    Akış: Hero Carousel -> 1. Vitrin Bloğu -> 2. Vitrin Bloğu -> 3. Vitrin Bloğu (Öne Çıkan Ürünler - product_carousel source=featured) -> Kalan Vitrin Blokları -> Kategoriler -> Tüm Ürünler.
     Header arama kutusundan `?q=` geldiğinde hero/kategoriler gizlenir ve
     sayfa doğrudan arama sonuçlarıyla açılır (results-first).
 --}}
 <div>
     @php
-        // Öne çıkanlar: ilk 8 ürün. Kalan ürünler "Tüm Ürünler" bölümünde listelenir.
-        $featuredProducts = array_slice($products, 0, 8);
+        // Kalan ürünler "Tüm Ürünler" bölümünde listelenir (Öne Çıkan Ürünler artık vitrin bloğu olarak yönetiliyor)
         $remainingProducts = array_slice($products, 8);
+
+        // circled_slider hariç vitrin bloklarını ayır (tüm vitrin blokları section-renderer üzerinden render edilir)
+        $nonCircledSections = array_values(array_filter(
+            $homeSections ?? [],
+            fn ($s): bool => (($s['type'] ?? null) !== 'circled_slider')
+        ));
+
+        // İlk 2 vitrin bloğu
+        $firstTwoVitrineSections = array_slice($nonCircledSections, 0, 2);
+        // 3. ve sonrası vitrin blokları (3. = Öne Çıkan Ürünler product_carousel source=featured)
+        $remainingVitrineSections = array_slice($nonCircledSections, 2);
     @endphp
 
     @unless (filled($q))
@@ -44,7 +54,7 @@
                     </p>
 
                     <div class="mt-4 flex w-full flex-col items-center justify-center gap-3 sm:mt-9 sm:w-auto sm:flex-row">
-                        <x-button size="lg" variant="primary" href="#one-cikanlar" class="w-full sm:w-auto motion-fast active:scale-95">
+                        <x-button size="lg" variant="primary" href="#urunler" class="w-full sm:w-auto motion-fast active:scale-95">
                             {{ __('storefront.hero.fallback_primary_cta') }}
                         </x-button>
                         <x-button size="lg" variant="secondary" href="#kategoriler" class="w-full sm:w-auto motion-fast active:scale-95">
@@ -70,40 +80,15 @@
             </section>
         @endif
 
-        {{-- 3) Kalan aktif bölümler (product_carousel, banner_grid_3, popular_categories) --}}
-        @if (! empty($homeSections))
-            @php
-                $nonCircledSections = array_values(array_filter(
-                    $homeSections,
-                    fn ($s): bool => (($s['type'] ?? null) !== 'circled_slider')
-                ));
-            @endphp
-            @if (! empty($nonCircledSections))
-                <x-storefront.section-renderer :sections="$nonCircledSections" :wishlist-ids="$wishlistIds" />
-            @endif
+        {{-- 2) İlk 2 vitrin bloğu (product_carousel, banner_grid_3, popular_categories) --}}
+        @if (! empty($firstTwoVitrineSections))
+            <x-storefront.section-renderer :sections="$firstTwoVitrineSections" :wishlist-ids="$wishlistIds" />
         @endif
 
-        {{-- Öne çıkan ürünler --}}
-        <section id="one-cikanlar" class="mx-auto max-w-7xl px-4 pt-6 sm:pt-10 lg:pt-16 sm:px-6 lg:px-8">
-            <div class="mb-3 sm:mb-5 lg:mb-6 flex flex-wrap items-end justify-between gap-3">
-                <div>
-                    <h2 class="text-2xl font-bold text-optical-base text-slate-900 dark:text-white">Öne Çıkan Ürünler</h2>
-                    <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Sizin için seçtiğimiz popüler ürünler</p>
-                </div>
-            </div>
-
-            <x-cart-alert :message="$cartError" />
-
-            @if (empty($featuredProducts))
-                <x-empty-state title="Henüz ürün yok" description="Demo veri yüklenmedi." />
-            @else
-                @include('livewire.storefront.partials.product-grid', [
-                    'gridProducts' => $featuredProducts,
-                    'wishlistIds' => $wishlistIds,
-                    'gridClasses' => 'grid grid-cols-2 gap-3 sm:gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5',
-                ])
-            @endif
-        </section>
+        {{-- 3) 3. ve sonrası vitrin blokları (3. = Öne Çıkan Ürünler product_carousel source=featured) --}}
+        @if (! empty($remainingVitrineSections))
+            <x-storefront.section-renderer :sections="$remainingVitrineSections" :wishlist-ids="$wishlistIds" />
+        @endif
 
         {{-- Kategoriler --}}
         @if (!empty($collections))
@@ -185,7 +170,7 @@
                     <x-button href="{{ url('/') }}" size="sm" wire:navigate>Tüm ürünlere dön</x-button>
                 </x-empty-state>
             @else
-                @include('livewire.storefront.partials.product-grid', [
+                @include('livewire/storefront.partials.product-grid', [
                     'gridProducts' => $products,
                     'wishlistIds' => $wishlistIds,
                     'gridClasses' => 'grid grid-cols-2 gap-3 sm:gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5',

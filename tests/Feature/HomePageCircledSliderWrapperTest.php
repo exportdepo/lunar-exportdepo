@@ -49,13 +49,23 @@ class HomePageCircledSliderWrapperTest extends TestCase
 
     /**
      * Hero carousel ve diğer bölümler de aynı sarmalayıcıyı kullanmalı (tutarlılık testi).
+     * product_carousel (Öne Çıkan Ürünler) bölümü max-w-7xl sarmalayıcısını kullanır.
      */
     public function test_home_page_sections_use_consistent_container_width(): void
     {
         $view = view('livewire.storefront.home-page', [
             'q' => null,
             'heroSlides' => [],
-            'homeSections' => [],
+            'homeSections' => [
+                [
+                    'type' => 'product_carousel',
+                    'title' => 'Öne Çıkan Ürünler',
+                    'products' => [
+                        ['id' => 1, 'name' => 'Test Ürün', 'image_url' => '/test.jpg', 'url' => '/test'],
+                    ],
+                    'config' => ['source' => 'featured', 'limit' => 8],
+                ],
+            ],
             'products' => [],
             'collections' => [],
             'wishlistIds' => [],
@@ -65,14 +75,7 @@ class HomePageCircledSliderWrapperTest extends TestCase
         $html = $view->render();
         $html = html_entity_decode($html, ENT_QUOTES | ENT_HTML5, 'UTF-8');
 
-        // Hero carousel (fallback) ve diğer bölümler max-w-7xl kullanmalı
-        // Featured products section: mx-auto max-w-7xl px-4 pt-16 sm:px-6 lg:px-8
-        $this->assertStringContainsString('mx-auto max-w-7xl px-4', $html);
-
-        // Categories section: mx-auto max-w-7xl px-4 pt-16 sm:px-6 lg:px-8
-        // All products section: mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8
-
-        // circled_slider wrapper: mx-auto max-w-7xl px-4 pt-4 sm:px-6 lg:px-8
-        // pt-4 yerine pt-16 diğer bölümlerde, bu circled_slider'ın hero carousel'ın hemen üstünde olması için
+        // product_carousel (Öne Çıkan Ürünler) bölümü mx-auto w-full max-w-7xl px-4 pt-10 sm:px-6 sm:pt-12 lg:px-8 kullanmalı
+        $this->assertStringContainsString('mx-auto w-full max-w-7xl px-4', $html);
     }
 }
