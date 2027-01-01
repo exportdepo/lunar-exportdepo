@@ -6,7 +6,7 @@
     Her öğe: min-h-[44px] min-w-0 w-full flex flex-col items-center justify-center.
     Badge'ler ikonun relative sarmalayıcısı içinde; etiketler truncate.
 --}}
-<div class="fixed bottom-0 inset-x-0 z-40 md:hidden" aria-hidden="false">
+<div class="fixed bottom-0 inset-x-0 z-40 md:hidden [transform:translate3d(0,0,0)] will-change-transform" aria-hidden="false">
     <nav aria-label="Mobil alt navigasyon" class="w-full">
         <div class="liquid-glass grid grid-cols-5 items-center gap-0.5 rounded-none border-x-0 border-b-0 box-border px-2 pb-[calc(0.375rem+env(safe-area-inset-bottom))] pt-1.5">
             {{-- Ana Sayfa --}}
