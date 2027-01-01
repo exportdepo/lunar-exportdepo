@@ -21,6 +21,11 @@ use Tests\TestCase;
  * Kapsam: spinbutton rolü ve değer/aralık nitelikleri (WCAG 4.1.2),
  * +/- düğmelerinde ok tuşu desteği (WCAG 2.1.1) ve hata mesajının
  * giriş alanına bağlanması (WCAG 3.3.1 / 4.1.3).
+ *
+ * Not: Ürün sayfasında (PDP) adet stepper kaldırıldı; artık Sepete Ekle +
+ * Şimdi Al + Kalp 3'lü tek satır düzeni kullanılıyor. Bu dosyadaki PDP
+ * stepper testleri kaldırıldı, sadece sepet sayfası (cart-page) stepper
+ * testleri korunuyor.
  */
 class StorefrontQuantityAccessibilityTest extends TestCase
 {
@@ -41,28 +46,49 @@ class StorefrontQuantityAccessibilityTest extends TestCase
         parent::tearDown();
     }
 
-    public function test_product_page_quantity_input_exposes_spinbutton_semantics(): void
+    /**
+     * PDP'de artık adet stepper/input yok; Sepete Ekle + Şimdi Al + Kalp
+     * 3'lü tek satır düzeni olduğunu doğrula.
+     */
+    public function test_product_page_has_no_quantity_stepper_but_three_button_row(): void
     {
         $xpath = $this->parseHtml($this->productPageHtml(stock: 7));
 
-        $input = $this->firstNode($xpath, '//input[@id="quantity"]');
+        // Adet girişi (spinbutton) PDP'de bulunmamalı
+        $this->assertNull(
+            $this->firstNode($xpath, '//input[@id="quantity"]'),
+            'PDP\'de adet girişi (quantity) render edilmemeli.'
+        );
 
-        $this->assertNotNull($input, 'Ürün sayfasındaki adet girişi bulunamadı.');
-        $this->assertSame(
-            'spinbutton',
-            $input->getAttribute('role'),
-            'Adet girişi spinbutton rolünü taşımalı.',
+        // Stepper +/- düğmeleri PDP'de bulunmamalı
+        $this->assertNull(
+            $this->firstNode($xpath, '//button[@aria-label="Adedi artır"]'),
+            'PDP\'de "Adedi artır" stepper düğmesi render edilmemeli.'
         );
-        $this->assertSame('1', $input->getAttribute('aria-valuemin'));
-        $this->assertSame(
-            '7',
-            $input->getAttribute(':aria-valuemax'),
-            'Azami değer stokla (7) eşleşmeli.',
+        $this->assertNull(
+            $this->firstNode($xpath, '//button[@aria-label="Adedi azalt"]'),
+            'PDP\'de "Adedi azalt" stepper düğmesi render edilmemeli.'
         );
-        $this->assertStringContainsString(
-            'Number(qty)',
-            (string) $input->getAttribute(':aria-valuenow'),
-            'Anlık değer, girişin gerçek değeriyle senkron olmalı.',
+
+        // Sepete Ekle butonu (primary) bulunmalı - x-button type="submit" "Sepet" metniyle render edilir
+        $addToCart = $this->firstNode($xpath, '//form[@*[local-name()="wire:submit"]="addToCart"]//button[@type="submit"]');
+        $this->assertNotNull($addToCart, 'PDP\'de "Sepete Ekle" butonu (type="submit") bulunmalı.');
+        $this->assertStringContainsString('Sepet', $addToCart->textContent, '"Sepete Ekle" butonunda "Sepet" metni olmalı.');
+
+        // Şimdi Al butonu (variant_id varsa) bulunmalı
+        $buyNow = $this->firstNode($xpath, '//form[@*[local-name()="wire:submit"]="addToCart"]//button[contains(., "Şimdi Al")]');
+        $this->assertNotNull($buyNow, 'PDP\'de "Şimdi Al" butonu bulunmalı (variant_id varsa).');
+
+        // İstek Listesi kalp butonu (en sağda) bulunmalı
+        $wishlist = $this->firstNode($xpath, '//button[contains(@aria-label, "İstek listesine ekle") or contains(@aria-label, "İstek listesinden çıkar")]');
+        $this->assertNotNull($wishlist, 'PDP\'de İstek Listesi kalp butonu bulunmalı.');
+
+        // Üç buton aynı flex container içinde yan yana (form içinde)
+        $form = $this->firstNode($xpath, '//form[@*[local-name()="wire:submit"]="addToCart"]');
+        $this->assertNotNull($form, 'Satın alma formu bulunmalı.');
+        $this->assertTrue(
+            $this->hasClass($form, 'flex'),
+            'Form flex container olmalı (3 buton yan yana).'
         );
     }
 
@@ -96,29 +122,6 @@ class StorefrontQuantityAccessibilityTest extends TestCase
         );
     }
 
-    public function test_product_page_quantity_exposes_its_value_before_alpine_initialises(): void
-    {
-        $xpath = $this->parseHtml($this->productPageHtml(stock: 7));
-
-        $input = $this->firstNode($xpath, '//input[@id="quantity"]');
-
-        $this->assertNotNull($input, 'Adet girişi bulunamadı.');
-
-        // Alpine başlamadan önce de spinbutton bir değer taşımalı; aksi halde
-        // ekran okuyucu "değeri yok" derken görünen alanda `1` yazar
-        // (WCAG 4.1.2).
-        $this->assertSame(
-            '1',
-            $input->getAttribute('aria-valuenow'),
-            'Sunucu tarafında ilk adet değeri aria-valuenow olarak yazılmalı.',
-        );
-        $this->assertSame(
-            '1',
-            $input->getAttribute('value'),
-            'Sunucu tarafında ilk adet değeri görünen alana da yazılmalı.',
-        );
-    }
-
     public function test_cart_page_quantity_exposes_its_value_before_alpine_initialises(): void
     {
         $xpath = $this->parseHtml($this->cartPageHtml());
@@ -135,42 +138,6 @@ class StorefrontQuantityAccessibilityTest extends TestCase
             '1',
             $input->getAttribute('value'),
             'Sunucu tarafında satır adedi görünen alana da yazılmalı.',
-        );
-    }
-
-    public function test_product_page_quantity_value_is_omitted_while_the_field_is_empty(): void
-    {
-        $xpath = $this->parseHtml($this->productPageHtml(stock: 7));
-
-        $input = $this->firstNode($xpath, '//input[@id="quantity"]');
-
-        $this->assertNotNull($input, 'Adet girişi bulunamadı.');
-
-        $expression = (string) $input->getAttribute(':aria-valuenow');
-
-        // `aria-valuenow` gerçek değeri yansıtmalı (WCAG 4.1.2). Kullanıcı
-        // alanı temizlediğinde Alpine modeli boş değere düşer; "1" değerine
-        // düşmek görünmeyen bir değer bildirir. Değer yoksa nitelik
-        // kaldırılmalı.
-        //
-        // Sentinel olarak `undefined` kullanılamaz: Alpine kapsamında bu
-        // identifier boş string'e çözülüyor ve nitelik `aria-valuenow=""`
-        // olarak kalıyor (kaldırılmıyor). `false`/`null` güvenli seçeneklerdir.
-        $this->assertDoesNotMatchRegularExpression(
-            '/\|\|\s*1\b/',
-            $expression,
-            'Boş adet alanı "1" olarak bildirilmemeli (aria-valuenow yalanı).',
-        );
-        $this->assertMatchesRegularExpression(
-            '/:\s*(false|null)\s*$/',
-            trim($expression),
-            'Geçerli sayı olmayan modelde aria-valuenow kaldırılmalı (false/null).',
-        );
-        $this->assertDoesNotMatchRegularExpression(
-            '/\bundefined\b/',
-            $expression,
-            '`undefined` sentinel olarak kullanılmamalı; Alpine kapsamında boş '
-                .'string\'e çözülür ve nitelik DOM\'dan kaldırılmaz.',
         );
     }
 
@@ -198,39 +165,7 @@ class StorefrontQuantityAccessibilityTest extends TestCase
             '/\bundefined\b/',
             $expression,
             '`undefined` sentinel olarak kullanılmamalı; Alpine kapsamında boş '
-                .'string\'e çözülür ve nitelik DOM\'dan kaldırılmaz.',
-        );
-    }
-
-    public function test_product_page_stepper_buttons_support_arrow_keys(): void
-    {
-        $xpath = $this->parseHtml($this->productPageHtml(stock: 7));
-
-        $increase = $this->firstNode($xpath, '//button[@aria-label="Adedi artır"]');
-        $decrease = $this->firstNode($xpath, '//button[@aria-label="Adedi azalt"]');
-
-        $this->assertNotNull($increase, 'Adedi artır düğmesi bulunamadı.');
-        $this->assertNotNull($decrease, 'Adedi azalt düğmesi bulunamadı.');
-
-        // Ok tuşu, düğmenin kendi işlemini yapmalı (tıklamayla aynı).
-        $this->assertTrue(
-            $increase->hasAttribute('data-a11y-keydown.up.prevent'),
-            '"Adedi artır" düğmesi yukarı ok tuşunu desteklemeli.',
-        );
-        $this->assertSame(
-            $increase->getAttribute('data-a11y-click'),
-            $increase->getAttribute('data-a11y-keydown.up.prevent'),
-            'Yukarı ok tuşu, tıklama ile aynı işlemi yapmalı.',
-        );
-
-        $this->assertTrue(
-            $decrease->hasAttribute('data-a11y-keydown.down.prevent'),
-            '"Adedi azalt" düğmesi aşağı ok tuşunu desteklemeli.',
-        );
-        $this->assertSame(
-            $decrease->getAttribute('data-a11y-click'),
-            $decrease->getAttribute('data-a11y-keydown.down.prevent'),
-            'Aşağı ok tuşu, tıklama ile aynı işlemi yapmalı.',
+            .'string\'e çözülür ve nitelik DOM\'dan kaldırılmaz.',
         );
     }
 
@@ -262,50 +197,6 @@ class StorefrontQuantityAccessibilityTest extends TestCase
             $decrease->getAttribute('data-a11y-click'),
             $decrease->getAttribute('data-a11y-keydown.down.prevent'),
             'Aşağı ok tuşu, tıklama ile aynı işlemi yapmalı.',
-        );
-    }
-
-    public function test_product_page_quantity_error_is_described_by_the_input(): void
-    {
-        $product = $this->publishedProductWithVariant(stock: 7);
-        $slug = $product->urls->first()->slug;
-
-        // Stoktan fazla adet → "quantity" hata torbası dolar.
-        $xpath = $this->parseHtml(
-            Livewire::test(ProductPage::class, ['slug' => $slug])
-                ->set('quantity', 99)
-                ->call('addToCart')
-                ->html(),
-        );
-
-        $input = $this->firstNode($xpath, '//input[@id="quantity"]');
-        $error = $this->firstNode($xpath, '//p[@id="quantity-error"]');
-
-        $this->assertNotNull($error, 'Adet hata mesajının kimliği olmalı.');
-        $this->assertNotNull($input, 'Adet girişi bulunamadı.');
-        $this->assertSame(
-            'quantity-error',
-            $input->getAttribute('aria-describedby'),
-            'Hata mesajı, adet girişine bağlanmalı.',
-        );
-        $this->assertSame(
-            'true',
-            $input->getAttribute('aria-invalid'),
-            'Hatalı adet girişi aria-invalid ile işaretlenmeli.',
-        );
-    }
-
-    public function test_product_page_quantity_input_has_no_dangling_description_without_error(): void
-    {
-        $xpath = $this->parseHtml($this->productPageHtml(stock: 7));
-
-        $input = $this->firstNode($xpath, '//input[@id="quantity"]');
-
-        $this->assertNotNull($input, 'Adet girişi bulunamadı.');
-        $this->assertSame(
-            '',
-            $input->getAttribute('aria-describedby'),
-            'Hata yokken var olmayan bir öğeye işaret edilmemeli.',
         );
     }
 
@@ -428,7 +319,7 @@ class StorefrontQuantityAccessibilityTest extends TestCase
         $this->assertNull(
             $component->get('rejectedLineId'),
             'Sepet kaybolduğunda reddedilen satır durumu temizlenmeli; aksi halde '
-                .'görünmeyen bir hata mesajına bağlanan aria-invalid kalır.',
+            .'görünmeyen bir hata mesajına bağlanan aria-invalid kalır.',
         );
     }
 
@@ -445,36 +336,6 @@ class StorefrontQuantityAccessibilityTest extends TestCase
             ->call('updateQuantity', $lineIds[0], '')
             ->assertHasNoErrors()
             ->assertSet('lines', fn (array $lines): bool => count($lines) === 1);
-    }
-
-    public function test_product_page_accepts_an_empty_quantity_and_reports_it_in_turkish(): void
-    {
-        $product = $this->publishedProductWithVariant(stock: 7);
-
-        $component = new ProductPage;
-        $component->mount($product->urls->first()->slug);
-
-        // Kullanıcı adet alanını temizleyip "Sepete Ekle" düğmesine basar.
-        // Boş değer sunucuya `null` olarak gider ve hata mesajı üretmelidir.
-        // Özellik `int` tipinde kalsaydı Livewire onu `unset()` eder ve 500
-        // hatası oluşurdu (WCAG 3.3.1).
-        $component->quantity = null;
-
-        $component->addToCart();
-
-        $this->assertTrue(
-            $component->getErrorBag()->has('quantity'),
-            'Boş adet için hata mesajı üretilmeli.',
-        );
-        $this->assertSame(
-            ['Lütfen geçerli bir adet girin.'],
-            $component->getErrorBag()->get('quantity'),
-            'Hata mesajı Türkçe olmalı.',
-        );
-        $this->assertFalse(
-            $component->added,
-            'Boş adetle ürün sepete eklenmemeli.',
-        );
     }
 
     public function test_cart_page_rejects_a_client_supplied_rejected_line_id(): void
@@ -572,16 +433,6 @@ class StorefrontQuantityAccessibilityTest extends TestCase
     }
 
     /**
-     * Ürün sayfasının HTML çıktısı.
-     */
-    private function productPageHtml(int $stock): string
-    {
-        $product = $this->publishedProductWithVariant(stock: $stock);
-
-        return Livewire::test(ProductPage::class, ['slug' => $product->urls->first()->slug])->html();
-    }
-
-    /**
      * Sepet sayfasının HTML çıktısı (tek ürünlü sepet).
      */
     private function cartPageHtml(): string
@@ -633,6 +484,13 @@ class StorefrontQuantityAccessibilityTest extends TestCase
             ->all();
     }
 
+    private function productPageHtml(int $stock): string
+    {
+        $product = $this->publishedProductWithVariant(stock: $stock);
+
+        return Livewire::test(ProductPage::class, ['slug' => $product->urls->first()->slug])->html();
+    }
+
     private function parseHtml(string $html): DOMXPath
     {
         $document = new DOMDocument;
@@ -661,6 +519,13 @@ class StorefrontQuantityAccessibilityTest extends TestCase
         $node = $nodes->item(0);
 
         return $node instanceof DOMElement ? $node : null;
+    }
+
+    private function hasClass(DOMElement $element, string $class): bool
+    {
+        $classes = explode(' ', $element->getAttribute('class') ?? '');
+
+        return in_array($class, $classes, true);
     }
 }
 

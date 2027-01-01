@@ -41,9 +41,9 @@ class FooterAccessibilityTest extends TestCase
         $classes = $footer->getAttribute('class');
 
         $this->assertStringContainsString(
-            'pb-24',
+            'pb-[var(--mobile-dock-offset)]',
             $classes,
-            'Footer mobile-dock çakışma koruması için pb-24 sınıfını taşımalı.'
+            'Footer mobile-dock çakışma koruması için pb-[var(--mobile-dock-offset)] sınıfını taşımalı.'
         );
 
         $this->assertStringContainsString(

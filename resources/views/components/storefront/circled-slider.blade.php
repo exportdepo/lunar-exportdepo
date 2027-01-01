@@ -51,7 +51,7 @@
         <div x-ref="track"
              role="list"
              aria-label="{{ $ariaLabel }}"
-             class="flex gap-3 sm:gap-4 overflow-x-auto snap-x snap-mandatory no-scrollbar -mb-2 pb-2">
+             class="flex gap-2.5 sm:gap-4 overflow-x-auto snap-x snap-mandatory no-scrollbar -mb-2 pb-2">
             @foreach ($items as $item)
                 @php
                     $itemTitle = $item['title'] ?? null;

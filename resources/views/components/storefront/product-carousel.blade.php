@@ -11,10 +11,12 @@
     Props:
         - section: array { title, subtitle?, cta_label, cta_url, ends_at, products, config }
         - wishlistIds: list<int>
+        - inline: bool (true = grid layout for product page related products)
 --}}
 @props([
     'section' => [],
     'wishlistIds' => [],
+    'inline' => false,
 ])
 
 @php
@@ -28,9 +30,13 @@
 @endphp
 
 @if (! empty($products))
-    <section class="mx-auto w-full max-w-7xl px-4 pt-10 sm:px-6 sm:pt-12 lg:px-8">
+    @if ($inline)
+        <section class="pt-4 sm:pt-6 lg:pt-8" aria-labelledby="related-products-heading">
+    @else
+        <section class="mx-auto w-full max-w-7xl px-4 pt-10 sm:px-6 sm:pt-12 lg:px-8">
+    @endif
         {{-- Üst başlık çubuğu --}}
-        <div class="mb-5 flex flex-wrap items-center justify-between gap-2">
+        <div class="mb-3 sm:mb-5 flex flex-wrap items-center justify-between gap-2">
             @if (filled($title))
                 <h2 class="text-xl font-bold text-optical-base text-slate-900 sm:text-2xl dark:text-white">{{ $title }}</h2>
             @endif
@@ -67,61 +73,76 @@
             @endif
         </div>
 
-        {{-- Yatay kaydırma rayı --}}
-        <div x-data="{
-                        atStart: true,
-                        atEnd: false,
-                        init() {
-                            this.$nextTick(() => {
-                                this.update();
-                                const track = this.$refs.track;
-                                if (track) {
-                                    track.addEventListener('scroll', this.update, { passive: true });
-                                    const ro = new ResizeObserver(() => this.update());
-                                    ro.observe(track);
-                                    this._ro = ro;
+        {{-- İçerik: inline modda mobilde yatay kaydırma, masaüstünde 5'li grid --}}
+        @if ($inline)
+            {{-- Horizontal scroll on mobile, 5-column grid on desktop --}}
+            <div class="flex gap-3 overflow-x-auto snap-x snap-proximity no-scrollbar pb-1 lg:grid lg:grid-cols-5 lg:gap-4 lg:overflow-visible lg:pb-0" role="list" aria-label="{{ $ariaLabel }}">
+                @foreach ($products as $item)
+                    <div role="listitem" class="w-[46%] sm:w-[31%] shrink-0 snap-start min-w-0 lg:w-auto">
+                        <x-product-card :product="$item"
+                                        :add-to-cart="false"
+                                        :show-wishlist="true"
+                                        :in-wishlist="in_array($item['id'], $wishlistIds, true)"
+                                        :disable-hover-shadow="true" />
+                    </div>
+                @endforeach
+            </div>
+        @else
+            {{-- Yatay kaydırma rayı (normal carousel) --}}
+            <div x-data="{
+                            atStart: true,
+                            atEnd: false,
+                            init() {
+                                this.$nextTick(() => {
+                                    this.update();
+                                    const track = this.$refs.track;
+                                    if (track) {
+                                        track.addEventListener('scroll', this.update, { passive: true });
+                                        const ro = new ResizeObserver(() => this.update());
+                                        ro.observe(track);
+                                        this._ro = ro;
+                                    }
+                                    window.addEventListener('resize', this.update);
+                                });
+                            },
+                            update() {
+                                const t = this.$refs.track;
+                                if (!t) return;
+                                this.atStart = t.scrollLeft <= 2;
+                                this.atEnd = t.scrollLeft + t.clientWidth >= t.scrollWidth - 2;
+                            },
+                            scrollPrev() {
+                                const t = this.$refs.track;
+                                if (!t) return;
+                                const step = Math.max(260, Math.round(t.clientWidth * 0.75));
+                                t.scrollBy({ left: -step, behavior: 'smooth' });
+                            },
+                            scrollNext() {
+                                const t = this.$refs.track;
+                                if (!t) return;
+                                const step = Math.max(260, Math.round(t.clientWidth * 0.75));
+                                t.scrollBy({ left: step, behavior: 'smooth' });
+                            },
+                            destroy() {
+                                const t = this.$refs.track;
+                                if (t) {
+                                    t.removeEventListener('scroll', this.update);
                                 }
-                                window.addEventListener('resize', this.update);
-                            });
-                        },
-                        update() {
-                            const t = this.$refs.track;
-                            if (!t) return;
-                            this.atStart = t.scrollLeft <= 2;
-                            this.atEnd = t.scrollLeft + t.clientWidth >= t.scrollWidth - 2;
-                        },
-                        scrollPrev() {
-                            const t = this.$refs.track;
-                            if (!t) return;
-                            const step = Math.max(260, Math.round(t.clientWidth * 0.75));
-                            t.scrollBy({ left: -step, behavior: 'smooth' });
-                        },
-                        scrollNext() {
-                            const t = this.$refs.track;
-                            if (!t) return;
-                            const step = Math.max(260, Math.round(t.clientWidth * 0.75));
-                            t.scrollBy({ left: step, behavior: 'smooth' });
-                        },
-                        destroy() {
-                            const t = this.$refs.track;
-                            if (t) {
-                                t.removeEventListener('scroll', this.update);
+                                if (this._ro) {
+                                    this._ro.disconnect();
+                                }
+                                window.removeEventListener('resize', this.update);
                             }
-                            if (this._ro) {
-                                this._ro.disconnect();
-                            }
-                            window.removeEventListener('resize', this.update);
-                        }
-                    }"
-             x-init="init()"
-             @destroy.window="destroy()"
-             class="relative"
-        >
+                        }"
+                 x-init="init()"
+                 @destroy.window="destroy()"
+                 class="relative"
+            >
             <div x-ref="track"
                  role="list"
                  aria-label="{{ $ariaLabel }}"
                  @scroll.passive="update()"
-                 class="flex gap-3 overflow-x-auto snap-x snap-proximity no-scrollbar -mb-2 pb-2 scroll-smooth">
+                 class="flex gap-2.5 sm:gap-3 overflow-x-auto snap-x snap-proximity no-scrollbar -mb-2 pb-2 scroll-smooth">
                 @foreach ($products as $item)
                     <div role="listitem" class="w-[176px] sm:w-[216px] lg:w-[224px] shrink-0 snap-start">
                         <x-product-card :product="$item"
@@ -160,5 +181,10 @@
                 </svg>
             </button>
         </div>
-    </section>
+        @endif
+    @if ($inline)
+        </section>
+    @else
+        </section>
+    @endif
 @endif

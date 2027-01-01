@@ -300,23 +300,74 @@ class StorefrontProductAccessibilityTest extends TestCase
             Livewire::test(ProductPage::class, ['slug' => $fixture['slug']])->html(),
         );
 
-        // Sepete Ekle formu: mobilde tek satıra zorlanmamalı; 320-390px'de
-        // yatay taşmayı önlemek için flex-wrap kullanmalı, flex-nowrap
-        // içermemeli (sm:flex-nowrap sadece 640px+'de tek satıra darar).
-        // form üzerine quantity input'ıyla seçilir (@wire:submit içeriği
-        // DOMXPath'te isim alanı öneki olarak yorumlanabilir).
+        // Sepete Ekle formu: yeni tek satır 3'lü düzen (Sepete Ekle + Şimdi Al + Kalp).
+        // Mobilde flex-wrap ile alt satıra geçebilir, tablet+/masaüstünde tek satır.
+        // form @wire:submit="addToCart" ile seçilir (wire:submit colon içerdiği için
+        // XPath'te @*[local-name()='wire:submit'] kullanılır).
         $form = $this->firstNode(
             $xpath,
-            '//*[local-name()="form"][.//*[local-name()="input" and @id="quantity"]]',
+            '//form[@*[local-name()="wire:submit"]="addToCart"]',
         );
         $this->assertNotNull($form, 'Sepete Ekle formu bulunamadı.');
         $this->assertTrue(
-            $this->hasClass($form, 'flex-wrap'),
-            'Sepete Ekle formunda mobilde flex-wrap olmalı (tek-satır zorlaması yok).',
+            $this->hasClass($form, 'flex'),
+            'Sepete Ekle formu flex container olmalı (3 buton yan yana).',
         );
-        $this->assertFalse(
-            $this->hasClass($form, 'flex-nowrap'),
-            'Sepete Ekle formunda flex-nowrap olmamalı (320-390px genişlikte yatay taşma riski).',
+        $this->assertTrue(
+            $this->hasClass($form, 'items-center'),
+            'Form öğeleri dikeyde ortalanmalı (items-center).',
+        );
+        $this->assertTrue(
+            $this->hasClass($form, 'gap-2'),
+            'Form öğeleri arası boşluk olmalı (gap-2).',
+        );
+        $this->assertTrue(
+            $this->hasClass($form, 'sm:gap-3'),
+            'Tablet+/masaüstünde form öğeleri arası boşluk genişlemeli (sm:gap-3).',
+        );
+        $this->assertTrue(
+            $this->hasClass($form, 'w-full'),
+            'Sepete Ekle formu tam genişlikte olmalı.',
+        );
+        $this->assertTrue(
+            $this->hasClass($form, 'min-w-0'),
+            'Sepete Ekle formu min-w-0 ile daraltılabilir olmalı.',
+        );
+
+        // Üç buton aynı flex container içinde yan yana
+        $addToCart = $this->firstNode($xpath, '//form[@*[local-name()="wire:submit"]="addToCart"]//button[@type="submit"]');
+        $this->assertNotNull($addToCart, 'PDP\'de "Sepete Ekle" butonu (type="submit") bulunmalı.');
+        $this->assertTrue(
+            $this->hasClass($addToCart, 'flex-1'),
+            '"Sepete Ekle" butonu flex-1 ile eşit genişlikte olmalı.',
+        );
+        $this->assertTrue(
+            $this->hasClass($addToCart, 'min-h-[44px]'),
+            '"Sepete Ekle" butonu 44px dokunma hedefi olmalı.',
+        );
+
+        // Şimdi Al butonu (variant_id varsa)
+        $buyNow = $this->firstNode($xpath, '//form[@*[local-name()="wire:submit"]="addToCart"]//button[contains(., "Şimdi Al")]');
+        $this->assertNotNull($buyNow, 'PDP\'de "Şimdi Al" butonu bulunmalı (variant_id varsa).');
+        $this->assertTrue(
+            $this->hasClass($buyNow, 'flex-1'),
+            '"Şimdi Al" butonu flex-1 ile eşit genişlikte olmalı.',
+        );
+        $this->assertTrue(
+            $this->hasClass($buyNow, 'border-indigo-500/40'),
+            '"Şimdi Al" butonu indigo/40 çerçeveli olmalı (Spatial Koyu Cam stili).',
+        );
+
+        // İstek Listesi kalp butonu (en sağda)
+        $wishlist = $this->firstNode($xpath, '//form[@*[local-name()="wire:submit"]="addToCart"]//button[contains(@aria-label, "İstek listesine ekle") or contains(@aria-label, "İstek listesinden çıkar")]');
+        $this->assertNotNull($wishlist, 'PDP\'de İstek Listesi kalp butonu bulunmalı.');
+        $this->assertTrue(
+            $this->hasClass($wishlist, 'h-11'),
+            'Kalp butonu h-11 (44px) dokunma hedefi olmalı.',
+        );
+        $this->assertTrue(
+            $this->hasClass($wishlist, 'w-11'),
+            'Kalp butonu w-11 (44px) dokunma hedefi olmalı.',
         );
 
         // Ürün sekme şeridi: gövdeyi genişletmeyecek, kendi içinde kaydırılmalı.
@@ -339,18 +390,12 @@ class StorefrontProductAccessibilityTest extends TestCase
             );
         }
 
-        // Miktar artır/azalt düğmeleri: en az 40px dokunma hedefi (w-10 × h-full
-        // üzerindeki h-11 stepper = 44px).
+        // PDP'de adet stepper kaldırıldı; Sepete Ekle + Şimdi Al + Kalp 3'lü
+        // tek satır düzeni kullanılıyor. Stepper butonları PDP'de render edilmez.
         foreach (['Adedi azalt', 'Adedi artır'] as $label) {
-            $button = $this->firstNode($xpath, '//button[@aria-label="'.$label.'"]');
-            $this->assertNotNull($button, "Stepper düğmesi '{$label}' bulunamadı.");
-            $this->assertTrue(
-                $this->hasClass($button, 'w-10'),
-                "Stepper düğmesi '{$label}' en az 40px genişlikte (w-10) olmalı.",
-            );
-            $this->assertTrue(
-                $this->hasClass($button, 'h-full'),
-                "Stepper düğmesi '{$label}' stepper yüksekliğini doldurmalı (h-full, 44px).",
+            $this->assertNull(
+                $this->firstNode($xpath, '//button[@aria-label="'.$label.'"]'),
+                "PDP'de stepper düğmesi '{$label}' render edilmemeli."
             );
         }
     }

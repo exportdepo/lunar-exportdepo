@@ -12,7 +12,7 @@
     - İçerik header.blade.php ile birebir aynı genişlikte (mx-auto max-w-7xl px-4 sm:px-6 lg:px-8)
       yüzen cam kapsül (.liquid-glass rounded-3xl) içinde.
 --}}
-<footer class="mt-4 pb-24 md:pb-8">
+<footer class="mt-3 pb-[var(--mobile-dock-offset)] md:mt-4 md:pb-8">
     {{-- Yüzen cam kapsül: header ile aynı max-w-7xl ve padding değerleri --}}
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div

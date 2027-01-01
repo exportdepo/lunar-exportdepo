@@ -16,18 +16,37 @@
     - Not: panelde `backdrop-blur` KULLANILMAZ; aksi halde backdrop-filter,
       içindeki `fixed` çekmeceyi viewport yerine header'a göre konumlandırır.
 --}}
-<header class="sticky top-0 z-40 w-full">
+<header class="sticky top-0 z-40 w-full" x-data="header" @@keydown.escape.window="mobileOpen = false; searchOpen = false" @@scroll.window.passive="handleScroll()" @@livewire:navigated.window="onLivewireNavigated()">
+    {{-- Katalog sayfası kontrolü: /urunler ve /koleksiyon/* rotaları --}}
+    @php
+        $isCatalogPage = request()->is('urunler', 'urunler/*', 'koleksiyon', 'koleksiyon/*');
+    @endphp
     <div class="relative isolate rounded-none">
     <div aria-hidden="true" x-data="{ scrolled: window.scrollY > 16 }" @@scroll.window.passive="scrolled = window.scrollY > 16" class="liquid-glass pointer-events-none absolute inset-0 -z-10 rounded-none transition-all duration-200" :class="{ 'liquid-glass-scrolled': scrolled }"></div>
-    <div x-data="header" @@keydown.escape.window="mobileOpen = false; searchOpen = false" @@scroll.window.passive="handleScroll()" @@livewire:navigated.window="onLivewireNavigated()" class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         
-        {{-- ÜST SATIR: Mobil + Tablet (kardeş 1) — Logo + Hap Arama + Hamburger --}}
+        {{-- ÜST SATIR: Mobil + Tablet (kardeş 1) — Logo/Geri + Hap Arama + Hamburger --}}
         <div class="flex w-full h-14 lg:h-16 min-w-0 items-center gap-2.5 py-2 lg:hidden" role="banner">
-            {{-- Logo (sol, kompakt, shrink-0) --}}
+            {{-- Logo (sol, kompakt, shrink-0) — Varsayılan sayfalar --}}
+            @unless ($isCatalogPage)
             <a href="{{ url('/') }}" wire:navigate aria-label="ExportDepo ana sayfa" class="flex min-w-0 items-center shrink-0 min-h-[44px]">
                 <img src="{{ asset('images/sitelogo.png') }}" alt="ExportDepo" class="h-6 sm:h-7 w-auto max-w-[120px] sm:max-w-[140px] object-contain shrink-0" loading="lazy" />
                 <span class="sr-only">ExportDepo</span>
             </a>
+            @endunless
+
+            {{-- Geri ok butonu (sol, kompakt, shrink-0) — Katalog sayfaları (/urunler, /koleksiyon/*) --}}
+            @if ($isCatalogPage)
+            <button type="button"
+                    aria-label="Geri dön"
+                    title="Geri dön"
+                    onclick="window.history.length > 1 ? window.history.back() : (window.Livewire?.navigate ? window.Livewire.navigate('{{ url('/') }}') : window.location.assign('{{ url('/') }}'))"
+                    class="inline-flex h-11 w-11 shrink-0 items-center justify-center -ml-3.5 pl-0 rounded-lg text-slate-600 transition-colors hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                </svg>
+            </button>
+            @endif
 
             {{-- Satır içi hap arama alanı (orta, flex-1 min-w-0) --}}
             <form action="{{ route('products.index') }}" method="GET" class="flex-1 min-w-0" role="search">
@@ -44,7 +63,7 @@
                 </div>
             </form>
 
-            {{-- Hamburger menü butonu (sağ, shrink-0) — -mr-2.5 ile sayfa sağ kenarıyla hizalama --}}
+            {{-- Hamburger menü butonu (sağ, shrink-0) — -mr-3.5 ile sayfa sağ kenarıyla hizalama --}}
             <button type="button"
                     id="mobile-menu-trigger"
                     x-ref="mobileTrigger"
@@ -52,7 +71,7 @@
                     :aria-expanded="mobileOpen"
                     aria-controls="mobile-menu"
                     aria-label="Menüyü aç/kapat"
-                    class="inline-flex h-11 w-11 shrink-0 items-center justify-center -mr-2.5 rounded-lg text-slate-600 transition-colors hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800">
+                    class="inline-flex h-11 w-11 shrink-0 items-center justify-center -mr-3.5 pr-0 rounded-lg text-slate-600 transition-colors hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800">
                 <svg x-show="!mobileOpen" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
                 </svg>
@@ -199,38 +218,20 @@
 
             </div>
         </div>
+    </div>
 
-        {{-- ALT SATIR: Masaüstü kategori navigasyonu --}}
-        <nav
-            aria-label="Kategori navigasyonu"
-            @@focusin="showSubNav = true"
-            :class="showSubNav ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0 pointer-events-none'"
-            :inert="!showSubNav"
-            class="hidden lg:grid transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none"
-        >
-            <div class="min-h-0 overflow-hidden">
-                <div class="border-t border-slate-200/70 dark:border-white/10 py-2.5">
-                    <div class="flex items-center justify-center gap-4 px-2 text-sm font-medium text-slate-600 dark:text-slate-300">
-                        <a href="{{ url('/urunler') }}" wire:navigate class="nav-underline transition-colors hover:text-indigo-600 dark:hover:text-indigo-400" :aria-current="request()->is('urunler') ? 'page' : null">Ürünler</a>
-                        <a href="{{ url('/koleksiyon/elektronik') }}" wire:navigate class="nav-underline transition-colors hover:text-indigo-600 dark:hover:text-indigo-400" :aria-current="request()->is('koleksiyon/elektronik*') ? 'page' : null">Elektronik</a>
-                        <a href="{{ url('/koleksiyon/giyim') }}" wire:navigate class="nav-underline transition-colors hover:text-indigo-600 dark:hover:text-indigo-400" :aria-current="request()->is('koleksiyon/giyim*') ? 'page' : null">Giyim</a>
-                        <a href="{{ url('/koleksiyon/ev-yasam') }}" wire:navigate class="nav-underline transition-colors hover:text-indigo-600 dark:hover:text-indigo-400" :aria-current="request()->is('koleksiyon/ev-yasam*') ? 'page' : null">Ev &amp; Yaşam</a>
-                    </div>
-                </div>
-            </div>
-        </nav>
-
-        {{-- MOBİL ALT NAVİGASYON: Yatay kaydırılabilir hap butonlar (lg:hidden) --}}
+        {{-- MOBİL ALT NAVİGASYON: Yatay kaydırılabilir hap butonlar (lg:hidden) — Sadece varsayılan sayfalarda --}}
+        @unless ($isCatalogPage)
         <nav
             aria-label="Mobil kategori navigasyonu"
             @@focusin="showSubNav = true"
             :class="showSubNav ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0 pointer-events-none'"
             :inert="!showSubNav"
-            class="grid lg:hidden transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none"
+            class="-mx-4 sm:-mx-6 grid lg:hidden transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none"
         >
             <div class="min-h-0 overflow-hidden">
                 <div class="border-t border-slate-200/70 dark:border-white/10">
-                    <nav class="flex min-w-full items-center justify-center gap-1.5 sm:gap-2 px-4 py-1.5 overflow-x-auto no-scrollbar" role="navigation" aria-label="Kategori koleksiyonları">
+                    <nav class="flex min-w-full items-center justify-center gap-1.5 sm:gap-2 px-4 sm:px-6 py-1.5 overflow-x-auto no-scrollbar" role="navigation" aria-label="Kategori koleksiyonları">
                     {{-- Ürünler --}}
                     <a href="{{ url('/urunler') }}"
                        wire:navigate
@@ -275,6 +276,29 @@
                         Ev &amp; Yaşam
                     </a>
                     </nav>
+                </div>
+            </div>
+        </nav>
+        @endunless
+
+        {{-- Masaüstü kategori navigasyonu (tam genişlikte çizgi, linkler site hizasında) --}}
+        <nav
+            aria-label="Kategori navigasyonu"
+            @@focusin="showSubNav = true"
+            :class="showSubNav ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0 pointer-events-none'"
+            :inert="!showSubNav"
+            class="hidden lg:grid transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none"
+        >
+            <div class="min-h-0 overflow-hidden">
+                <div class="w-full border-t border-slate-200/70 dark:border-white/10">
+                    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-2.5">
+                        <div class="flex items-center justify-center gap-4 px-2 text-sm font-medium text-slate-600 dark:text-slate-300">
+                            <a href="{{ url('/urunler') }}" wire:navigate class="nav-underline transition-colors hover:text-indigo-600 dark:hover:text-indigo-400" :aria-current="request()->is('urunler') ? 'page' : null">Ürünler</a>
+                            <a href="{{ url('/koleksiyon/elektronik') }}" wire:navigate class="nav-underline transition-colors hover:text-indigo-600 dark:hover:text-indigo-400" :aria-current="request()->is('koleksiyon/elektronik*') ? 'page' : null">Elektronik</a>
+                            <a href="{{ url('/koleksiyon/giyim') }}" wire:navigate class="nav-underline transition-colors hover:text-indigo-600 dark:hover:text-indigo-400" :aria-current="request()->is('koleksiyon/giyim*') ? 'page' : null">Giyim</a>
+                            <a href="{{ url('/koleksiyon/ev-yasam') }}" wire:navigate class="nav-underline transition-colors hover:text-indigo-600 dark:hover:text-indigo-400" :aria-current="request()->is('koleksiyon/ev-yasam*') ? 'page' : null">Ev &amp; Yaşam</a>
+                        </div>
+                    </div>
                 </div>
             </div>
         </nav>

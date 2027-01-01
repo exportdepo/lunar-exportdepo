@@ -41,9 +41,9 @@
         $activeFilterCount = (int) filled($searchTerm) + (int) (bool) $selectedCategoryId + $activeBrandFilterCount + $activeTagFilterCount + $activeOptionFilterCount + count(array_filter($attributeFilters)) + $activeQuickFilterCount;
     @endphp
 
-    <section class="stagger-in mx-auto max-w-7xl px-4 pt-2 sm:pt-3 lg:py-12 sm:px-6 lg:px-8">
+    <section class="mx-auto max-w-7xl px-4 pt-0 lg:py-12 sm:px-6 lg:px-8 overflow-x-clip">
 
-        <div class="grid gap-8 lg:grid-cols-[15rem_minmax(0,1fr)]">
+        <div class="grid gap-4 lg:gap-8 lg:grid-cols-[15rem_minmax(0,1fr)]">
             {{-- Sol: filtre sütunu (sadece masaüstü, PLP modunda) --}}
             @if (! ($displayMode === 'hub' && ! empty($hubSections)))
             <aside id="plp-filters" class="hidden lg:block lg:sticky lg:top-32 lg:self-start">
@@ -205,7 +205,7 @@
             {{-- Sağ: sonuçlar --}}
             <div class="min-w-0">
                 {{-- Breadcrumb + Başlık satırı: Ekmek kırıntısı + Koleksiyon ürünleri + sayısı + mobil ikon butonlar + masaüstü sıralama --}}
-                <div class="mb-3 lg:mb-6">
+                <div class="mb-0 lg:mb-6">
                     {{-- Ekmek Kırıntısı (Breadcrumb) - WCAG 2.4.8 --}}
                     <nav aria-label="{{ __('storefront.breadcrumb.aria_label') }}" class="mb-4 hidden lg:block">
                         <ol class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm" role="list">
@@ -241,18 +241,19 @@
                         @endif
                     </div>
 
-                    {{-- Tek Satır Hızlı Filtre Çubuğu (Phase 3/4) — PLP modunda ve showQuickFilters true iken
-                        Mobilde: Sol sabit Sırala/Filtrele + Sağ kaydırılabilir 5 hızlı filtre
-                        Masaüstünde: Sadece sağ kaydırılabilir 5 hızlı filtre (sol grup lg:hidden) --}}
-                    @if (! ($displayMode === 'hub' && ! empty($hubSections)) && $showQuickFilters)
+                </div>
+
+                {{-- Yapışık Hızlı Filtre Çubuğu (Phase 3/4) — Mobilde header (h-14) altına sabit, masaüstünde normal akış --}}
+                @if (! ($displayMode === 'hub' && ! empty($hubSections)) && $showQuickFilters)
+                <div class="sticky top-14 z-30 -mx-4 px-4 sm:-mx-6 sm:px-6 py-1.5 mb-2 liquid-glass border-x-0 border-t-0 rounded-none lg:static lg:mx-0 lg:px-0 lg:py-0 lg:mb-6 lg:bg-transparent lg:backdrop-blur-none lg:border-0 lg:shadow-none max-lg:liquid-glass" aria-hidden="false">
                     <x-storefront.quick-filters
                         :active-filters="$quickFilters"
                         :active-filter-count="$activeFilterCount"
                         :sort-by="$sortBy"
                         :show-mobile-controls="true"
                     />
-                    @endif
                 </div>
+                @endif
 
                 {{-- Aktif filtre rozetleri (sadece sol panel filtreleri; hızlı filtreler üst çubukta zaten işaretli) --}}
                 @php

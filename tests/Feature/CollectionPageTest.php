@@ -901,6 +901,81 @@ class CollectionPageTest extends TestCase
     }
 
     /**
+     * /koleksiyon/* sayfasında mobilde hızlı filtre çubuğu (quick-filters) header'ın
+     * hemen altına yapışık (sticky top-14) render edilmeli.
+     * Hub modunda ($displayMode === 'hub' && !empty($hubSections)) filtre çubuğu gizli olduğu için test edilmez.
+     */
+    public function test_mobile_quick_filters_sticky_below_header(): void
+    {
+        $context = $this->storefrontContext();
+        $language = $context['language'];
+
+        $collection = Collection::factory()->create();
+        $collection->update(['attribute_data' => ['name' => new Text('Test Koleksiyon')]]);
+        $collection->urls()->create([
+            'language_id' => $language->id,
+            'slug' => 'mobile-quick-filters-test-collection',
+            'default' => true,
+        ]);
+
+        $productType = ProductType::factory()->create();
+        $taxClass = TaxClass::factory()->create(['default' => true]);
+        $currency = $context['currency'];
+
+        for ($i = 1; $i <= 2; $i++) {
+            $p = Product::factory()->create([
+                'product_type_id' => $productType->id,
+                'status' => 'published',
+                'attribute_data' => ['name' => new Text("Ürün {$i}")],
+            ]);
+            $p->urls()->create([
+                'language_id' => $language->id,
+                'slug' => "urun-{$i}",
+                'default' => true,
+            ]);
+            $collection->products()->attach($p);
+            $v = $p->variants()->create([
+                'tax_class_id' => $taxClass->id,
+                'sku' => 'SKU-'.Str::ulid(),
+                'stock' => 5,
+            ]);
+            $v->prices()->create(['currency_id' => $currency->id, 'price' => 10000]);
+        }
+
+        $response = $this->get('/koleksiyon/mobile-quick-filters-test-collection');
+        $html = $response->getContent();
+
+        // Hızlı filtre çubuğu sarmalayıcısı: sticky top-14 z-30
+        $this->assertStringContainsString('sticky', $html, 'Hızlı filtre çubuğu sticky olmalı');
+        $this->assertStringContainsString('top-14', $html, 'Hızlı filtre çubuğu top-14 olmalı');
+        $this->assertStringContainsString('z-30', $html, 'Hızlı filtre çubuğu z-30 olmalı');
+
+        // Mobilde kenarlara yapışmak için -mx-4 px-4
+        $this->assertStringContainsString('-mx-4', $html, 'Mobilde hızlı filtre çubuğu -mx-4 olmalı');
+        $this->assertStringContainsString('px-4', $html, 'Mobilde hızlı filtre çubuğu px-4 olmalı');
+
+        // Masaüstünde sıfırlama: lg:static lg:mx-0 lg:px-0 lg:bg-transparent lg:backdrop-blur-none lg:border-0 lg:shadow-none
+        $this->assertStringContainsString('lg:static', $html, 'Masaüstünde hızlı filtre çubuğu lg:static olmalı');
+        $this->assertStringContainsString('lg:mx-0', $html, 'Masaüstünde hızlı filtre çubuğu lg:mx-0 olmalı');
+        $this->assertStringContainsString('lg:px-0', $html, 'Masaüstünde hızlı filtre çubuğu lg:px-0 olmalı');
+        $this->assertStringContainsString('lg:bg-transparent', $html, 'Masaüstünde hızlı filtre çubuğu lg:bg-transparent olmalı');
+        $this->assertStringContainsString('lg:backdrop-blur-none', $html, 'Masaüstünde hızlı filtre çubuğu lg:backdrop-blur-none olmalı');
+        $this->assertStringContainsString('lg:border-0', $html, 'Masaüstünde hızlı filtre çubuğu lg:border-0 olmalı');
+        $this->assertStringContainsString('lg:shadow-none', $html, 'Masaüstünde hızlı filtre çubuğu lg:shadow-none olmalı');
+
+        // quick-filters bileşeni (Sırala/Filtrele butonları) render edilmeli
+        $this->assertStringContainsString('aria-controls="plp-sort-modal"', $html);
+        $this->assertStringContainsString('aria-controls="plp-filters-modal"', $html);
+
+        // 5 hızlı filtre butonu da olmalı (çeviri değerleri lang/tr/storefront.php'den)
+        $this->assertStringContainsString('Stokta', $html); // in_stock
+        $this->assertStringContainsString('Ücretsiz Kargo', $html); // free_shipping
+        $this->assertStringContainsString('Hızlı Teslimat', $html); // fast_shipping
+        $this->assertStringContainsString('Yüksek Puanlı', $html); // high_rated
+        $this->assertStringContainsString('Kampanyalı', $html); // campaign
+    }
+
+    /**
      * Filtre panelinde Kategori bloğunun Marka bloğundan önce render edildiğini,
      * masaüstü #plp-filters içindeki Kategori ve Marka <details> bloklarının `open`
      * özniteliği taşıdığını, mobil #plp-filters-modal içindeki Kategori ve Marka

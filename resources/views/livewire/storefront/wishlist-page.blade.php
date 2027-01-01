@@ -1,6 +1,6 @@
 <div>
-    <section class="mx-auto max-w-7xl px-4 pt-10 pb-4 sm:px-6 sm:py-14 lg:px-8">
-        <div class="anim-fade-up flex flex-wrap items-end justify-between gap-4 mb-8">
+    <section class="mx-auto max-w-7xl px-4 pt-8 pb-4 sm:px-6 sm:py-12 lg:px-8">
+        <div class="anim-fade-up flex flex-wrap items-end justify-between gap-4 mb-4 sm:mb-8">
             <div>
                 <a href="{{ url('/') }}" class="inline-flex items-center text-sm text-slate-500 hover:text-indigo-600 dark:text-slate-400 dark:hover:text-indigo-400 mb-3 transition-colors">
                     <svg xmlns="http://www.w3.org/2000/svg" class="mr-2 h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
@@ -53,7 +53,7 @@
             @foreach ($items as $item)
             <div wire:key="wishlist-item-{{ $item['id'] }}" class="liquid-glass-card group relative flex flex-col overflow-hidden rounded-2xl motion-normal hover:-translate-y-1 hover:shadow-xl">
                 <a href="{{ $item['url'] ? url('/urun/' . $item['url']) : '#' }}" wire:navigate class="flex flex-col flex-1">
-                <div class="relative mx-1.5 mt-1.5 aspect-square overflow-hidden rounded-xl bg-white dark:bg-slate-900">
+                <div class="relative mx-1.5 mt-1.5 aspect-[4/3] sm:aspect-square overflow-hidden rounded-xl bg-white dark:bg-slate-900">
                     @if ($item['image_url'])
                     <img src="{{ $item['image_url'] }}" alt="{{ $item['name'] }}" loading="lazy" decoding="async" width="800" height="800" class="h-full w-full object-cover group-hover:scale-105 transition-transform duration-500">
                     @else
@@ -131,7 +131,7 @@
                             title="{{ $wishlistSoldOut ? 'Stokta yok' : 'Sepete Ekle' }}"
                             aria-label="{{ $wishlistSoldOut ? 'Stokta yok' : 'Sepete Ekle' }}: {{ $item['name'] }}"
                             aria-busy="{{ $wishlistSoldOut ? 'false' : 'false' }}"
-                            class="inline-flex h-9 w-9 shrink-0 select-none items-center justify-center rounded-lg bg-indigo-600 text-white shadow-sm transition-all duration-150 hover:bg-indigo-700 hover:shadow-md active:bg-indigo-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 dark:bg-indigo-500 dark:hover:bg-indigo-400 dark:active:bg-indigo-300 dark:focus-visible:ring-indigo-400 dark:focus-visible:ring-offset-slate-950">
+                            class="inline-flex h-10 w-10 min-h-[44px] min-w-[44px] shrink-0 select-none items-center justify-center rounded-lg bg-indigo-600 text-white shadow-sm transition-all duration-150 hover:bg-indigo-700 hover:shadow-md active:bg-indigo-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 dark:bg-indigo-500 dark:hover:bg-indigo-400 dark:active:bg-indigo-300 dark:focus-visible:ring-indigo-400 dark:focus-visible:ring-offset-slate-950">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
                         </svg>

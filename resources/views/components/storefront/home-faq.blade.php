@@ -138,12 +138,12 @@
 
 <!-- Tek kök element (Livewire multiple root element hatasını önler) -->
 <div class="faq-component-root" style="display: contents;">
-    <section id="seo-sss" aria-labelledby="seo-sss-heading" class="w-full pt-10 pb-12">
+    <section id="seo-sss" aria-labelledby="seo-sss-heading" class="w-full pt-8 pb-10 sm:pb-12">
         <!-- FAQPage JSON-LD Structured Data -->
         <script type="application/ld+json">{!! json_encode($jsonLd, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
 
         <div class="liquid-glass-card rounded-2xl !overflow-visible">
-            <div class="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 p-6 sm:p-8">
+            <div class="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 p-4 sm:p-6 lg:p-8">
                 {{-- SOL SÜTUN: Sticky İçindekiler Listesi --}}
                 <aside class="lg:col-span-3 lg:sticky lg:top-24 lg:self-start pt-0 mt-0 space-y-6" aria-label="Bu sayfadaki bölümler">
                     <div>
@@ -190,7 +190,7 @@
                 </aside>
 
                 {{-- SAĞ SÜTUN: SEO İçerik + SSS --}}
-                <div class="lg:col-span-9 space-y-8">
+                <div class="lg:col-span-9 space-y-6 sm:space-y-8">
                     {{-- #seo-genel --}}
                     <article id="seo-genel" aria-labelledby="seo-genel-heading" class="scroll-mt-24">
                         <h3 id="seo-genel-heading" class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
@@ -223,7 +223,7 @@
 
                     {{-- #seo-sss: Sıkça Sorulan Sorular Akordeonu --}}
                     <article id="seo-sss" aria-labelledby="seo-sss-heading" class="scroll-mt-24">
-                        <header class="mb-6">
+                        <header class="mb-4 sm:mb-6">
                             <h3 id="seo-sss-heading" class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
                                 Sıkça Sorulan Sorular
                             </h3>
@@ -234,7 +234,7 @@
                                 <div class="liquid-glass rounded-xl overflow-hidden" role="listitem">
                                     <details class="group {{ $index === 0 ? 'open' : '' }}">
                                         <summary
-                                            class="flex cursor-pointer list-none items-center justify-between gap-4 px-4 py-3.5 text-left text-sm font-semibold text-slate-900 dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-50 dark:focus-visible:ring-offset-slate-950 [&::-webkit-details-marker]:hidden"
+                                            class="flex cursor-pointer list-none items-center justify-between gap-4 px-4 py-4 min-h-[44px] text-left text-sm font-semibold text-slate-900 dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-50 dark:focus-visible:ring-offset-slate-950 [&::-webkit-details-marker]:hidden"
                                             aria-expanded="{{ $index === 0 ? 'true' : 'false' }}"
                                             aria-controls="faq-answer-{{ $index }}"
                                         >
