@@ -14,7 +14,7 @@
     {{-- Ana içerik — `scroll-mt-20` yapışkan header'ın (h-16) altında kalan
          kısımların gizlenmesini engeller (WCAG 2.4.11 Focus Not Obscured).
          Mobil alt dock boşluğu artık footer üzerinden yönetiliyor. --}}
-    <main id="main-content" tabindex="-1" class="flex-1 min-w-0 scroll-mt-20 focus:outline-none md:pb-0">
+    <main id="main-content" tabindex="-1" class="flex-1 min-w-0 w-full max-w-full overflow-x-clip scroll-mt-20 focus:outline-none md:pb-0">
         {{ $slot }}
     </main>
 

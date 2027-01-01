@@ -45,7 +45,7 @@
     ];
 @endphp
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="scroll-smooth overscroll-y-none">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="scroll-smooth overscroll-y-none overflow-x-clip max-w-full">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -106,7 +106,7 @@
 
     @livewireStyles
 </head>
-<body class="min-h-dvh flex flex-col overscroll-y-none text-slate-900 antialiased font-sans dark:text-slate-100 storefront-backdrop">
+<body class="min-h-dvh flex flex-col overscroll-y-none overflow-x-clip max-w-full text-slate-900 antialiased font-sans dark:text-slate-100 storefront-backdrop">
 
     {{-- Erişilebilirlik: klavye kullanıcıları için sayfa içeriğine atlama bağlantısı (ilk Tab'da görünür olur) --}}
     <a href="#main-content"
