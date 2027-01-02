@@ -79,7 +79,7 @@ class StorefrontSection extends Model
 
     public function scopeForHome(Builder $query): Builder
     {
-        return $query->whereNull('collection_id');
+        return $query;
     }
 
     public function scopeForCollection(Builder $query, int $collectionId): Builder
