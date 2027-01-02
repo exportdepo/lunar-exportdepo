@@ -8,9 +8,15 @@ use App\Livewire\Storefront\WishlistPage;
 use App\Models\User;
 use App\Support\WishlistManager;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 use Livewire\Livewire;
+use Lunar\FieldTypes\Text;
+use Lunar\Models\Channel;
+use Lunar\Models\Currency;
+use Lunar\Models\CustomerGroup;
 use Lunar\Models\Language;
 use Lunar\Models\Product;
+use Lunar\Models\TaxClass;
 use Tests\Concerns\CreatesStorefrontProduct;
 use Tests\Concerns\SeedsLunarDefaults;
 use Tests\TestCase;
@@ -28,13 +34,46 @@ class WishlistTest extends TestCase
 
         $this->seedLunarDefaults();
 
-        $language = Language::where('default', true)->first();
+        // Vitrin bölümlerini (product_carousel) oluştur ki ana sayfa ürün gösterse
+        $this->artisan('db:seed', ['--class' => 'Database\Seeders\HomeProductCarouselSeeder']);
+        $this->artisan('db:seed', ['--class' => 'Database\Seeders\HomeFeaturedProductsSeeder']);
 
-        $product = Product::factory()->create(['status' => 'published']);
+        // Varsayılan dili kullanarak tam vitrin-hazır ürün oluştur
+        $language = Language::where('default', true)->first();
+        $currency = Currency::where('default', true)->first();
+        $channel = Channel::where('default', true)->first();
+        $customerGroup = CustomerGroup::where('default', true)->first();
+        $taxClass = TaxClass::factory()->create();
+
+        $product = Product::factory()->create([
+            'status' => 'published',
+            'attribute_data' => collect([
+                'name' => new Text('LunarBook Pro 14'),
+                'description' => new Text('Test ürün açıklaması'),
+            ]),
+        ]);
+        $product->channels()->syncWithoutDetaching([$channel->id => ['enabled' => true]]);
+        $product->customerGroups()->syncWithoutDetaching([$customerGroup->id => ['enabled' => true, 'purchasable' => true]]);
         $product->urls()->create([
             'language_id' => $language->id,
             'slug' => 'lunarbook-pro-14',
             'default' => true,
+        ]);
+
+        $variant = $product->variants()->create([
+            'tax_class_id' => $taxClass->id,
+            'sku' => 'LIST-'.Str::ulid(),
+            'stock' => 5,
+            'unit_quantity' => 1,
+            'min_quantity' => 1,
+            'quantity_increment' => 1,
+            'shippable' => true,
+            'purchasable' => 'in_stock',
+        ]);
+        $variant->prices()->create([
+            'currency_id' => $currency->id,
+            'price' => 10000, // 100.00 TL
+            'min_quantity' => 1,
         ]);
 
         $this->productId = $product->id;
@@ -86,13 +125,20 @@ class WishlistTest extends TestCase
 
     public function test_storefront_pages_expose_wishlist_buttons(): void
     {
-        $this->get('/')
-            ->assertOk()
-            ->assertSee('İstek listesine ekle');
+        // "İstek listesine ekle" metni yalnızca title/aria-label özniteliklerinde yer alır,
+        // görünür metin olarak değil. assertSee(..., false) ile ham HTML (öznitelikler dahil) kontrol edilir.
 
+        // Önce ana sayfada ürünün render edildiğini kontrol et
+        $response = $this->get('/')->assertOk();
+        $response->assertSee('LunarBook Pro 14', false);
+
+        // Sonra istek listesi butonunun title/aria-label'ında "İstek listesine ekle" olduğunu kontrol et
+        $response->assertSee('İstek listesine ekle', false);
+
+        // Ürün sayfasında da aynı kontrol
         $this->get('/urun/lunarbook-pro-14')
             ->assertOk()
-            ->assertSee('İstek listesine ekle');
+            ->assertSee('İstek listesine ekle', false);
     }
 
     public function test_authenticated_wishlist_is_persisted_in_the_database(): void
