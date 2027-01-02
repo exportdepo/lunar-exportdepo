@@ -28,8 +28,8 @@ use Lunar\Models\Collection;
 
 /**
  * Vitrin bloklarını (Yuvarlak Slider, 3'lü Kampanya Banner, Yatay Ürün
- * Karuseli, Popüler Kategoriler) ve öğelerini yönetir. collection_id null
- * olduğunda blok Ana Sayfa'ya aittir.
+ * Karuseli, Popüler Kategoriler) ve öğelerini yönetir.
+ * collection_id boşsa genel bloktur; doluysa ilgili koleksiyonun ürünlerini kullanır.
  */
 class StorefrontSectionResource extends Resource
 {
@@ -63,23 +63,24 @@ class StorefrontSectionResource extends Resource
     {
         return $schema->components([
             Select::make('collection_id')
-                ->label('Koleksiyon (null = Ana Sayfa)')
+                ->label('Koleksiyon')
                 ->relationship('collection', 'name')
                 ->getOptionLabelFromRecordUsing(fn (Collection $record): string => (string) $record->translateAttribute('name'))
                 ->nullable()
                 ->searchable()
                 ->preload()
-                ->helperText('Boş bırakılırsa blok Ana Sayfa vitrinine eklenir.'),
+                ->helperText('İlgili koleksiyonun ürünlerini veya bağlantısını bu vitrin bloğunda kullanır; seçildiğinde Ana Sayfa vitrininde görünür.'),
 
             Select::make('type')
-                ->label('Bloq Türü')
+                ->label('Blok Türü')
                 ->options(
                     collect(StorefrontSectionType::cases())
                         ->mapWithKeys(fn (StorefrontSectionType $type): array => [$type->value => $type->label()])
                         ->all()
                 )
                 ->native(false)
-                ->required(),
+                ->required()
+                ->live(),
 
             TextInput::make('title_tr')
                 ->label('Başlık')
@@ -101,6 +102,20 @@ class StorefrontSectionResource extends Resource
                 ->maxLength(255)
                 ->placeholder('https://example.com veya /ozel-sayfa')
                 ->helperText('Boş bırakılırsa ilgili koleksiyon/ürün sayfasına gider. Güvenli olmayan şemalar reddedilir.'),
+
+            Select::make('config.source')
+                ->label('Ürün Kaynağı')
+                ->options([
+                    'collection' => 'Koleksiyon Ürünleri',
+                    'featured' => 'Öne Çıkanlar',
+                    'newest' => 'En Yeni',
+                    'flash' => 'Flaş İndirimli',
+                    'manual' => 'Manuel Seçim',
+                ])
+                ->default(fn (callable $get) => $get('collection_id') ? 'collection' : 'manual')
+                ->nullable()
+                ->helperText('Koleksiyon Ürünleri seçildiğinde yukarıdaki Koleksiyon alanındaki yayınlanmış ürünler listelenir.')
+                ->visible(fn (callable $get) => $get('type') === StorefrontSectionType::ProductCarousel->value),
 
             TextInput::make('sort_order')
                 ->label('Sıralama')
@@ -155,10 +170,10 @@ class StorefrontSectionResource extends Resource
 
                 TextColumn::make('collection_name')
                     ->label('Koleksiyon')
-                    ->getStateUsing(fn (StorefrontSection $record): ?string => $record->collection?->translateAttribute('name') ?: 'Ana Sayfa')
+                    ->getStateUsing(fn (StorefrontSection $record): ?string => $record->collection?->translateAttribute('name') ?: 'Tümü / Genel')
                     ->searchable()
                     ->limit(30)
-                    ->placeholder('Ana Sayfa'),
+                    ->placeholder('Tümü / Genel'),
 
                 TextColumn::make('sort_order')
                     ->label('Sıra')

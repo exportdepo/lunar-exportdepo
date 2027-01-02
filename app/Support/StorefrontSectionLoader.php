@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Enums\StorefrontSectionType;
 use App\Models\StorefrontSection;
 use Illuminate\Support\Carbon;
+use Lunar\Models\Collection;
 use Lunar\Models\Product;
 
 /**
@@ -38,6 +39,7 @@ class StorefrontSectionLoader
             ->active()
             ->ordered()
             ->with([
+                'collection',
                 'items.product.media',
                 'items.product.variants.prices.currency',
                 'items.product.urls',
@@ -73,6 +75,7 @@ class StorefrontSectionLoader
             ->active()
             ->ordered()
             ->with([
+                'collection',
                 'items.product.media',
                 'items.product.variants.prices.currency',
                 'items.product.urls',
@@ -124,7 +127,9 @@ class StorefrontSectionLoader
     protected static function resolveCarouselProducts(StorefrontSection $section): array
     {
         $config = $section->config ?? [];
-        $source = $config['source'] ?? 'manual';
+        // config['source'] boşsa ve collection_id doluysa varsayılan 'collection' kullan;
+        // aksi halde 'manual' (geriye dönük uyumluluk).
+        $source = $config['source'] ?? ($section->collection_id ? 'collection' : 'manual');
         $limit = max(1, (int) ($config['limit'] ?? 12));
 
         $products = match ($source) {
@@ -178,7 +183,16 @@ class StorefrontSectionLoader
             return [];
         }
 
-        return $section->collection->products()
+        // Eager-loaded collection relationship'ı kullan; yoksa yeni sorgu başlat.
+        $collection = $section->relationLoaded('collection') && $section->collection?->id === $section->collection_id
+            ? $section->collection
+            : Collection::query()->find($section->collection_id);
+
+        if (! $collection) {
+            return [];
+        }
+
+        return $collection->products()
             ->where('status', 'published')
             ->limit($limit)
             ->get()
